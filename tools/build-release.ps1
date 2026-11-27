@@ -101,7 +101,7 @@ catch {
     Test-WatchdogExe -ExePath $exePath
 }
 
-foreach ($doc in @('README.md', 'LICENSE', 'THIRD-PARTY.md')) {
+foreach ($doc in @('README.md', 'LICENSE')) {
     $srcDoc = Join-Path $root $doc
     if (Test-Path -LiteralPath $srcDoc) {
         Copy-Item -LiteralPath $srcDoc -Destination (Join-Path $releaseDir $doc) -Force

@@ -124,4 +124,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\app-valorant-smoke.p
 
 ## License
 
-[MIT License](LICENSE) · Third-party notices: [THIRD-PARTY.md](THIRD-PARTY.md)
+[MIT License](LICENSE)
