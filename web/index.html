@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PT ViewScale — Precision Aspect Ratio Utility for Windows</title>
-  <meta name="description" content="Lightweight portable Windows utility for ultrawide borderless viewports, Valorant True Stretched display switching, and custom game aspect ratios." />
+  <meta name="description" content="Mở rộng khung hình Play Together, True Stretched cho Valorant và tùy chỉnh tỷ lệ cho mọi tựa game Windows — gọn nhẹ, mã nguồn mở, chỉ dùng Windows API chuẩn." />
   <meta property="og:title" content="PT ViewScale — Your screen. Your rules." />
   <meta property="og:description" content="Portable Windows utility for Play Together ultrawide viewports, Valorant True Stretched, and custom game aspect ratios." />
   <meta property="og:type" content="website" />
@@ -28,9 +28,11 @@
 
       <div class="nav-links">
         <a href="#preview" data-i18n="nav.preview">Khung hình</a>
+        <a href="#showcase" data-i18n="nav.app">Giao diện</a>
         <a href="#features" data-i18n="nav.features">Tính năng</a>
+        <a href="#quickstart" data-i18n="nav.guide">Hướng dẫn</a>
         <a href="#verify" data-i18n="nav.verify">Xác minh</a>
-        <a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
 
       <div class="nav-actions">
@@ -51,81 +53,144 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero -->
+    <!-- Hero V2 with nested viewport frames motif -->
     <section class="hero reveal">
-      <div class="hero-pill">
-        <span class="dot" aria-hidden="true"></span>
-        <span class="mono" data-release-version>v1.1.0</span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span data-i18n="hero.badge">Windows 10/11 x64 · Portable</span>
-      </div>
+      <svg class="hero-motif" viewBox="0 0 1200 520" fill="none" aria-hidden="true">
+        <g transform="translate(600 260) rotate(-7) translate(-600 -260)">
+          <rect x="80" y="34" width="1040" height="452" rx="22" stroke="url(#motifStroke)" stroke-opacity="0.22" stroke-width="1.2" />
+          <rect x="165" y="76" width="870" height="368" rx="18" stroke="url(#motifStroke)" stroke-opacity="0.18" stroke-width="1.2" />
+          <rect x="255" y="122" width="690" height="276" rx="14" stroke="url(#motifStroke)" stroke-opacity="0.14" stroke-width="1.2" />
+          <rect x="350" y="172" width="500" height="176" rx="10" stroke="url(#motifStroke)" stroke-opacity="0.1" stroke-width="1" />
+        </g>
+        <defs>
+          <linearGradient id="motifStroke" x1="80" y1="34" x2="1120" y2="486" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#93B9E6" />
+            <stop offset="0.5" stop-color="#292E37" />
+            <stop offset="1" stop-color="#93B9E6" stop-opacity="0.3" />
+          </linearGradient>
+        </defs>
+      </svg>
 
-      <h1 class="hero-title" data-i18n="hero.title">Your screen.<br />Your rules.</h1>
+      <div class="hero-inner">
+        <div class="hero-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="mono" data-release-version>v1.1.0</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span data-i18n="hero.badge">Open source · Windows 10/11 x64</span>
+        </div>
 
-      <p class="hero-sub" data-i18n="hero.subtitle">
-        Tiện ích Windows gọn nhẹ giúp tùy chỉnh khung hình siêu rộng cho Play Together, True Stretched cho Valorant và mọi tựa game khác — chỉ dùng Windows API chuẩn.
-      </p>
+        <h1 class="hero-title">
+          <span class="title-line-1" data-i18n="hero.title1">Your screen.</span>
+          <span class="title-line-2" data-i18n="hero.title2">Your rules.</span>
+        </h1>
 
-      <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/PTViewScale-v1.1.0-win-x64.zip">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          <span data-i18n="hero.download">Tải xuống cho Windows</span>
-          <span class="btn-meta mono" data-release-size>66.2 MB</span>
-        </a>
+        <p class="hero-sub" data-i18n="hero.subtitle">
+          Mở rộng khung hình Play Together, bật True Stretched cho Valorant và tùy chỉnh tỷ lệ cho mọi tựa game Windows — gọn nhẹ, không cài đặt.
+        </p>
 
-        <a class="btn btn-ghost btn-lg" href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-            <path d="M9 18c-4.51 2-5-2-7-2" />
-          </svg>
-          <span>GitHub</span>
-        </a>
-      </div>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/PTViewScale-v1.1.0-win-x64.zip">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span data-i18n="hero.download">Tải xuống cho Windows</span>
+            <span class="btn-meta mono" data-release-size>66.2 MB</span>
+          </a>
 
-      <div class="hero-meta mono">
-        <span data-release-file>PTViewScale-v1.1.0-win-x64.zip</span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span data-release-date>2026-11-27</span>
-        <span class="sep" aria-hidden="true">·</span>
-        <a href="#verify" class="meta-link" data-i18n="hero.shaLink">SHA-256 &amp; SmartScreen</a>
+          <a class="btn btn-ghost btn-lg" href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+            <span>GitHub ↗</span>
+          </a>
+        </div>
+
+        <div class="hero-meta mono">
+          <span>Windows 10/11 x64 · Portable</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span data-release-date>2026-11-27</span>
+          <span class="sep" aria-hidden="true" id="downloads-sep" hidden>·</span>
+          <span id="release-downloads" hidden></span>
+          <span class="sep" aria-hidden="true">·</span>
+          <a href="#verify" class="meta-link" data-i18n="hero.shaLink">Xác minh SHA-256</a>
+        </div>
       </div>
     </section>
 
-    <!-- Interactive Aspect Ratio Preview -->
+    <!-- Interactive Viewport Preview V2 (Visual Mode + Technical Mode) -->
     <section id="preview" class="section reveal">
       <div class="preview-shell">
         <div class="preview-header">
           <div>
-            <p class="eyebrow mono" data-i18n="preview.eyebrow">INTERACTIVE VIEWPORT PREVIEW</p>
-            <h2 class="section-title-sm" data-i18n="preview.title">Xem trước tỷ lệ khung hình trực tiếp</h2>
+            <p class="eyebrow mono" data-i18n="preview.eyebrow">INTERACTIVE EXPERIENCE</p>
+            <h2 class="section-title-sm" data-i18n="preview.title">Trải nghiệm sự khác biệt khung hình</h2>
           </div>
 
-          <div class="preset-tabs" role="tablist" aria-label="Aspect ratio presets">
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="native">16:9</button>
-            <button type="button" class="preset-tab is-active" role="tab" aria-selected="true" data-preset="pt64">64:9</button>
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt32">32:9</button>
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt163">16:3</button>
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="val43">4:3 Stretched</button>
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="custom21">21:9 Custom</button>
+          <div class="mode-switch" role="group" aria-label="Preview view mode">
+            <button type="button" class="mode-btn is-active" data-view-mode="visual" aria-pressed="true" data-i18n="preview.visual">Visual Mode</button>
+            <button type="button" class="mode-btn" data-view-mode="technical" aria-pressed="false" data-i18n="preview.technical">Technical Mode</button>
           </div>
         </div>
 
         <div class="monitor-stage">
           <div class="monitor-bezel">
             <div class="monitor-topbar mono">
-              <span class="monitor-label">DISPLAY 01 · 2560 × 1440 · 16:9 NATIVE PANEL</span>
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="monitor-label">PT ViewScale — Live Preview</span>
               <span class="monitor-status" id="preview-mode-badge">BORDERLESS VIEWPORT</span>
             </div>
 
-            <div class="monitor-screen" id="monitor-screen">
+            <div class="monitor-screen mode-visual" id="monitor-screen">
               <div class="screen-grid" aria-hidden="true"></div>
               <div class="letterbox-hatch" aria-hidden="true"></div>
 
               <div class="viewport-frame" id="viewport-frame">
+                <!-- Visual Mode Scene (wide panoramic horizon vs stretched target) -->
+                <div class="visual-scene" id="visual-scene" aria-hidden="true">
+                  <svg class="scene-svg scene-ultrawide" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3E5468" />
+                        <stop offset="55%" stop-color="#273644" />
+                        <stop offset="100%" stop-color="#17212B" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="1280" height="720" fill="url(#skyGrad)" />
+                    <circle cx="910" cy="240" r="46" fill="#E6DEC8" fill-opacity="0.82" />
+                    <path d="M0 440 L140 310 L260 390 L430 220 L610 385 L770 285 L930 375 L1110 245 L1280 355 L1280 720 L0 720 Z" fill="#2A3A47" />
+                    <path d="M0 485 L190 365 L370 455 L560 330 L740 440 L940 335 L1140 430 L1280 395 L1280 720 L0 720 Z" fill="#1F2F38" />
+                    <path d="M0 545 L240 465 L510 530 L790 460 L1050 520 L1280 480 L1280 720 L0 720 Z" fill="#18242C" />
+                    <path d="M585 720 L620 495 L660 495 L695 720 Z" fill="#6F7D89" fill-opacity="0.52" />
+                    <!-- Peripheral markers only visible on wider ratios -->
+                    <g fill="#121B22">
+                      <polygon points="105,530 125,470 145,530" />
+                      <polygon points="215,545 233,490 251,545" />
+                      <polygon points="1030,535 1048,480 1066,535" />
+                      <polygon points="1150,520 1170,462 1190,520" />
+                    </g>
+                    <!-- Subtle wide FOV markers on left/right edges -->
+                    <line x1="640" y1="340" x2="640" y2="380" stroke="#93B9E6" stroke-opacity="0.45" stroke-width="1.5" />
+                    <line x1="620" y1="360" x2="660" y2="360" stroke="#93B9E6" stroke-opacity="0.45" stroke-width="1.5" />
+                  </svg>
+
+                  <svg class="scene-svg scene-valorant" viewBox="0 0 960 720" preserveAspectRatio="none">
+                    <rect width="960" height="720" fill="#11161D" />
+                    <path d="M0 490 L960 490 L960 720 L0 720 Z" fill="#18202B" />
+                    <rect x="110" y="210" width="150" height="280" fill="#1D2633" stroke="#2D3849" />
+                    <rect x="700" y="230" width="160" height="260" fill="#1D2633" stroke="#2D3849" />
+                    <!-- Target silhouette stretched horizontally in 4:3 -> 16:9 -->
+                    <g transform="translate(480 355)">
+                      <circle cx="0" cy="-68" r="26" fill="#93B9E6" fill-opacity="0.28" stroke="#93B9E6" stroke-width="2" />
+                      <rect x="-32" y="-34" width="64" height="115" rx="14" fill="#93B9E6" fill-opacity="0.18" stroke="#93B9E6" stroke-width="2" />
+                    </g>
+                    <line x1="480" y1="335" x2="480" y2="375" stroke="#F4F4F5" stroke-width="2" />
+                    <line x1="460" y1="355" x2="500" y2="355" stroke="#F4F4F5" stroke-width="2" />
+                  </svg>
+                </div>
+
                 <div class="corner tl" aria-hidden="true"></div>
                 <div class="corner tr" aria-hidden="true"></div>
                 <div class="corner bl" aria-hidden="true"></div>
@@ -137,162 +202,308 @@
                 </div>
 
                 <div class="viewport-hud">
-                  <div class="hud-ratio mono" id="hud-ratio">64:9</div>
-                  <div class="hud-res mono" id="hud-res">2560 × 360 px</div>
-                  <div class="hud-note" id="hud-note">Play Together · Siêu rộng không viền</div>
+                  <div class="hud-ratio mono" id="hud-ratio">32:9</div>
+                  <div class="hud-res mono" id="hud-res">2560 × 720 px</div>
+                  <div class="hud-note" id="hud-note">Play Together · Rộng cân bằng</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
+        <div class="preview-controls-row">
+          <div class="preset-tabs" role="tablist" aria-label="Aspect ratio presets">
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="native">16:9</button>
+            <button type="button" class="preset-tab is-active" role="tab" aria-selected="true" data-preset="pt32">32:9</button>
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt163">16:3</button>
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt64">64:9</button>
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="val43">4:3 Stretched</button>
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="custom21">21:9 Custom</button>
+          </div>
+        </div>
+
         <div class="preview-metrics">
           <div class="metric">
-            <span class="metric-label" data-i18n="metric.target">Ứng dụng</span>
+            <span class="metric-label" data-i18n="metric.target">Chế độ</span>
             <span class="metric-val" id="metric-target">Play Together</span>
           </div>
           <div class="metric">
-            <span class="metric-label" data-i18n="metric.method">Cơ chế Windows API</span>
+            <span class="metric-label" data-i18n="metric.resolution">Khung hình mục tiêu</span>
+            <span class="metric-val mono" id="metric-res">2560 × 720</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.desktop">Màn hình gốc</span>
+            <span class="metric-val mono">2560 × 1440</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.method">Cơ chế hoạt động</span>
             <span class="metric-val mono" id="metric-api">SetWindowPos</span>
           </div>
-          <div class="metric">
-            <span class="metric-label" data-i18n="metric.resolution">Khung hình mục tiêu</span>
-            <span class="metric-val mono" id="metric-res">2560 × 360</span>
+        </div>
+
+        <p class="preview-disclaimer" data-i18n="preview.disclaimer">
+          Minh họa trực quan nguyên lý cắt khung &amp; kéo giãn — không mô phỏng chính xác engine render hay thay đổi FOV bên trong từng game.
+        </p>
+      </div>
+    </section>
+
+    <!-- Real Application Showcase -->
+    <section id="showcase" class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow mono" data-i18n="showcase.eyebrow">REAL APPLICATION</p>
+        <h2 class="section-title" data-i18n="showcase.title">Giao diện thực tế — gọn gàng, bật là chạy.</h2>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="showcase-copy">
+          <div class="app-tabs" role="tablist" aria-label="Application tabs">
+            <button type="button" class="app-tab is-active" role="tab" aria-selected="true" data-app-tab="playtogether">
+              <strong data-i18n="appTab.pt.title">Tab 1 · Play Together</strong>
+              <span data-i18n="appTab.pt.desc">Chọn nhanh 64:9, 16:3, 32:9 hoặc lưu profile riêng lên System Tray.</span>
+            </button>
+            <button type="button" class="app-tab" role="tab" aria-selected="false" data-app-tab="valorant">
+              <strong data-i18n="appTab.val.title">Tab 2 · Valorant</strong>
+              <span data-i18n="appTab.val.desc">Quét đa màn hình, chọn độ phân giải 4:3/5:4 với tần số quét cao nhất, tự hoàn tác khi thoát game.</span>
+            </button>
+            <button type="button" class="app-tab" role="tab" aria-selected="false" data-app-tab="custom">
+              <strong data-i18n="appTab.custom.title">Tab 3 · Game khác</strong>
+              <span data-i18n="appTab.custom.desc">Quét cửa sổ game đang mở, cảnh báo quyền Admin/UIPI trực tiếp và chọn Borderless hoặc đổi độ phân giải.</span>
+            </button>
           </div>
-          <div class="metric">
-            <span class="metric-label" data-i18n="metric.recovery">Khôi phục an toàn</span>
-            <span class="metric-val" id="metric-recovery" data-i18n-dynamic>Watchdog tự động</span>
+
+          <div class="hotkey-card">
+            <p class="eyebrow mono" data-i18n="hotkeys.eyebrow">GLOBAL HOTKEYS</p>
+            <div class="hotkey-row">
+              <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd>Z</kbd></div>
+              <span data-i18n="hotkeys.toggle">Bật / Tắt nhanh theo tab đang chọn</span>
+            </div>
+            <div class="hotkey-row">
+              <div class="keys"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd><span>+</span><kbd>R</kbd></div>
+              <span data-i18n="hotkeys.restore">Khôi phục ngay lập tức về màn hình gốc</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-stage">
+          <div class="app-frame">
+            <img id="app-screenshot" src="./assets/app-playtogether.png" alt="PT ViewScale application screenshot" width="442" height="757" loading="lazy" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Core Capabilities -->
+    <!-- Asymmetric Bento Grid -->
     <section id="features" class="section reveal">
       <div class="section-head">
         <p class="eyebrow mono" data-i18n="features.eyebrow">CAPABILITIES</p>
-        <h2 class="section-title" data-i18n="features.title">Một công cụ gọn nhẹ cho mọi nhu cầu khung hình.</h2>
+        <h2 class="section-title" data-i18n="features.title">Một công cụ. Nhiều cách trải nghiệm.</h2>
       </div>
 
-      <div class="bento-grid">
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="6" width="20" height="12" rx="2" />
-              <path d="M6 12h12" />
-              <path d="M9 9l-3 3 3 3" />
-              <path d="M15 9l3 3-3 3" />
-            </svg>
+      <div class="bento-v2">
+        <!-- Row 1: Full-width hero card -->
+        <article class="card bento-wide">
+          <div class="bento-wide-copy">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </div>
+            <h3 data-i18n="feat1.title">Play Together Ultrawide</h3>
+            <p data-i18n="feat1.desc">
+              Mở rộng tầm nhìn với các tỷ lệ 32:9, 16:3 và 64:9 ở chế độ không viền, giữ nguyên độ phân giải gốc của màn hình và lưu tối đa 5 profile yêu thích.
+            </p>
           </div>
-          <h3 data-i18n="feat1.title">Play Together Ultrawide</h3>
-          <p data-i18n="feat1.desc">
-            Chuyển nhanh giữa 64:9, 32:9, 16:3 hoặc lưu tối đa 5 profile riêng đồng bộ trực tiếp lên khay hệ thống (System Tray) và phím tắt tùy chỉnh.
-          </p>
+          <div class="bento-mini-screen" aria-hidden="true">
+            <div class="mini-bezel">
+              <div class="mini-viewport">
+                <span class="mono">32:9</span>
+              </div>
+            </div>
+          </div>
         </article>
 
-        <article class="card">
+        <!-- Row 2 Left: Valorant True Stretched -->
+        <article class="card bento-mid">
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="14" height="10" rx="2" />
-              <path d="M16 8h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2" />
-              <path d="M6 18h2" />
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="18" x2="12" y2="21" />
             </svg>
           </div>
           <h3 data-i18n="feat2.title">Valorant True Stretched</h3>
+          <p class="mono sub-tags">4:3 · 5:4 · 16:10 · Multi-Monitor</p>
           <p data-i18n="feat2.desc">
-            Quét đa màn hình, kiểm thử độ phân giải bằng CDS_TEST, tự hoàn tác sau 15 giây nếu không xác nhận, tích hợp GPU Scaling Assistant cho NVIDIA/AMD/Intel.
+            Chuyển độ phân giải an toàn kèm đếm ngược 15 giây xác nhận và trợ lý cấu hình GPU Scaling cho NVIDIA, AMD, Intel.
           </p>
+          <div class="stretch-diagram" aria-hidden="true">
+            <div class="diag-box">
+              <div class="diag-screen box-43"><div class="diag-circle"></div></div>
+              <span class="mono">4:3</span>
+            </div>
+            <span class="diag-arrow">→</span>
+            <div class="diag-box">
+              <div class="diag-screen box-169"><div class="diag-oval"></div></div>
+              <span class="mono">Stretched</span>
+            </div>
+          </div>
         </article>
 
-        <article class="card">
+        <!-- Row 2 Right: Custom Game Profiles -->
+        <article class="card bento-mid">
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <path d="M3 9h18" />
-              <path d="M9 21V9" />
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
             </svg>
           </div>
           <h3 data-i18n="feat3.title">Custom Game Profiles</h3>
           <p data-i18n="feat3.desc">
-            Áp dụng chế độ Borderless Viewport hoặc Display Switch cho bất kỳ cửa sổ game Windows nào, kèm cảnh báo quyền Admin/UIPI theo thời gian thực.
+            Tự thiết lập kích thước theo nhu cầu cho bất kỳ cửa sổ game Windows nào, với cảnh báo quyền Admin/UIPI theo thời gian thực.
           </p>
+          <div class="mock-inputs" aria-hidden="true">
+            <div class="mock-row">
+              <span>Width</span>
+              <span class="mock-pill mono">2560 px</span>
+            </div>
+            <div class="mock-row">
+              <span>Height</span>
+              <span class="mock-pill mono">720 px</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 3: 2 compact guarantee cards -->
+        <article class="card bento-small">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h3 data-i18n="g1.title">Native Windows API</h3>
+          <p data-i18n="g1.desc">Chỉ sử dụng API cửa sổ &amp; hiển thị tiêu chuẩn của Windows — không inject DLL, không đọc bộ nhớ hay chỉnh sửa tệp game.</p>
+        </article>
+
+        <article class="card bento-small">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </div>
+          <h3 data-i18n="g2.title">Automatic Recovery</h3>
+          <p data-i18n="g2.desc">Tiến trình Watchdog độc lập tự động khôi phục độ phân giải và khung cửa sổ gốc khi bạn thoát game hoặc gặp sự cố đột ngột.</p>
         </article>
       </div>
+    </section>
 
-      <!-- Technical Guarantees Strip -->
-      <div class="guarantees">
-        <div class="guarantee-item">
-          <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          <div>
-            <strong data-i18n="g1.title">100% Native Windows API</strong>
-            <span data-i18n="g1.desc">Không DLL injection, không đọc bộ nhớ, không chỉnh sửa tệp game.</span>
-          </div>
+    <!-- 3-Step Quick Start -->
+    <section id="quickstart" class="section reveal">
+      <div class="section-head">
+        <p class="eyebrow mono" data-i18n="guide.eyebrow">QUICK START</p>
+        <h2 class="section-title" data-i18n="guide.title">Bắt đầu trong 3 bước đơn giản.</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="card step-card">
+          <span class="step-num mono">01</span>
+          <h3 data-i18n="guide.s1.title">Tải &amp; giải nén</h3>
+          <p data-i18n="guide.s1.desc">Tải tệp ZIP bản Portable và giải nén ra một thư mục bất kỳ. Không cần cài đặt hay cấp quyền hệ thống.</p>
         </div>
-
-        <div class="guarantee-item">
-          <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          <div>
-            <strong data-i18n="g2.title">Auto-Restore Watchdog</strong>
-            <span data-i18n="g2.desc">Tự động khôi phục độ phân giải gốc khi thoát game hoặc gặp sự cố đột ngột.</span>
-          </div>
+        <div class="card step-card">
+          <span class="step-num mono">02</span>
+          <h3 data-i18n="guide.s2.title">Mở game &amp; chọn tỷ lệ</h3>
+          <p data-i18n="guide.s2.desc">Chạy PTViewScale.exe, chọn tab tương ứng (Play Together, Valorant hoặc Game khác) và chọn tỷ lệ mong muốn.</p>
         </div>
-
-        <div class="guarantee-item">
-          <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-          </svg>
-          <div>
-            <strong data-i18n="g3.title">~0% Idle Overhead</strong>
-            <span data-i18n="g3.desc">Bản Portable 1 tệp duy nhất, không cài đặt, không chạy nền khi đã đóng.</span>
-          </div>
+        <div class="card step-card">
+          <span class="step-num mono">03</span>
+          <h3 data-i18n="guide.s3.title">Bật nhanh bằng phím tắt</h3>
+          <p data-i18n="guide.s3.desc">Bấm nút Áp dụng hoặc nhấn Ctrl+Alt+Z để bật/tắt ngay trong game. Mọi thiết lập tự khôi phục khi bạn thoát.</p>
         </div>
       </div>
     </section>
 
-    <!-- Verification & SmartScreen -->
+    <!-- Verification (with in-browser Web Crypto SHA-256) + FAQ -->
     <section id="verify" class="section reveal">
       <div class="section-head">
-        <p class="eyebrow mono" data-i18n="verify.eyebrow">SECURITY &amp; VERIFICATION</p>
-        <h2 class="section-title" data-i18n="verify.title">Minh bạch mã nguồn và xác minh tệp tải về.</h2>
+        <p class="eyebrow mono" data-i18n="verify.eyebrow">TRUST &amp; VERIFICATION</p>
+        <h2 class="section-title" data-i18n="verify.title">Xác minh tệp tải về ngay trên trình duyệt.</h2>
       </div>
 
       <div class="verify-grid">
+        <!-- In-browser SHA-256 Verifier -->
         <div class="card verify-card">
           <div class="verify-top">
-            <h3 data-i18n="verify.shaTitle">Kiểm tra mã băm SHA-256</h3>
+            <h3 data-i18n="verify.shaTitle">Kiểm tra SHA-256 cục bộ</h3>
             <a class="text-link mono" data-sums-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
           </div>
 
+          <label class="dropzone" id="hash-dropzone">
+            <input type="file" id="hash-file-input" accept=".zip,.exe" />
+            <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
+            <span class="dropzone-title" data-i18n="verify.dropTitle">Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra</span>
+            <span class="dropzone-sub" data-i18n="verify.dropSub">Tính bằng Web Crypto API ngay trên máy bạn — tệp không rời khỏi trình duyệt.</span>
+          </label>
+
+          <div class="hash-result" id="hash-result" hidden></div>
+
+          <p class="field-label" data-i18n="verify.officialHash">Mã SHA-256 chính thức (<span data-release-version>v1.1.0</span>):</p>
           <div class="code-box">
             <code class="mono" id="sha256-value">775ae9e0d4ca762ce6e80111d85e1a9801ead1336219498b734f27b9b4cfd710</code>
             <button type="button" class="copy-btn" data-copy-target="sha256-value" data-i18n="verify.copy">Sao chép</button>
           </div>
 
-          <p class="field-label" data-i18n="verify.psLabel">Xác minh nhanh bằng PowerShell:</p>
+          <p class="field-label" data-i18n="verify.psLabel">Hoặc xác minh bằng PowerShell:</p>
           <div class="code-box">
             <code class="mono" id="ps-cmd">Get-FileHash .\PTViewScale-v1.1.0-win-x64.zip -Algorithm SHA256</code>
             <button type="button" class="copy-btn" data-copy-target="ps-cmd" data-i18n="verify.copy">Sao chép</button>
           </div>
         </div>
 
+        <!-- FAQ + Changelog -->
         <div class="card verify-card">
           <div class="verify-top">
-            <h3 data-i18n="verify.smartTitle">Lưu ý về Windows SmartScreen</h3>
-            <span class="tag mono" data-i18n="verify.unsigned">Unsigned Open Source</span>
+            <h3 data-i18n="faq.title">Câu hỏi thường gặp &amp; Cập nhật</h3>
+            <span class="tag mono" data-release-version>v1.1.0</span>
           </div>
-          <p class="verify-text" data-i18n="verify.smartDesc">
-            PT ViewScale là phần mềm mã nguồn mở miễn phí, chưa đăng ký chứng chỉ ký số thương mại (Code Signing Certificate). Vì vậy Windows Defender SmartScreen có thể hiển thị cảnh báo ở lần mở đầu tiên.
-          </p>
-          <ol class="steps">
-            <li data-i18n="verify.step1">Đối chiếu mã SHA-256 ở cột bên trái với tệp bạn vừa tải về.</li>
-            <li data-i18n="verify.step2">Trên hộp thoại SmartScreen, chọn <strong>More info</strong> (Thông tin thêm) → <strong>Run anyway</strong> (Vẫn chạy).</li>
-            <li data-i18n="verify.step3">Bạn có thể tự kiểm tra toàn bộ mã nguồn C# hoặc tự build từ repo GitHub.</li>
-          </ol>
+
+          <div class="faq-list">
+            <details open>
+              <summary data-i18n="faq.q1">Tại sao Windows SmartScreen hiện cảnh báo khi mở lần đầu?</summary>
+              <p data-i18n="faq.a1">
+                PT ViewScale là phần mềm mã nguồn mở miễn phí, chưa đăng ký chứng chỉ ký số thương mại (EV Code Signing). Bạn hãy kiểm tra khớp mã SHA-256 ở cột bên trái, sau đó trên hộp thoại SmartScreen chọn <strong>More info</strong> → <strong>Run anyway</strong>.
+              </p>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q2">Cơ chế hoạt động với game và Anti-cheat như thế nào?</summary>
+              <p data-i18n="faq.a2">
+                Phần mềm chỉ gọi các Windows Display &amp; Window API tiêu chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc/ghi bộ nhớ và không sửa tệp game. Tuy vậy, quyết định kiểm duyệt luôn thuộc về nhà phát hành từng game nên không công cụ bên thứ ba nào có thể cam kết tuyệt đối.
+              </p>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.q3">Có gì mới trong phiên bản mới nhất?</summary>
+              <ul class="changelog-list" id="changelog-list">
+                <li data-i18n="faq.c1">Hỗ trợ Custom Profiles (tối đa 5 profile/tab) đồng bộ lên System Tray.</li>
+                <li data-i18n="faq.c2">Thêm tab Game khác với cảnh báo Admin/UIPI theo thời gian thực.</li>
+                <li data-i18n="faq.c3">Tích hợp GPU Scaling Assistant, Kiểm tra cập nhật và Xuất báo cáo chẩn đoán.</li>
+              </ul>
+            </details>
+          </div>
         </div>
       </div>
     </section>
