@@ -390,6 +390,7 @@ public partial class MainWindow : Window
         PtPreviewTechBtn.Background = technical ? SegActiveBg : Brushes.Transparent;
         PtPreviewTechBtn.BorderBrush = technical ? SegActiveBorder : Brushes.Transparent;
         PtPreviewTechBtn.Foreground = technical ? SegActiveText : SegInactiveText;
+        UpdateSizePreview();
     }
 
     void ApplyLanguage(bool refreshDisplayCombos)
@@ -515,8 +516,13 @@ public partial class MainWindow : Window
         SettingsUpdatesDesc.Text = Localization.Obsidian.SettingsUpdatesDesc;
         SettingsDiagHeader.Text = Localization.Obsidian.SettingsDiagHeader;
         SettingsDiagDesc.Text = Localization.Obsidian.SettingsDiagDesc;
+        SettingsDiagSysTitle.Text = Localization.T("Báo cáo hệ thống", "System report");
+        SettingsDiagSysHint.Text = Localization.T("Lưu tệp văn bản chứa thông số màn hình, GPU và trạng thái gần nhất", "Save a text report with display, GPU, and recent state details");
+        SettingsDiagLogsTitle.Text = Localization.T("Thư mục nhật ký", "Logs folder");
+        SettingsDiagLogsHint.Text = Localization.T("Mở thư mục chứa nhật ký cục bộ trong File Explorer", "Open the local log directory in File Explorer");
         OpenLogsButton.Content = Localization.Obsidian.OpenLogsButton;
         SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
+        AboutReportButton.Content = Localization.T("Báo lỗi ↗", "Report Issue ↗");
         SettingsAboutVersionText.Text = $"Version {AppLogger.AppVersion} · Open Source · MIT License";
         SettingsAboutSafetyText.Text = Localization.T("Không can thiệp bộ nhớ hoặc chỉnh sửa tệp game.", "No game memory or game files are modified.");
 
@@ -935,13 +941,19 @@ public partial class MainWindow : Window
 
     void UpdateSizePreview()
     {
-        if (PtVisualStage is null || PtPreviewScreen is null || PtVisualStage.ActualWidth <= 0 || PtVisualStage.ActualHeight <= 0) return;
+        if (PtVisualStage is null || PtPreviewScreen is null) return;
+        bool hasVisualStage = PtVisualStage.ActualWidth > 0 && PtVisualStage.ActualHeight > 0;
+        double stageW = hasVisualStage ? PtVisualStage.ActualWidth : 360.0;
+        double stageH = hasVisualStage ? PtVisualStage.ActualHeight : 172.0;
         bool valid = TryReadTargetSize(out int width, out int height, out _);
-        var layout = ViewportGeometry.Compute(PtVisualStage.ActualWidth, PtVisualStage.ActualHeight,
+        var layout = ViewportGeometry.Compute(stageW, stageH,
             ptMonitorW, ptMonitorH, valid ? width : ptMonitorW, valid ? height : ptMonitorH);
         double boxW = layout.DisplayWidth, boxH = layout.DisplayHeight;
-        PtPreviewScreen.Width = boxW;
-        PtPreviewScreen.Height = boxH;
+        if (hasVisualStage)
+        {
+            PtPreviewScreen.Width = boxW;
+            PtPreviewScreen.Height = boxH;
+        }
         PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
         PtSummaryText.Text = Localization.T($"Màn hình gốc: {ptMonitorW} × {ptMonitorH}", $"Native display: {ptMonitorW} × {ptMonitorH}");
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
@@ -953,15 +965,20 @@ public partial class MainWindow : Window
             string ratio = $"{width / a}:{height / a}";
             RatioText.Text = ratio;
 
-            PtPreviewBand.Width = layout.ViewportWidth;
-            PtPreviewBand.Height = layout.ViewportHeight;
-            bool fullStackFits = layout.ViewportHeight >= 60.0;
-            bool compactFits = layout.ViewportHeight >= 32.0;
-            PtVisualLabel.VerticalAlignment = VerticalAlignment.Center;
-            PtVisualRatioText.FontSize = fullStackFits ? 20 : (compactFits ? 14 : 11);
-            PtVisualSizeText.Visibility = compactFits ? Visibility.Visible : Visibility.Collapsed;
-            PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
-            PtPreviewBand.Opacity = 1.0;
+            if (hasVisualStage)
+            {
+                PtPreviewBand.Width = layout.ViewportWidth;
+                PtPreviewBand.Height = layout.ViewportHeight;
+                bool fullStackFits = layout.ViewportHeight >= 60.0;
+                bool compactFits = layout.ViewportHeight >= 32.0;
+                PtVisualLabel.VerticalAlignment = VerticalAlignment.Center;
+                PtVisualRatioText.FontSize = fullStackFits ? 20 : (compactFits ? 14 : 11);
+                PtVisualSizeText.Visibility = compactFits ? Visibility.Visible : Visibility.Collapsed;
+                PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
+                PtPreviewBand.Opacity = 1.0;
+            }
+            if (PtTechWireframeBand is not null)
+                PtTechWireframeBand.Height = Math.Clamp(52.0 * layout.HeightPercentOfNative / 100.0, 14.0, 52.0);
             PtVisualRatioText.Text = ratio;
             PtVisualSizeText.Text = $"{width} × {height}";
 
@@ -977,9 +994,12 @@ public partial class MainWindow : Window
         else
         {
             RatioText.Text = "--";
-            PtPreviewBand.Width = Math.Min(140.0, boxW);
-            PtPreviewBand.Height = Math.Min(42.0, boxH);
-            PtPreviewBand.Opacity = 0.35;
+            if (hasVisualStage)
+            {
+                PtPreviewBand.Width = Math.Min(140.0, boxW);
+                PtPreviewBand.Height = Math.Min(42.0, boxH);
+                PtPreviewBand.Opacity = 0.35;
+            }
             PtVisualRatioText.Text = "--";
             PtVisualSizeText.Text = Localization.T("Kích thước không hợp lệ", "Invalid size");
             PtTechTargetVal.Text = "--";
@@ -1458,7 +1478,8 @@ public partial class MainWindow : Window
         {
             string modeTag = isCustom ? "Display Mode" : "True Stretched";
             string summary = $"{origValWidth}×{origValHeight} @ {origValHz} Hz  →  {appliedValLabel} | {modeTag}";
-            bool keep = UI.ObsidianConfirmDialog.Confirm(this, summary, !Localization.IsEnglish, 15);
+            int remSecs = Math.Max(1, 15 - (int)Math.Ceiling(displayConfirmDeadline?.Elapsed.TotalSeconds ?? 0));
+            bool keep = UI.ObsidianConfirmDialog.Confirm(this, summary, !Localization.IsEnglish, remSecs);
             if (keep && displayChild != null && !displayConfirmed)
                 await ConfirmDisplayMode();
             else if (!keep && displayChild != null && !displayConfirmed)

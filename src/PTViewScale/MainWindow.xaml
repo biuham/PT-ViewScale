@@ -1036,14 +1036,14 @@
 
                                                         <!-- Technical Mode -->
                                                         <StackPanel x:Name="PtTechStage" Visibility="Collapsed" VerticalAlignment="Center">
-                                                            <Border Height="58" Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1" CornerRadius="5" Margin="0,0,0,8" Padding="8,4">
-                                                                <Grid>
-                                                                    <Border BorderBrush="#7594B7" BorderThickness="1" Background="#1F2D3D" CornerRadius="3" Height="24" VerticalAlignment="Center">
-                                                                        <TextBlock x:Name="PtTechWireframeCallout" Text="WS_POPUP · Centered Viewport" FontFamily="Consolas" FontSize="10" FontWeight="SemiBold"
-                                                                                   Foreground="#A8C5E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                                    </Border>
-                                                                </Grid>
-                                                            </Border>
+                                                                <Border x:Name="PtTechWireframeScreen" Height="58" Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1" CornerRadius="5" Margin="0,0,0,8" Padding="8,2">
+                                                                    <Grid>
+                                                                        <Border x:Name="PtTechWireframeBand" BorderBrush="#7594B7" BorderThickness="1" Background="#1F2D3D" CornerRadius="3" Height="24" VerticalAlignment="Center">
+                                                                            <TextBlock x:Name="PtTechWireframeCallout" Text="WS_POPUP · Centered Viewport" FontFamily="Consolas" FontSize="10" FontWeight="SemiBold"
+                                                                                       Foreground="#A8C5E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                        </Border>
+                                                                    </Grid>
+                                                                </Border>
                                                             <Grid Margin="0,0,0,5">
                                                                 <TextBlock x:Name="PtTechMonitorLabel" Text="Màn hình gốc" FontSize="11" Foreground="#949CAD" />
                                                                 <TextBlock x:Name="PtTechMonitorVal" Text="2560 × 1440" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#F4F4F5" HorizontalAlignment="Right" />
@@ -1161,9 +1161,9 @@
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.75*" />
+                                        <ColumnDefinition Width="2.2*" />
                                         <ColumnDefinition Width="10" />
-                                        <ColumnDefinition Width="1.25*" />
+                                        <ColumnDefinition Width="1.0*" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock x:Name="ValResHeader" Text="Độ phân giải (4:3 / 5:4)" FontSize="11.5" Foreground="#949CAD" Margin="0,0,0,5" />
@@ -1989,8 +1989,8 @@
                                 <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
                                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="Báo cáo hệ thống" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock Text="Lưu tệp văn bản chứa thông số màn hình, GPU và trạng thái gần nhất" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SettingsDiagSysTitle" Text="Báo cáo hệ thống" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                            <TextBlock x:Name="SettingsDiagSysHint" Text="Lưu tệp văn bản chứa thông số màn hình, GPU và trạng thái gần nhất" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <Button x:Name="ExportDiagnosticsButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -2001,8 +2001,8 @@
                                 <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
                                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="Thư mục nhật ký" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock Text="Mở thư mục chứa nhật ký cục bộ trong File Explorer" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SettingsDiagLogsTitle" Text="Thư mục nhật ký" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                            <TextBlock x:Name="SettingsDiagLogsHint" Text="Mở thư mục chứa nhật ký cục bộ trong File Explorer" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <Button x:Name="OpenLogsButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -2033,7 +2033,7 @@
                                     <Button Content="Website ↗" Tag="https://pt-viewscale.vercel.app/" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
                                     <Button Content="GitHub ↗" Tag="https://github.com/biuham/PT-ViewScale" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
                                     <Button Content="Releases ↗" Tag="https://github.com/biuham/PT-ViewScale/releases" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
-                                    <Button Content="Báo lỗi ↗" Tag="https://github.com/biuham/PT-ViewScale/issues" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
+                                    <Button x:Name="AboutReportButton" Content="Báo lỗi ↗" Tag="https://github.com/biuham/PT-ViewScale/issues" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
                                 </WrapPanel>
                                 <Border Height="1" Background="#222933" Margin="0,0,0,12" />
                                 <TextBlock Text="Native Windows API · Automatic Recovery" FontSize="12.5" Foreground="#A8C5E5" HorizontalAlignment="Center" />

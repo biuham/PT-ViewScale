@@ -169,12 +169,13 @@
       if (!zip) return;
 
       const sums = assets.find((a) => /SHA256SUMS/i.test(a.name || ""));
+      const version = data.tag_name || FALLBACK_RELEASE.version;
       const sha = typeof zip.digest === "string" && zip.digest.startsWith("sha256:")
         ? zip.digest.slice(7)
-        : FALLBACK_RELEASE.sha256;
+        : (version === FALLBACK_RELEASE.version ? FALLBACK_RELEASE.sha256 : "See SHA256SUMS.txt");
 
       applyReleaseInfo({
-        version: data.tag_name || FALLBACK_RELEASE.version,
+        version,
         file: zip.name || FALLBACK_RELEASE.file,
         sizeBytes: typeof zip.size === "number" ? zip.size : FALLBACK_RELEASE.sizeBytes,
         date: typeof data.published_at === "string" ? data.published_at.slice(0, 10) : FALLBACK_RELEASE.date,
