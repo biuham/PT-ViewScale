@@ -293,7 +293,8 @@
     const sep = document.getElementById("downloads-sep");
     const el = document.getElementById("release-downloads");
     if (!sep || !el) return;
-    if (currentRelease.downloads > 0) {
+    // ponytail: hide early single/double-digit download counts; auto-reveal once downloads >= 100
+    if (currentRelease.downloads >= 100) {
       sep.hidden = false;
       el.hidden = false;
       el.textContent = `${currentRelease.downloads.toLocaleString()} ${I18N[currentLang]["hero.downloadsSuffix"]}`;
