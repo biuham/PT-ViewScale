@@ -2,7 +2,7 @@
 
 [Tiếng Việt](#tiếng-việt) · [English](#english)
 
-Tiện ích Windows x64 gọn nhẹ giúp bật khung nhìn siêu rộng không viền cho **Play Together** và chuyển độ phân giải **True Stretched (4:3 / 5:4)** cho **Valorant** bằng Win32 API chuẩn, kèm tiến trình watchdog tự khôi phục an toàn.
+Tiện ích Windows x64 gọn nhẹ giúp bật khung nhìn siêu rộng không viền cho **Play Together**, chuyển độ phân giải **True Stretched (4:3 / 5:4)** cho **Valorant**, và tùy chỉnh khung/màn hình cho **Game khác** bằng Win32 API chuẩn, kèm tiến trình watchdog tự khôi phục an toàn.
 
 ---
 
@@ -13,9 +13,17 @@ Tiện ích Windows x64 gọn nhẹ giúp bật khung nhìn siêu rộng không 
 - **Play Together — Khung nhìn siêu rộng không viền:**
   - Tự tính 3 preset theo độ phân giải màn hình hiện tại (`64:9`, `16:3`, `32:9`) hoặc nhập kích thước tùy chỉnh.
   - Giữ nguyên độ phân giải desktop, chỉ thay đổi khung cửa sổ game.
-- **Valorant — True Stretched đa màn hình:**
+- **Valorant — True Stretched đa màn hình & Trợ lý GPU Scaling:**
   - Quét toàn bộ màn hình đang hoạt động, chọn màn hình mục tiêu, độ phân giải `4:3` / `5:4` và tần số quét (`Hz`) cao nhất được driver hỗ trợ.
   - Hộp xác nhận **15 giây** (tự hoàn tác nếu không bấm giữ), tự khôi phục màn hình gốc khi thoát Valorant, và không ghi đè cấu hình vĩnh viễn vào registry (`CDS_UPDATEREGISTRY` không bao giờ được dùng).
+  - Tự nhận diện GPU chính (NVIDIA / AMD / Intel) trong mục hướng dẫn 3 bước, hiển thị hướng dẫn bật Full-screen / Full panel và nút mở nhanh phần mềm điều khiển GPU.
+- **Game khác (Custom Game):**
+  - Quét các cửa sổ game đang chạy, cảnh báo nếu game đang chạy quyền Admin (UIPI), hỗ trợ 2 chế độ: **Khung không viền (Borderless)** hoặc **Đổi độ phân giải + Hz** (kèm xác nhận 15 giây và tự khôi phục khi game thoát).
+  - Khóa chéo an toàn giữa 3 tab: chỉ một phiên hoạt động tại một thời điểm, `Ctrl+Alt+R` khôi phục ngay phiên đang bật.
+- **Preset cá nhân (tối đa 5 mỗi tab) & Đồng bộ khay hệ thống:**
+  - Lưu nhanh preset ngay trong tab Play Together và Valorant (`+ Lưu`), bấm chip để áp dụng hoặc `×` để xóa, đồng bộ trực tiếp vào menu **Preset nhanh** ở khay hệ thống.
+- **Kiểm tra cập nhật & Xuất báo cáo chẩn đoán:**
+  - Kiểm tra phiên bản mới từ GitHub Releases (`Kiểm tra cập nhật`) và xuất file báo cáo chẩn đoán ẩn danh tên người dùng (`Xuất báo cáo chẩn đoán`) ngay trong giao diện hoặc khay hệ thống.
 - **Song ngữ tức thì (`VI | EN`):**
   - Nút chuyển `VI` / `EN` ngay góc phải tiêu đề, đổi toàn bộ giao diện, thông báo trạng thái, hướng dẫn 3 bước và menu khay hệ thống, lưu vào `settings.json`.
 - **Tùy chỉnh phím tắt & cảnh báo trùng phím:**
@@ -26,7 +34,7 @@ Tiện ích Windows x64 gọn nhẹ giúp bật khung nhìn siêu rộng không 
 
 ### Tải về & Sử dụng nhanh
 
-1. Tải file `PTViewScale-v1.0.0-win-x64.zip` từ trang **Releases** của `biuham/PT-ViewScale` và giải nén vào một thư mục riêng.
+1. Tải file `PTViewScale-v1.1.0-win-x64.zip` từ trang **Releases** của `biuham/PT-ViewScale` và giải nén vào một thư mục riêng.
 2. Chạy `PTViewScale.exe`.
 3. **Nếu Windows SmartScreen hiện cảnh báo *"Windows protected your PC"*:**
    - Do bản phát hành cộng đồng chưa mua chứng chỉ Code Signing thương mại, Windows có thể hiện cảnh báo SmartScreen ở lần chạy đầu.
@@ -71,9 +79,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\app-valorant-smoke.p
 - **Play Together — Borderless Ultrawide Viewport:**
   - Automatically computes 3 presets from your current monitor width (`64:9`, `16:3`, `32:9`) or accepts custom dimensions.
   - Keeps your desktop resolution untouched and only resizes the game window frame.
-- **Valorant — Multi-Monitor True Stretched:**
+- **Valorant — Multi-Monitor True Stretched & GPU Scaling Assistant:**
   - Scans all active displays, lets you pick the target monitor, `4:3` / `5:4` resolution, and highest driver-supported refresh rate (`Hz`).
   - Includes a **15-second confirmation banner** (auto-reverts if unconfirmed), auto-restores the original display when Valorant exits, and never writes permanent display modes to the registry (`CDS_UPDATEREGISTRY` is never used).
+  - Detects your primary GPU (NVIDIA / AMD / Intel) inside the 3-step guide, shows vendor-specific Full-screen / Full panel instructions, and provides a quick-launch button for the GPU control panel.
+- **Custom Game (Tab 3):**
+  - Scans running game windows, warns when a target runs elevated (UIPI), and supports both **Borderless frame** resizing and **Display resolution + Hz** switching (with 15s confirmation and auto-restore on process exit).
+  - Enforces strict mutual exclusion across all 3 tabs; `Ctrl+Alt+R` restores whichever session is active.
+- **Custom Profiles (up to 5 per tab) & Tray Sync:**
+  - Save inline presets in Play Together and Valorant (`+ Save`), click a chip to apply or `×` to delete, synced directly to the **Quick presets** tray submenu.
+- **Update Check & Diagnostic Report Export:**
+  - Check GitHub Releases for newer versions (`Check for updates`) and export a username-redacted diagnostic report (`Export diagnostics`) from the UI or tray menu.
 - **Instant Bilingual UI (`VI | EN`):**
   - Compact `VI` / `EN` toggle in the top-right header switches all UI labels, status messages, 3-step guide, and system tray menu immediately, persisted in `settings.json`.
 - **Customizable Global Hotkeys & Conflict Warning:**
@@ -84,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\app-valorant-smoke.p
 
 ### Download & Quick Start
 
-1. Download `PTViewScale-v1.0.0-win-x64.zip` from the **Releases** page of `biuham/PT-ViewScale` and extract it to a folder.
+1. Download `PTViewScale-v1.1.0-win-x64.zip` from the **Releases** page of `biuham/PT-ViewScale` and extract it to a folder.
 2. Launch `PTViewScale.exe`.
 3. **If Windows SmartScreen shows *"Windows protected your PC"*:**
    - Because this community release is not signed with a commercial Code Signing certificate, Windows may show SmartScreen on first launch.

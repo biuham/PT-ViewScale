@@ -43,6 +43,8 @@ static class Localization
             "Chưa khôi phục được màn hình gốc." => "Original display mode has not been restored yet.",
             "Tiến trình khôi phục màn hình đã dừng bất ngờ." => "Display restore watchdog stopped unexpectedly.",
             "Tiến trình khôi phục đã dừng bất ngờ. Hãy kiểm tra cửa sổ game." => "Viewport restore watchdog stopped unexpectedly. Check the game window.",
+            "Không xác minh được lớp cửa sổ game." => "Unable to verify game window class.",
+            "Không đủ quyền chỉnh cửa sổ game (game đang chạy quyền Admin). Hãy chạy PT ViewScale bằng Run as administrator." => "Insufficient permissions to modify the game window (game is running as Administrator). Run PT ViewScale as administrator.",
             _ => TranslatePatternMessage(message)
         };
     }
@@ -59,6 +61,91 @@ static class Localization
                 .Replace(") nhỏ hơn khung ", ") is smaller than ", StringComparison.Ordinal);
         if (message.StartsWith("Game hoặc màn hình không giữ được khung ", StringComparison.Ordinal))
             return message.Replace("Game hoặc màn hình không giữ được khung ", "Game or display did not keep ", StringComparison.Ordinal);
+        if (message.StartsWith("Chưa tìm thấy cửa sổ ", StringComparison.Ordinal) && message.EndsWith(".", StringComparison.Ordinal))
+        {
+            string proc = message["Chưa tìm thấy cửa sổ ".Length..^1];
+            return $"{proc} window not found.";
+        }
         return message;
+    }
+
+    internal static class Profiles
+    {
+        internal static string Header => T("Preset cá nhân", "Custom presets");
+        internal static string SaveButton => T("Lưu preset", "Save preset");
+        internal static string NamePlaceholder => T("Tên preset (VD: Săn cá 32:9)", "Preset name (e.g. 32:9 Wide)");
+        internal static string NamePrompt => T("Nhập tên preset", "Enter preset name");
+        internal static string DeleteTooltip => T("Xóa preset", "Delete preset");
+        internal static string EmptyHint => T("Chưa có preset cá nhân (tối đa 5)", "No custom presets yet (max 5)");
+        internal static string LimitReached => T("Đã đạt tối đa 5 preset cá nhân.", "Maximum of 5 custom presets reached.");
+        internal static string InvalidInput => T("Hãy nhập tên preset và kích thước hợp lệ.", "Enter a valid preset name and size.");
+        internal static string Saved(string name) => T($"Đã lưu preset \"{name}\".", $"Saved preset \"{name}\".");
+        internal static string TrayMenuHeader => T("Preset nhanh", "Quick presets");
+        internal static string TrayEmpty => T("(Chưa có preset)", "(No presets)");
+    }
+
+    internal static class Updates
+    {
+        internal static string CheckButton => T("Kiểm tra cập nhật", "Check for updates");
+        internal static string Checking => T("Đang kiểm tra cập nhật...", "Checking for updates...");
+        internal static string UpToDate(string version) => T($"Đã là bản mới nhất (v{version})", $"Up to date (v{version})");
+        internal static string Available(string version) => T($"Có bản mới v{version} — bấm để mở trang tải", $"Update available: v{version} — click to download");
+        internal static string ConnectionError => T("Không kiểm tra được cập nhật (lỗi kết nối).", "Unable to check for updates (connection error).");
+    }
+
+    internal static class CustomGame
+    {
+        internal static string TabTitle => T("Game khác", "Custom Game");
+        internal static string WindowHeader => T("CỬA SỔ GAME ĐANG CHẠY", "RUNNING GAME WINDOW");
+        internal static string SelectPlaceholder => T("Chọn cửa sổ game đang chạy...", "Select a running game window...");
+        internal static string NoWindowsFound => T("Không tìm thấy cửa sổ game nào đang mở", "No running game windows found");
+        internal static string RescanButton => T("Quét lại", "Rescan");
+        internal static string ModeHeader => T("CHẾ ĐỘ ÁP DỤNG", "APPLY MODE");
+        internal static string ModeBorderless => T("Khung không viền", "Borderless frame");
+        internal static string ModeBorderlessHint => T("Đổi kích thước cửa sổ · Giữ nguyên độ phân giải màn hình", "Resize game window · Keep native display resolution");
+        internal static string ModeDisplay => T("Đổi độ phân giải + Hz", "Display resolution + Hz");
+        internal static string ModeDisplayHint => T("Đổi chế độ màn hình toàn cục · Tự hoàn tác sau 15 giây nếu chưa giữ", "Switch display mode · Auto-reverts in 15s unless confirmed");
+        internal static string AdminWarning => T(
+            "Game đang chạy quyền Admin — hãy chạy PT ViewScale bằng Run as administrator để chỉnh cửa sổ.",
+            "Game is running as Administrator — run PT ViewScale as administrator to resize its window.");
+        internal static string AutoRestoreOnExit => T("Tự khôi phục khi game thoát", "Auto-restore when game exits");
+        internal static string StatusSelectWindow => T("Chọn một cửa sổ game để bắt đầu", "Select a game window to begin");
+        internal static string StatusReady => T("Sẵn sàng áp dụng", "Ready to apply");
+        internal static string StatusBorderlessActive => T("Đang bật khung không viền", "Borderless frame active");
+        internal static string StatusDisplayActive => T("Đang bật chế độ màn hình", "Display mode active");
+        internal static string StatusError => T("Lỗi áp dụng", "Apply error");
+        internal static string AutoRestoredNotice => T("Đã tự khôi phục sau khi game thoát", "Auto-restored after game exited");
+    }
+
+    internal static class GpuScaling
+    {
+        internal static string Header => T("Trợ lý GPU Scaling (kéo giãn toàn màn hình)", "GPU Scaling Assistant (Full-screen stretch)");
+        internal static string DetectedGpu(string vendor) => T($"GPU phát hiện: {vendor}", $"Detected GPU: {vendor}");
+        internal static string UnknownGuide => T(
+            "Chưa nhận diện được GPU — hãy mở phần mềm điều khiển card đồ họa và bật Full-screen / Stretched.",
+            "GPU not detected — open your graphics control panel and enable Full-screen / Stretched scaling.");
+        internal static string NvidiaGuide => T(
+            "NVIDIA Control Panel → Adjust desktop size and position → Full-screen.",
+            "NVIDIA Control Panel → Adjust desktop size and position → Full-screen.");
+        internal static string AmdGuide => T(
+            "AMD Software → Display → Scaling Mode: Full panel.",
+            "AMD Software → Display → Scaling Mode: Full panel.");
+        internal static string IntelGuide => T(
+            "Intel Graphics Command Center → Display → Scale: Stretched.",
+            "Intel Graphics Command Center → Display → Scale: Stretched.");
+        internal static string OpenPanelButton => T("Mở phần mềm GPU", "Open GPU panel");
+        internal static string OpenNamedPanel(string appName) => T($"Mở {appName}", $"Open {appName}");
+        internal static string OpenFailed => T(
+            "Không mở được phần mềm GPU tự động. Hãy mở từ menu Start hoặc khay hệ thống.",
+            "Unable to launch GPU control panel automatically. Open it from the Start menu or system tray.");
+    }
+
+    internal static class Diagnostics
+    {
+        internal static string ExportButton => T("Xuất báo cáo chẩn đoán", "Export diagnostics");
+        internal static string Exporting => T("Đang xuất báo cáo...", "Exporting diagnostics...");
+        internal static string ExportedAt(string path) => T($"Đã xuất báo cáo chẩn đoán tại: {path}", $"Diagnostics exported to: {path}");
+        internal static string OpenFolderButton => T("Mở thư mục báo cáo", "Open report folder");
+        internal static string ExportFailed(string error) => T($"Không xuất được báo cáo chẩn đoán: {error}", $"Failed to export diagnostics: {error}");
     }
 }

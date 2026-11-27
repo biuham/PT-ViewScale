@@ -1,0 +1,830 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Forms = System.Windows.Forms;
+
+namespace PTViewScale;
+
+public partial class MainWindow
+{
+    sealed record CustomWindowComboItem(CandidateWindow Window, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    void InitializeV11()
+    {
+        RenderPtProfiles();
+        RenderValProfiles();
+        UpdateCustomModeButtons();
+        ScanCustomWindows(applySavedSelection: true);
+    }
+
+    void ApplyLanguageV11()
+    {
+        TabPlayTogether.Header = "Play Together";
+        TabValorant.Header = "Valorant";
+        TabCustomGame.Header = Localization.CustomGame.TabTitle;
+
+        PtSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
+        ValSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
+        PtProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
+        ValProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
+        AutomationProperties.SetName(PtProfileNameInput, Localization.Profiles.NamePrompt);
+        AutomationProperties.SetName(ValProfileNameInput, Localization.Profiles.NamePrompt);
+
+        ValGpuNameText.Text = Localization.GpuScaling.DetectedGpu(gpuInfo.AdapterName);
+        ValGpuGuideText.Text = gpuInfo.Vendor switch
+        {
+            GpuVendor.Nvidia => Localization.GpuScaling.NvidiaGuide,
+            GpuVendor.Amd => Localization.GpuScaling.AmdGuide,
+            GpuVendor.Intel => Localization.GpuScaling.IntelGuide,
+            _ => Localization.GpuScaling.UnknownGuide
+        };
+        OpenGpuPanelButton.Visibility = gpuInfo.CanOpenControlPanel ? Visibility.Visible : Visibility.Collapsed;
+        OpenGpuPanelButton.Content = gpuInfo.Vendor switch
+        {
+            GpuVendor.Nvidia => Localization.GpuScaling.OpenNamedPanel("NVIDIA Control Panel"),
+            GpuVendor.Amd => Localization.GpuScaling.OpenNamedPanel("AMD Software"),
+            GpuVendor.Intel => Localization.GpuScaling.OpenNamedPanel("Intel Graphics"),
+            _ => Localization.GpuScaling.OpenPanelButton
+        };
+
+        CustomWindowHeader.Text = Localization.CustomGame.WindowHeader;
+        ScanWindowsButton.Content = Localization.CustomGame.RescanButton;
+        AutomationProperties.SetName(CustomWindowCombo, Localization.CustomGame.SelectPlaceholder);
+        CustomAdminWarningText.Text = Localization.CustomGame.AdminWarning;
+        CustomModeHeader.Text = Localization.CustomGame.ModeHeader;
+        CustomModeBorderlessButton.Content = Localization.CustomGame.ModeBorderless;
+        CustomModeDisplayButton.Content = Localization.CustomGame.ModeDisplay;
+        CustomBorderlessHintText.Text = Localization.CustomGame.ModeBorderlessHint;
+        AutomationProperties.SetName(CustomWidthInput, Localization.T("Chiều rộng tùy chỉnh", "Custom width"));
+        AutomationProperties.SetName(CustomHeightInput, Localization.T("Chiều cao tùy chỉnh", "Custom height"));
+        AutomationProperties.SetName(CustomMonitorCombo, Localization.T("Chọn màn hình", "Select display"));
+        CustomResHeader.Text = Localization.T("Độ phân giải", "Resolution");
+        AutomationProperties.SetName(CustomResCombo, Localization.T("Độ phân giải", "Resolution"));
+        CustomHzHeader.Text = Localization.T("Tần số quét", "Refresh rate");
+        AutomationProperties.SetName(CustomHzCombo, Localization.T("Tần số quét", "Refresh rate"));
+        CustomAutoRestoreOnExit.Content = Localization.CustomGame.AutoRestoreOnExit;
+        CustomConfirmButton.Content = Localization.T("Giữ cấu hình", "Keep changes");
+        CustomRevertButton.Content = Localization.T("Hoàn tác ngay", "Revert now");
+        CustomApplyButton.Content = Localization.T("Áp dụng", "Apply");
+        CustomRestoreButton.Content = Localization.T("Khôi phục", "Restore");
+
+        CheckUpdateButton.Content = Localization.Updates.CheckButton;
+        ExportDiagnosticsButton.Content = Localization.Diagnostics.ExportButton;
+
+        RenderPtProfiles();
+        RenderValProfiles();
+        if (customWindows.Count == 0)
+            PopulateCustomWindowCombo(applySavedSelection: false);
+    }
+
+    // --- Custom Profiles (Play Together & Valorant) ---
+
+    void PtSaveProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (ptProfiles.Count >= ViewportSession.MaxCustomProfiles)
+        {
+            viewportError = Localization.Profiles.LimitReached;
+            Refresh();
+            return;
+        }
+        PtProfileInputRow.Visibility = Visibility.Visible;
+        PtProfileNameInput.Text = "";
+        PtProfileNameInput.Focus();
+    }
+
+    void PtProfileCancelClick(object sender, RoutedEventArgs e)
+    {
+        PtProfileInputRow.Visibility = Visibility.Collapsed;
+        PtProfileNameInput.Text = "";
+    }
+
+    void PtProfileConfirmClick(object sender, RoutedEventArgs e) => CommitPtProfile();
+
+    void PtProfileNameKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            CommitPtProfile();
+        }
+        else if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            PtProfileCancelClick(sender, e);
+        }
+    }
+
+    void CommitPtProfile()
+    {
+        string name = PtProfileNameInput.Text.Trim();
+        if (string.IsNullOrEmpty(name) || !TryReadTargetSize(out int w, out int h, out _))
+        {
+            viewportError = Localization.Profiles.InvalidInput;
+            Refresh();
+            return;
+        }
+        if (ptProfiles.Count >= ViewportSession.MaxCustomProfiles)
+        {
+            viewportError = Localization.Profiles.LimitReached;
+            PtProfileInputRow.Visibility = Visibility.Collapsed;
+            Refresh();
+            return;
+        }
+        ptProfiles.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        ptProfiles.Add(new ViewportSession.PtProfile(name, w, h));
+        PtProfileInputRow.Visibility = Visibility.Collapsed;
+        PtProfileNameInput.Text = "";
+        viewportError = null;
+        SaveCurrentSettings();
+        RenderPtProfiles();
+        RebuildTrayProfilesMenu();
+        Refresh();
+    }
+
+    void RenderPtProfiles()
+    {
+        PtProfilesPanel.Children.Clear();
+        for (int i = 0; i < ptProfiles.Count; i++)
+        {
+            var profile = ptProfiles[i];
+            int index = i;
+            PtProfilesPanel.Children.Add(BuildProfileChip(
+                $"{profile.Name} · {profile.Width}×{profile.Height}",
+                $"PtProfileChip_{i}",
+                $"PtProfileDelete_{i}",
+                () => ApplyPtProfile(profile),
+                () =>
+                {
+                    if (index < ptProfiles.Count) ptProfiles.RemoveAt(index);
+                    SaveCurrentSettings();
+                    RenderPtProfiles();
+                    RebuildTrayProfilesMenu();
+                }));
+        }
+        PtSaveProfileButton.IsEnabled = ptProfiles.Count < ViewportSession.MaxCustomProfiles;
+        PtSaveProfileButton.ToolTip = ptProfiles.Count >= ViewportSession.MaxCustomProfiles
+            ? Localization.Profiles.LimitReached
+            : Localization.Profiles.SaveButton;
+    }
+
+    void ApplyPtProfile(ViewportSession.PtProfile profile)
+    {
+        if (viewportBusy || viewportChild != null) return;
+        initializing = true;
+        WidthInput.Text = profile.Width.ToString();
+        HeightInput.Text = profile.Height.ToString();
+        initializing = false;
+        viewportError = null;
+        UpdateSizePreview();
+        SaveCurrentSettings();
+        Refresh();
+    }
+
+    void ValSaveProfileClick(object sender, RoutedEventArgs e)
+    {
+        if (valProfiles.Count >= ViewportSession.MaxCustomProfiles)
+        {
+            displayError = Localization.Profiles.LimitReached;
+            Refresh();
+            return;
+        }
+        ValProfileInputRow.Visibility = Visibility.Visible;
+        ValProfileNameInput.Text = "";
+        ValProfileNameInput.Focus();
+    }
+
+    void ValProfileCancelClick(object sender, RoutedEventArgs e)
+    {
+        ValProfileInputRow.Visibility = Visibility.Collapsed;
+        ValProfileNameInput.Text = "";
+    }
+
+    void ValProfileConfirmClick(object sender, RoutedEventArgs e) => CommitValProfile();
+
+    void ValProfileNameKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            CommitValProfile();
+        }
+        else if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            ValProfileCancelClick(sender, e);
+        }
+    }
+
+    void CommitValProfile()
+    {
+        string name = ValProfileNameInput.Text.Trim();
+        if (string.IsNullOrEmpty(name) || ValResCombo.SelectedItem is not ResComboItem res || ValHzCombo.SelectedItem is not HzComboItem hz)
+        {
+            displayError = Localization.Profiles.InvalidInput;
+            Refresh();
+            return;
+        }
+        if (valProfiles.Count >= ViewportSession.MaxCustomProfiles)
+        {
+            displayError = Localization.Profiles.LimitReached;
+            ValProfileInputRow.Visibility = Visibility.Collapsed;
+            Refresh();
+            return;
+        }
+        valProfiles.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        valProfiles.Add(new ViewportSession.ValProfile(name, res.Option.Width, res.Option.Height, hz.Hz));
+        ValProfileInputRow.Visibility = Visibility.Collapsed;
+        ValProfileNameInput.Text = "";
+        displayError = null;
+        SaveCurrentSettings();
+        RenderValProfiles();
+        RebuildTrayProfilesMenu();
+        Refresh();
+    }
+
+    void RenderValProfiles()
+    {
+        ValProfilesPanel.Children.Clear();
+        for (int i = 0; i < valProfiles.Count; i++)
+        {
+            var profile = valProfiles[i];
+            int index = i;
+            ValProfilesPanel.Children.Add(BuildProfileChip(
+                $"{profile.Name} · {profile.Width}×{profile.Height}@{profile.Hz}",
+                $"ValProfileChip_{i}",
+                $"ValProfileDelete_{i}",
+                () => ApplyValProfile(profile),
+                () =>
+                {
+                    if (index < valProfiles.Count) valProfiles.RemoveAt(index);
+                    SaveCurrentSettings();
+                    RenderValProfiles();
+                    RebuildTrayProfilesMenu();
+                }));
+        }
+        ValSaveProfileButton.IsEnabled = valProfiles.Count < ViewportSession.MaxCustomProfiles;
+        ValSaveProfileButton.ToolTip = valProfiles.Count >= ViewportSession.MaxCustomProfiles
+            ? Localization.Profiles.LimitReached
+            : Localization.Profiles.SaveButton;
+    }
+
+    void ApplyValProfile(ViewportSession.ValProfile profile)
+    {
+        if (displayBusy || displayChild != null) return;
+        if (ValMonitorCombo.SelectedItem is MonitorComboItem mon)
+        {
+            var resItems = ValResCombo.ItemsSource as IEnumerable<ResComboItem>;
+            var matchRes = resItems?.FirstOrDefault(r => r.Option.Width == profile.Width && r.Option.Height == profile.Height);
+            if (matchRes != null)
+            {
+                updatingCombos = true;
+                ValResCombo.SelectedItem = matchRes;
+                PopulateHzCombo(matchRes.Option, profile.Hz);
+                updatingCombos = false;
+            }
+            else
+            {
+                savedValWidth = profile.Width;
+                savedValHeight = profile.Height;
+                savedValHz = profile.Hz;
+                PopulateMonitorModes(mon.Monitor, applySavedSelection: true, prevRes: null, prevHz: null);
+            }
+        }
+        displayError = null;
+        SaveCurrentSettings(profile.Width, profile.Height, profile.Hz);
+        Refresh();
+    }
+
+    Border BuildProfileChip(string label, string applyId, string deleteId, Action onApply, Action onDelete)
+    {
+        var applyBtn = new Button
+        {
+            Style = (Style)FindResource("SecondaryOutlineButton"),
+            MinHeight = 24,
+            Padding = new Thickness(8, 2, 6, 2),
+            FontSize = 11.5,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
+            Content = label
+        };
+        AutomationProperties.SetAutomationId(applyBtn, applyId);
+        applyBtn.Click += (_, _) => onApply();
+
+        var delBtn = new Button
+        {
+            Style = (Style)FindResource("SecondaryOutlineButton"),
+            MinHeight = 24,
+            Padding = new Thickness(5, 2, 7, 2),
+            FontSize = 11,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
+            Foreground = PresetSubMuted,
+            Content = "×",
+            ToolTip = Localization.Profiles.DeleteTooltip
+        };
+        AutomationProperties.SetAutomationId(delBtn, deleteId);
+        AutomationProperties.SetName(delBtn, $"{Localization.Profiles.DeleteTooltip} {label}");
+        delBtn.Click += (_, _) => onDelete();
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(applyBtn);
+        row.Children.Add(delBtn);
+
+        return new Border
+        {
+            Background = PresetBg,
+            BorderBrush = PresetBorder,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Margin = new Thickness(0, 2, 6, 2),
+            Child = row
+        };
+    }
+
+    void RebuildTrayProfilesMenu()
+    {
+        trayProfilesItem.DropDownItems.Clear();
+        if (ptProfiles.Count == 0 && valProfiles.Count == 0)
+        {
+            trayProfilesItem.DropDownItems.Add(new Forms.ToolStripMenuItem(Localization.Profiles.TrayEmpty) { Enabled = false });
+            return;
+        }
+        foreach (var p in ptProfiles)
+        {
+            var profile = p;
+            trayProfilesItem.DropDownItems.Add(new Forms.ToolStripMenuItem(
+                $"PT · {profile.Name} ({profile.Width}×{profile.Height})",
+                null,
+                (_, _) => Dispatcher.BeginInvoke(() =>
+                {
+                    ModeTabs.SelectedIndex = 0;
+                    ApplyPtProfile(profile);
+                })));
+        }
+        if (ptProfiles.Count > 0 && valProfiles.Count > 0)
+            trayProfilesItem.DropDownItems.Add(new Forms.ToolStripSeparator());
+        foreach (var p in valProfiles)
+        {
+            var profile = p;
+            trayProfilesItem.DropDownItems.Add(new Forms.ToolStripMenuItem(
+                $"VAL · {profile.Name} ({profile.Width}×{profile.Height}@{profile.Hz})",
+                null,
+                (_, _) => Dispatcher.BeginInvoke(() =>
+                {
+                    ModeTabs.SelectedIndex = 1;
+                    ApplyValProfile(profile);
+                })));
+        }
+    }
+
+    // --- GPU Scaling Assistant ---
+
+    void OpenGpuPanelClick(object sender, RoutedEventArgs e)
+    {
+        if (GpuDiagnostics.TryOpenGpuControlPanel(gpuInfo.Vendor))
+        {
+            ValGpuStatusText.Visibility = Visibility.Collapsed;
+            return;
+        }
+        ValGpuStatusText.Text = Localization.GpuScaling.OpenFailed;
+        ValGpuStatusText.Visibility = Visibility.Visible;
+    }
+
+    // --- Tab 3: Custom Game ---
+
+    void ScanWindowsClick(object sender, RoutedEventArgs e)
+    {
+        customError = null;
+        ScanCustomWindows(applySavedSelection: false);
+        Refresh();
+    }
+
+    void ScanCustomWindows(bool applySavedSelection)
+    {
+        customWindows = CustomWindowScanner.ListCandidateWindows();
+        PopulateCustomWindowCombo(applySavedSelection);
+    }
+
+    void PopulateCustomWindowCombo(bool applySavedSelection)
+    {
+        var prev = CustomWindowCombo.SelectedItem as CustomWindowComboItem;
+        updatingCombos = true;
+        if (customWindows.Count == 0)
+        {
+            CustomWindowCombo.ItemsSource = Array.Empty<CustomWindowComboItem>();
+            CustomWindowCombo.SelectedItem = null;
+            CustomAdminWarningBanner.Visibility = Visibility.Collapsed;
+            updatingCombos = false;
+            return;
+        }
+
+        var items = customWindows.Select(w =>
+        {
+            string title = w.Title.Length > 34 ? w.Title[..34] + "…" : w.Title;
+            return new CustomWindowComboItem(w, $"{w.ProcessName} — {title} ({w.Width}×{w.Height})");
+        }).ToList();
+
+        CustomWindowComboItem? selected = null;
+        if (!applySavedSelection && prev != null)
+            selected = items.FirstOrDefault(i => i.Window.Hwnd == prev.Window.Hwnd)
+                ?? items.FirstOrDefault(i => string.Equals(i.Window.ProcessName, prev.Window.ProcessName, StringComparison.OrdinalIgnoreCase));
+        if (selected == null && !string.IsNullOrWhiteSpace(savedCustomProcessName))
+            selected = items.FirstOrDefault(i => string.Equals(i.Window.ProcessName, savedCustomProcessName, StringComparison.OrdinalIgnoreCase));
+        selected ??= items[0];
+
+        CustomWindowCombo.ItemsSource = items;
+        CustomWindowCombo.SelectedItem = selected;
+        CustomAdminWarningBanner.Visibility = selected.Window.IsElevated ? Visibility.Visible : Visibility.Collapsed;
+        updatingCombos = false;
+    }
+
+    void CustomWindowChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos) return;
+        if (CustomWindowCombo.SelectedItem is CustomWindowComboItem item)
+        {
+            savedCustomProcessName = item.Window.ProcessName;
+            CustomAdminWarningBanner.Visibility = item.Window.IsElevated ? Visibility.Visible : Visibility.Collapsed;
+            SaveCurrentSettings();
+        }
+        else
+        {
+            CustomAdminWarningBanner.Visibility = Visibility.Collapsed;
+        }
+        customError = null;
+        Refresh();
+    }
+
+    void CustomModeBorderlessClick(object sender, RoutedEventArgs e)
+    {
+        if (viewportChild != null || displayChild != null || viewportBusy || displayBusy) return;
+        customDisplayMode = false;
+        customError = null;
+        UpdateCustomModeButtons();
+        SaveCurrentSettings();
+        Refresh();
+    }
+
+    void CustomModeDisplayClick(object sender, RoutedEventArgs e)
+    {
+        if (viewportChild != null || displayChild != null || viewportBusy || displayBusy) return;
+        customDisplayMode = true;
+        customError = null;
+        UpdateCustomModeButtons();
+        SaveCurrentSettings();
+        Refresh();
+    }
+
+    void UpdateCustomModeButtons()
+    {
+        CustomModeBorderlessButton.Background = !customDisplayMode ? PresetSelectedBg : PresetBg;
+        CustomModeBorderlessButton.BorderBrush = !customDisplayMode ? PresetSelectedBorder : PresetBorder;
+        CustomModeDisplayButton.Background = customDisplayMode ? PresetSelectedBg : PresetBg;
+        CustomModeDisplayButton.BorderBrush = customDisplayMode ? PresetSelectedBorder : PresetBorder;
+        CustomBorderlessPanel.Visibility = customDisplayMode ? Visibility.Collapsed : Visibility.Visible;
+        CustomDisplayPanel.Visibility = customDisplayMode ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void CustomSizeInputChanged(object sender, TextChangedEventArgs e)
+    {
+        if (initializing) return;
+        customError = null;
+        Refresh();
+    }
+
+    void CustomAutoRestoreChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing) return;
+        if (CustomAutoRestoreOnExit.IsChecked != true) ResetCustomProcessWatch();
+        SaveCurrentSettings();
+    }
+
+    void CustomApplyClick(object sender, RoutedEventArgs e)
+    {
+        if (customDisplayMode) _ = ApplyDisplayMode(ActiveSessionOwner.CustomDisplay);
+        else _ = ChangeViewport(restoreOnly: false, forCustomGame: true);
+    }
+
+    void CustomRestoreClick(object sender, RoutedEventArgs e) => HandleRestoreAll();
+
+    bool TryReadCustomSize(out int width, out int height, out string? validationError)
+    {
+        height = 0;
+        if (!int.TryParse(CustomWidthInput.Text.Trim(), out width) || !int.TryParse(CustomHeightInput.Text.Trim(), out height))
+        {
+            validationError = Localization.T(
+                "Hãy nhập chiều rộng và chiều cao là số nguyên hợp lệ.",
+                "Enter valid integer width and height values.");
+            return false;
+        }
+        validationError = ViewportSession.ValidateSize(width, height);
+        return validationError == null;
+    }
+
+    void PopulateCustomDisplayCombos(bool applySavedSelection)
+    {
+        if (lastScan is not { Ok: true, Monitors.Length: > 0 })
+        {
+            CustomMonitorInfo.Text = Localization.T("Không đọc được thông tin màn hình", "Unable to read display info");
+            CustomMonitorCombo.Visibility = Visibility.Collapsed;
+            updatingCombos = true;
+            CustomMonitorCombo.ItemsSource = Array.Empty<MonitorComboItem>();
+            CustomResCombo.ItemsSource = Array.Empty<ResComboItem>();
+            CustomHzCombo.ItemsSource = Array.Empty<HzComboItem>();
+            updatingCombos = false;
+            return;
+        }
+
+        var prevMon = CustomMonitorCombo.SelectedItem as MonitorComboItem;
+        var prevRes = CustomResCombo.SelectedItem as ResComboItem;
+        var prevHz = CustomHzCombo.SelectedItem as HzComboItem;
+        var monitorItems = lastScan.Monitors.Select(BuildMonitorComboItem).ToList();
+        var selectedMon = (!applySavedSelection && prevMon != null
+            ? monitorItems.FirstOrDefault(i => string.Equals(i.Monitor.DeviceName, prevMon.Monitor.DeviceName, StringComparison.OrdinalIgnoreCase))
+            : null) ?? monitorItems.FirstOrDefault(i => i.Monitor.IsPrimary) ?? monitorItems[0];
+
+        updatingCombos = true;
+        CustomMonitorCombo.Visibility = monitorItems.Count >= 2 ? Visibility.Visible : Visibility.Collapsed;
+        CustomMonitorCombo.ItemsSource = monitorItems;
+        CustomMonitorCombo.SelectedItem = selectedMon;
+        PopulateCustomMonitorModes(selectedMon.Monitor, prevRes, prevHz);
+        updatingCombos = false;
+    }
+
+    void RebuildCustomDisplayComboLabels() => PopulateCustomDisplayCombos(applySavedSelection: false);
+
+    void PopulateCustomMonitorModes(DisplayModeSession.DisplayMonitorInfo monitor, ResComboItem? prevRes, HzComboItem? prevHz)
+    {
+        string monName = string.IsNullOrWhiteSpace(monitor.FriendlyName) ? monitor.DeviceName : monitor.FriendlyName;
+        CustomMonitorInfo.Text = $"{monName} · {monitor.CurrentWidth}×{monitor.CurrentHeight} @ {monitor.CurrentHz} Hz";
+
+        var ordered = monitor.Modes
+            .OrderBy(o => o.Width == monitor.CurrentWidth && o.Height == monitor.CurrentHeight ? 2 : o.AspectLabel is "4:3" or "5:4" ? 0 : 1)
+            .ThenByDescending(o => o.Width)
+            .ThenByDescending(o => o.Height)
+            .Select(o => new ResComboItem(o, $"{o.Width}×{o.Height} · {o.AspectLabel}"))
+            .ToList();
+
+        var selectedRes = (prevRes != null
+            ? ordered.FirstOrDefault(i => i.Option.Width == prevRes.Option.Width && i.Option.Height == prevRes.Option.Height)
+            : null) ?? ordered.FirstOrDefault(i => i.Option.Recommended) ?? ordered.FirstOrDefault();
+
+        CustomResCombo.ItemsSource = ordered;
+        CustomResCombo.SelectedItem = selectedRes;
+        PopulateCustomHzCombo(selectedRes?.Option, prevHz?.Hz);
+    }
+
+    void PopulateCustomHzCombo(DisplayModeSession.ResolutionOption? option, int? preferredHz)
+    {
+        if (option == null || option.RefreshRatesHz.Length == 0)
+        {
+            CustomHzCombo.ItemsSource = Array.Empty<HzComboItem>();
+            CustomHzCombo.SelectedItem = null;
+            return;
+        }
+        var items = option.RefreshRatesHz
+            .Select((hz, idx) => new HzComboItem(hz, idx == 0 ? Localization.T($"{hz} Hz (Cao nhất)", $"{hz} Hz (Max)") : $"{hz} Hz"))
+            .ToList();
+        CustomHzCombo.ItemsSource = items;
+        CustomHzCombo.SelectedItem = (preferredHz.HasValue ? items.FirstOrDefault(i => i.Hz == preferredHz.Value) : null) ?? items[0];
+    }
+
+    void CustomMonitorChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos || CustomMonitorCombo.SelectedItem is not MonitorComboItem item) return;
+        updatingCombos = true;
+        PopulateCustomMonitorModes(item.Monitor, null, null);
+        updatingCombos = false;
+        customError = null;
+        Refresh();
+    }
+
+    void CustomResChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos) return;
+        updatingCombos = true;
+        PopulateCustomHzCombo((CustomResCombo.SelectedItem as ResComboItem)?.Option, null);
+        updatingCombos = false;
+        customError = null;
+        Refresh();
+    }
+
+    void CustomHzChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos) return;
+        customError = null;
+        Refresh();
+    }
+
+    void ResetCustomProcessWatch()
+    {
+        customProcessSeenRunning = false;
+        customProcessExitedTicks = 0;
+    }
+
+    static bool IsProcessRunning(string processName)
+    {
+        var processes = Process.GetProcessesByName(processName);
+        try { return processes.Length > 0; }
+        finally
+        {
+            foreach (var p in processes) p.Dispose();
+        }
+    }
+
+    void RefreshCustomGame()
+    {
+        bool showConfirm = displayChild != null && !displayConfirmed && activeSessionOwner == ActiveSessionOwner.CustomDisplay;
+        CustomConfirmBanner.Visibility = showConfirm ? Visibility.Visible : Visibility.Collapsed;
+        if (showConfirm && displayConfirmDeadline != null)
+        {
+            int remaining = Math.Max(0, DisplayModeSession.ConfirmTimeoutSeconds - (int)displayConfirmDeadline.Elapsed.TotalSeconds);
+            CustomCountdownText.Text = Localization.T(
+                $"Giữ cấu hình mới? Tự hoàn tác sau {remaining}s",
+                $"Keep new display mode? Reverting in {remaining}s");
+        }
+        CustomConfirmButton.IsEnabled = showConfirm && !displayBusy;
+        CustomRevertButton.IsEnabled = showConfirm && !displayBusy;
+
+        bool otherSessionActive = (viewportChild != null && activeSessionOwner != ActiveSessionOwner.CustomBorderless)
+            || (displayChild != null && activeSessionOwner != ActiveSessionOwner.CustomDisplay);
+        bool customActive = (viewportChild != null && activeSessionOwner == ActiveSessionOwner.CustomBorderless)
+            || (displayChild != null && activeSessionOwner == ActiveSessionOwner.CustomDisplay);
+
+        string state, detail;
+        Brush dot = DotMuted, cardBorder = CardBorder;
+        if (viewportBusy || displayBusy)
+        {
+            (state, detail) = (
+                Localization.T("Đang xử lý…", "Working…"),
+                Localization.T("Đang cập nhật trạng thái game.", "Updating game state."));
+            dot = DotWarn;
+        }
+        else if (activeSessionOwner == ActiveSessionOwner.CustomBorderless && viewportChild != null)
+        {
+            (state, detail) = (
+                Localization.CustomGame.StatusBorderlessActive,
+                $"{activeCustomProcessName} · {appliedCustomLabel}");
+            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+        }
+        else if (activeSessionOwner == ActiveSessionOwner.CustomDisplay && displayChild != null && !displayConfirmed)
+        {
+            (state, detail) = (
+                Localization.T($"Chờ xác nhận ({appliedValLabel})", $"Awaiting confirmation ({appliedValLabel})"),
+                Localization.T("Bấm Giữ cấu hình trong 15 giây, nếu không màn hình sẽ tự hoàn tác.", "Click Keep changes within 15 seconds, or the display will revert automatically."));
+            (dot, cardBorder) = (DotWarn, WarnCardBorder);
+        }
+        else if (activeSessionOwner == ActiveSessionOwner.CustomDisplay && displayChild != null)
+        {
+            (state, detail) = (
+                Localization.CustomGame.StatusDisplayActive,
+                $"{activeCustomProcessName} · {appliedValLabel}");
+            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+        }
+        else if (otherSessionActive)
+        {
+            (state, detail) = (
+                Localization.T("Phiên khác đang bật", "Another session is active"),
+                Localization.T("Hãy khôi phục phiên đang chạy trước khi áp dụng cho game khác.", "Restore the active session before applying to another game."));
+            dot = DotWarn;
+        }
+        else if (customNotice != null)
+        {
+            (state, detail) = (
+                customNoticeTitle ?? Localization.T("Đã tự hoàn tác về màn hình gốc", "Reverted to original display"),
+                Localization.TranslateKnownMessage(customNotice) ?? customNotice);
+            dot = customNoticeTitle != null ? DotReady : DotWarn;
+        }
+        else if (customWindows.Count == 0)
+        {
+            (state, detail) = (
+                Localization.CustomGame.NoWindowsFound,
+                Localization.CustomGame.StatusSelectWindow);
+            dot = DotMuted;
+        }
+        else if (CustomWindowCombo.SelectedItem is not CustomWindowComboItem sel)
+        {
+            (state, detail) = (
+                Localization.CustomGame.StatusSelectWindow,
+                Localization.CustomGame.ModeBorderlessHint);
+            dot = DotMuted;
+        }
+        else
+        {
+            (state, detail) = (
+                Localization.CustomGame.StatusReady,
+                $"{sel.Window.ProcessName} ({sel.Window.Width}×{sel.Window.Height})");
+            dot = DotReady;
+        }
+
+        if (customError != null)
+        {
+            (state, detail) = (
+                Localization.CustomGame.StatusError,
+                Localization.TranslateKnownMessage(customError) ?? customError);
+            (dot, cardBorder) = (DotError, ErrorCardBorder);
+        }
+
+        bool changed = CustomStateText.Text != state || CustomDetailText.Text != detail;
+        CustomStateText.Text = state;
+        CustomDetailText.Text = detail;
+        CustomDetailText.ToolTip = detail;
+        CustomStatusDot.Fill = dot;
+        CustomStatusCard.BorderBrush = cardBorder;
+        if (changed) UIElementAutomationPeer.CreatePeerForElement(CustomDetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+
+        bool canEdit = !viewportBusy && !displayBusy && viewportChild == null && displayChild == null;
+        ScanWindowsButton.IsEnabled = canEdit;
+        CustomWindowCombo.IsEnabled = canEdit && customWindows.Count > 0;
+        CustomModeBorderlessButton.IsEnabled = canEdit;
+        CustomModeDisplayButton.IsEnabled = canEdit;
+        CustomWidthInput.IsEnabled = canEdit;
+        CustomHeightInput.IsEnabled = canEdit;
+        CustomMonitorCombo.IsEnabled = canEdit && CustomMonitorCombo.Items.Count >= 2;
+        CustomResCombo.IsEnabled = canEdit && CustomResCombo.Items.Count > 0;
+        CustomHzCombo.IsEnabled = canEdit && CustomHzCombo.Items.Count > 0;
+
+        bool hasTarget = CustomWindowCombo.SelectedItem != null;
+        bool modeReady = customDisplayMode
+            ? lastScan is { Ok: true } && CustomResCombo.SelectedItem != null && CustomHzCombo.SelectedItem != null
+            : TryReadCustomSize(out _, out _, out _);
+        CustomApplyButton.IsEnabled = canEdit && canRestore && hasTarget && modeReady;
+        CustomRestoreButton.IsEnabled = !viewportBusy && !displayBusy && customActive;
+    }
+
+    // --- Updates & Diagnostics ---
+
+    void CheckUpdateClick(object sender, RoutedEventArgs e) => _ = CheckForUpdatesAsync(fromTray: false);
+
+    async Task CheckForUpdatesAsync(bool fromTray)
+    {
+        CheckUpdateButton.IsEnabled = false;
+        pendingReleaseUrl = null;
+        ShowUtilityStatus(Localization.Updates.Checking, isLink: false);
+        var result = await UpdateService.CheckForUpdatesAsync(AppLogger.AppVersion);
+        CheckUpdateButton.IsEnabled = true;
+
+        if (!result.Success)
+        {
+            ShowUtilityStatus(Localization.Updates.ConnectionError, isLink: false);
+            return;
+        }
+        if (result.UpdateAvailable)
+        {
+            pendingReleaseUrl = result.ReleaseUrl;
+            string msg = Localization.Updates.Available(result.LatestVersion.TrimStart('v', 'V'));
+            ShowUtilityStatus(msg, isLink: true);
+            if (fromTray && !IsVisible)
+                trayIcon.ShowBalloonTip(4000, "PT ViewScale", msg, Forms.ToolTipIcon.Info);
+        }
+        else
+        {
+            ShowUtilityStatus(Localization.Updates.UpToDate(result.CurrentVersion), isLink: false);
+        }
+    }
+
+    void ExportDiagnosticsClick(object sender, RoutedEventArgs e) => ExportDiagnostics();
+
+    void ExportDiagnostics()
+    {
+        pendingReleaseUrl = null;
+        try
+        {
+            string path = GpuDiagnostics.ExportDiagnosticReport(AppLogger.AppVersion, lastScan?.Monitors);
+            ShowUtilityStatus(Localization.Diagnostics.ExportedAt(path), isLink: false);
+            if (Environment.GetEnvironmentVariable("PTVIEWSCALE_NO_EXPLORER") != "1")
+            {
+                try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); }
+                catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowUtilityStatus(Localization.Diagnostics.ExportFailed(ex.Message), isLink: false);
+        }
+    }
+
+    void UtilityStatusClick(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(pendingReleaseUrl)) return;
+        try { Process.Start(new ProcessStartInfo(pendingReleaseUrl) { UseShellExecute = true }); }
+        catch { }
+    }
+
+    void ShowUtilityStatus(string text, bool isLink)
+    {
+        UtilityStatusText.Text = text;
+        UtilityStatusText.Foreground = isLink ? PresetSelectedBorder : PresetSubMuted;
+        UtilityStatusText.TextDecorations = isLink ? TextDecorations.Underline : null;
+        UtilityStatusButton.Cursor = isLink ? Cursors.Hand : Cursors.Arrow;
+        UtilityStatusButton.Visibility = Visibility.Visible;
+    }
+}

@@ -226,13 +226,81 @@ try
         || (string)partial.GetType().GetProperty("ToggleHotkey")!.GetValue(partial)! != "Ctrl+Alt+Z"
         || (string)partial.GetType().GetProperty("RestoreHotkey")!.GetValue(partial)! != "Ctrl+Shift+F8")
         throw new Exception("Partial invalid hotkey fallback failed");
+
+    // v1.1.0: PtProfile / ValProfile / CustomGame persistence
+    var ptProfType = asm.GetType("ViewportSession+PtProfile", throwOnError: true)!;
+    var valProfType = asm.GetType("ViewportSession+ValProfile", throwOnError: true)!;
+    var ptListType = typeof(List<>).MakeGenericType(ptProfType);
+    var valListType = typeof(List<>).MakeGenericType(valProfType);
+    var ptList = Activator.CreateInstance(ptListType)!;
+    ptListType.GetMethod("Add")!.Invoke(ptList, [Activator.CreateInstance(ptProfType, ["Wide32", 2560, 720])!]);
+    var valList = Activator.CreateInstance(valListType)!;
+    valListType.GetMethod("Add")!.Invoke(valList, [Activator.CreateInstance(valProfType, ["Val43", 1440, 1080, 144])!]);
+    var savedType = asm.GetType("ViewportSession+SavedSettings", throwOnError: true)!;
+    var saveMethod = vs.GetMethod("SaveSettings", BindingFlags.NonPublic | BindingFlags.Static)!;
+    var customSaved = Activator.CreateInstance(savedType, [2560, 360, false, 1440, 1080, 144, true, false, null, "vi", "Ctrl+Alt+Z", "Ctrl+Alt+R", ptList, valList, "notepad", "display", 1920, 800, false])!;
+    saveMethod.Invoke(null, [customSaved]);
+    object reloaded = load.Invoke(null, [2560, 360])!;
+    var reloadedPt = (System.Collections.IList)reloaded.GetType().GetProperty("PtProfiles")!.GetValue(reloaded)!;
+    var reloadedVal = (System.Collections.IList)reloaded.GetType().GetProperty("ValProfiles")!.GetValue(reloaded)!;
+    if (reloadedPt.Count != 1 || reloadedVal.Count != 1
+        || (string)reloaded.GetType().GetProperty("CustomGameProcess")!.GetValue(reloaded)! != "notepad"
+        || (string)reloaded.GetType().GetProperty("CustomGameMode")!.GetValue(reloaded)! != "display"
+        || (int)reloaded.GetType().GetProperty("CustomWidth")!.GetValue(reloaded)! != 1920
+        || (int)reloaded.GetType().GetProperty("CustomHeight")!.GetValue(reloaded)! != 800)
+        throw new Exception("v1.1.0 SavedSettings round-trip failed");
 }
 finally
 {
     if (File.Exists(settingsPath)) File.Delete(settingsPath);
 }
 
-Console.WriteLine("PASS: ComputePreset, HotkeyBinding, Localization, and LoadSettings verified");
+// v1.1.0: UpdateService offline mock checks
+static T Prop<T>(object obj, string name) => (T)obj.GetType().GetProperty(name)!.GetValue(obj)!;
+
+var updateSvc = asm.GetType("PTViewScale.UpdateService", throwOnError: true)!;
+var checkUpdate = updateSvc.GetMethod("CheckForUpdatesAsync", BindingFlags.Public | BindingFlags.Static)!;
+Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.2.0");
+var tNew = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.1.0", System.Threading.CancellationToken.None])!;
+tNew.GetAwaiter().GetResult();
+object updNew = tNew.GetType().GetProperty("Result")!.GetValue(tNew)!;
+if (!Prop<bool>(updNew, "Success") || !Prop<bool>(updNew, "UpdateAvailable") || Prop<string>(updNew, "LatestVersion") != "v1.2.0")
+    throw new Exception("UpdateService mock v1.2.0 check failed");
+Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.1.0");
+var tSame = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.1.0", System.Threading.CancellationToken.None])!;
+tSame.GetAwaiter().GetResult();
+object updSame = tSame.GetType().GetProperty("Result")!.GetValue(tSame)!;
+if (!Prop<bool>(updSame, "Success") || Prop<bool>(updSame, "UpdateAvailable"))
+    throw new Exception("UpdateService mock v1.1.0 check failed");
+Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", null);
+
+// v1.1.0: GpuDiagnostics & CustomWindowScanner offline checks
+var gpuDiag = asm.GetType("PTViewScale.GpuDiagnostics", throwOnError: true)!;
+object gpu = gpuDiag.GetMethod("DetectPrimaryGpu", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null)!;
+if (string.IsNullOrWhiteSpace(Prop<string>(gpu, "AdapterName")))
+    throw new Exception("DetectPrimaryGpu returned empty AdapterName");
+var dmsType = asm.GetType("DisplayModeSession", throwOnError: true)!;
+var monInfoType = dmsType.GetNestedType("DisplayMonitorInfo", BindingFlags.NonPublic | BindingFlags.Public)!;
+var emptyMonitors = Array.CreateInstance(monInfoType, 0);
+string diagPath = (string)gpuDiag.GetMethod("ExportDiagnosticReport", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, ["1.1.0", emptyMonitors])!;
+try
+{
+    string diagText = File.ReadAllText(diagPath);
+    if (!diagText.Contains("App Version: 1.1.0", StringComparison.Ordinal))
+        throw new Exception("Diagnostic report missing App Version");
+    if (!string.IsNullOrEmpty(Environment.UserName) && diagText.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase))
+        throw new Exception("Diagnostic report leaked Environment.UserName");
+}
+finally
+{
+    if (File.Exists(diagPath)) File.Delete(diagPath);
+}
+
+var scanner = asm.GetType("PTViewScale.CustomWindowScanner", throwOnError: true)!;
+var winList = (System.Collections.ICollection)scanner.GetMethod("ListCandidateWindows", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null)!;
+if (winList == null) throw new Exception("ListCandidateWindows returned null");
+
+Console.WriteLine("PASS: ComputePreset, HotkeyBinding, Localization, LoadSettings, UpdateService, GpuDiagnostics, and CustomWindowScanner verified");
 '@
 & $Dotnet run --project $unitDir --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Dynamic preset unit check failed' }
@@ -314,6 +382,55 @@ try {
     Invoke-Button $panel 'ToggleViewport'
     $null = Find-Control $panel 'Chưa tìm thấy cửa sổ Play Together.' -Name
     'PASS: missing target shows error'
+
+    # v1.1.0: Inline PT profile save/apply/delete + Update/Diagnostics + TabCustomGame UI
+    Invoke-Button $panel 'PtSaveProfileButton'
+    Set-Input $panel 'PtProfileNameInput' 'Smoke32x9'
+    Invoke-Button $panel 'PtProfileConfirmButton'
+    $chip = Find-Control $panel 'PtProfileChip_0'
+    if ($chip.Current.Name -notlike 'Smoke32x9*') { throw "Unexpected PtProfileChip_0 name: $($chip.Current.Name)" }
+    Invoke-Button $panel 'Preset16x3'
+    Invoke-Button $panel 'PtProfileChip_0'
+    $hAfterChip = (Find-Control $panel 'HeightInput').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+    if ($hAfterChip -ne "$exp64x9H") { throw "PtProfileChip_0 did not restore saved height $exp64x9H, got $hAfterChip" }
+    Invoke-Button $panel 'PtProfileDelete_0'
+    $null = Wait-Until {
+        $cond = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty, 'PtProfileChip_0')
+        $null -eq $panel.Element.FindFirst([Windows.Automation.TreeScope]::Descendants, $cond)
+    } 'PtProfileChip_0 deleted'
+
+    $env:PTVIEWSCALE_UPDATE_MOCK_TAG = 'v1.2.0'
+    $env:PTVIEWSCALE_NO_EXPLORER = '1'
+    Set-CheckBox $panel 'MinimizeToTray' $false
+    if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(5000)) { throw 'Panel did not close' }
+    $panel = $null
+
+    $panel = Start-Panel
+    Invoke-Button $panel 'CheckUpdateButton'
+    $updStatus = Wait-Until {
+        $el = Find-Control $panel 'UtilityStatusText'
+        if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*1.2.0*') { $el.Current.Name }
+    } 'UtilityStatusText shows v1.2.0 update'
+    Invoke-Button $panel 'ExportDiagnosticsButton'
+    $diagStatus = Wait-Until {
+        $el = Find-Control $panel 'UtilityStatusText'
+        if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*PTViewScale-Diagnostic-*') { $el.Current.Name }
+    } 'UtilityStatusText shows exported diagnostic path'
+    if ($diagStatus -match '([A-Za-z]:\\[^\r\n]+\.txt)') {
+        if (Test-Path -LiteralPath $Matches[1]) { Remove-Item -LiteralPath $Matches[1] -Force }
+    }
+    Remove-Item Env:PTVIEWSCALE_UPDATE_MOCK_TAG -ErrorAction SilentlyContinue
+    Remove-Item Env:PTVIEWSCALE_NO_EXPLORER -ErrorAction SilentlyContinue
+
+    $customTab = Find-Control $panel 'TabCustomGame'
+    $customTab.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $null = Find-Control $panel 'ScanWindowsButton'
+    Invoke-Button $panel 'CustomModeDisplay'
+    $null = Wait-Until { !(Find-Control $panel 'CustomResCombo').Current.IsOffscreen } 'CustomResCombo visible in Display mode'
+    Invoke-Button $panel 'CustomModeBorderless'
+    $null = Wait-Until { !(Find-Control $panel 'CustomWidthInput').Current.IsOffscreen } 'CustomWidthInput visible in Borderless mode'
+    'PASS: v1.1.0 inline profiles, update check, diagnostics export, and TabCustomGame UI verified'
+
     Set-CheckBox $panel 'MinimizeToTray' $false
     if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(5000)) { throw 'Panel did not close' }
     $panel = $null

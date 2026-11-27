@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -169,9 +170,19 @@ static class ViewportSession
     const string SessionLock = @"Local\PTViewScale.Viewport" + InstanceSuffix;
     internal const string ChildArgument = "--viewport-watchdog";
     internal const int DefaultWidth = 2560, DefaultHeight = 360, MinWidth = 640, MinHeight = 200;
+    internal const int MaxCustomProfiles = 5;
+    internal const int DefaultCustomWidth = 2560, DefaultCustomHeight = 1080;
     internal static string MissingTarget => Localization.T("Chưa tìm thấy cửa sổ Play Together.", "Play Together window not found.");
 
     internal sealed record Reply(bool Active, string? Error = null);
+    internal sealed record PtProfile(string Name, int Width, int Height);
+    internal sealed record ValProfile(string Name, int Width, int Height, int Hz);
+    internal sealed record ViewportCommand(
+        string Action,
+        int Width = DefaultWidth,
+        int Height = DefaultHeight,
+        string? TargetProcess = null,
+        long? TargetHwnd = null);
     internal sealed record SavedSettings(
         int Width = DefaultWidth,
         int Height = DefaultHeight,
@@ -184,7 +195,14 @@ static class ViewportSession
         string? ValDeviceName = null,
         string? Language = null,
         string? ToggleHotkey = null,
-        string? RestoreHotkey = null);
+        string? RestoreHotkey = null,
+        List<PtProfile>? PtProfiles = null,
+        List<ValProfile>? ValProfiles = null,
+        string? CustomGameProcess = null,
+        string? CustomGameMode = null,
+        int CustomWidth = DefaultCustomWidth,
+        int CustomHeight = DefaultCustomHeight,
+        bool? CustomAutoRestoreOnExit = true);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
     static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
@@ -240,6 +258,7 @@ static class ViewportSession
                 if (saved != null)
                 {
                     bool valid = ValidateSize(saved.Width, saved.Height) == null;
+                    bool customValid = ValidateSize(saved.CustomWidth, saved.CustomHeight) == null;
                     string lang = Localization.NormalizeLanguage(saved.Language);
                     var (toggle, restore) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
                     return saved with
@@ -248,7 +267,12 @@ static class ViewportSession
                         Height = valid ? saved.Height : defaultHeight,
                         Language = lang,
                         ToggleHotkey = toggle.CanonicalText,
-                        RestoreHotkey = restore.CanonicalText
+                        RestoreHotkey = restore.CanonicalText,
+                        PtProfiles = NormalizePtProfiles(saved.PtProfiles),
+                        ValProfiles = NormalizeValProfiles(saved.ValProfiles),
+                        CustomGameMode = NormalizeCustomMode(saved.CustomGameMode),
+                        CustomWidth = customValid ? saved.CustomWidth : DefaultCustomWidth,
+                        CustomHeight = customValid ? saved.CustomHeight : DefaultCustomHeight
                     };
                 }
             }
@@ -272,18 +296,72 @@ static class ViewportSession
         catch { }
     }
 
-    internal static (nint Hwnd, uint Pid) FindTarget()
+    static List<PtProfile>? NormalizePtProfiles(List<PtProfile>? profiles)
     {
-        var matches = new List<(nint, uint)>();
-        var processes = Process.GetProcessesByName(TargetProcess);
+        if (profiles == null || profiles.Count == 0) return null;
+        var list = profiles
+            .Where(p => p != null && !string.IsNullOrWhiteSpace(p.Name) && ValidateSize(p.Width, p.Height) == null)
+            .Select(p => p with { Name = p.Name.Trim() })
+            .Take(MaxCustomProfiles)
+            .ToList();
+        return list.Count > 0 ? list : null;
+    }
+
+    static List<ValProfile>? NormalizeValProfiles(List<ValProfile>? profiles)
+    {
+        if (profiles == null || profiles.Count == 0) return null;
+        var list = profiles
+            .Where(p => p != null && !string.IsNullOrWhiteSpace(p.Name) && p.Width >= 640 && p.Height >= 480 && p.Hz > 0)
+            .Select(p => p with { Name = p.Name.Trim() })
+            .Take(MaxCustomProfiles)
+            .ToList();
+        return list.Count > 0 ? list : null;
+    }
+
+    static string? NormalizeCustomMode(string? mode) =>
+        string.Equals(mode, "display", StringComparison.OrdinalIgnoreCase) ? "display"
+        : string.Equals(mode, "borderless", StringComparison.OrdinalIgnoreCase) ? "borderless"
+        : null;
+
+    internal static (nint Hwnd, uint Pid) FindTarget() => FindTargetWindow(TargetProcess);
+
+    internal static (nint Hwnd, uint Pid) FindTargetWindow(string processName = TargetProcess, nint preferredHwnd = 0)
+    {
+        string cleanName = string.IsNullOrWhiteSpace(processName) ? TargetProcess : processName.Trim();
+        if (cleanName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            cleanName = cleanName[..^4];
+        bool isDefaultPlayTogether = string.Equals(cleanName, TargetProcess, StringComparison.OrdinalIgnoreCase);
+
+        var matches = new List<(nint Hwnd, uint Pid, long Area)>();
+        var processes = Process.GetProcessesByName(cleanName);
         try
         {
             var ids = processes.Select(process => (uint)process.Id).ToHashSet();
+            if (ids.Count == 0) return (0, 0);
+
+            if (!isDefaultPlayTogether && preferredHwnd != 0)
+            {
+                if (Native.IsWindow(preferredHwnd) && Native.IsWindowVisible(preferredHwnd)
+                    && Native.GetWindowThreadProcessId(preferredHwnd, out uint prefPid) != 0
+                    && ids.Contains(prefPid))
+                    return (preferredHwnd, prefPid);
+                return (0, 0);
+            }
+
             if (!Native.EnumWindows((hwnd, _) =>
             {
-                if (Native.IsWindowVisible(hwnd) && Native.GetWindowThreadProcessId(hwnd, out uint pid) != 0
-                    && ids.Contains(pid) && Native.GetWindowClassName(hwnd) == TargetClass)
-                    matches.Add((hwnd, pid));
+                if (!Native.IsWindowVisible(hwnd) || Native.GetWindowThreadProcessId(hwnd, out uint pid) == 0 || !ids.Contains(pid))
+                    return true;
+                if (isDefaultPlayTogether)
+                {
+                    if (Native.GetWindowClassName(hwnd) == TargetClass)
+                        matches.Add((hwnd, pid, 0));
+                }
+                else if (Native.GetWindowRect(hwnd, out var rect))
+                {
+                    long area = (long)Math.Max(0, rect.Right - rect.Left) * Math.Max(0, rect.Bottom - rect.Top);
+                    if (area > 0) matches.Add((hwnd, pid, area));
+                }
                 return true;
             }, 0)) throw Native.Failure("EnumWindows failed");
         }
@@ -292,17 +370,26 @@ static class ViewportSession
             foreach (var process in processes) process.Dispose();
         }
 
-        return matches.Count switch
+        if (isDefaultPlayTogether)
         {
-            0 => (0, 0),
-            1 => matches[0],
-            _ => throw new InvalidOperationException(Localization.T(
-                "Tìm thấy nhiều cửa sổ Play Together. Hãy chỉ mở một cửa sổ.",
-                "Multiple Play Together windows found. Keep only one window open."))
-        };
+            if (preferredHwnd != 0)
+                return matches.FirstOrDefault(m => m.Hwnd == preferredHwnd) is { Hwnd: not 0 } hit ? (hit.Hwnd, hit.Pid) : (0, 0);
+            return matches.Count switch
+            {
+                0 => (0, 0),
+                1 => (matches[0].Hwnd, matches[0].Pid),
+                _ => throw new InvalidOperationException(Localization.T(
+                    "Tìm thấy nhiều cửa sổ Play Together. Hãy chỉ mở một cửa sổ.",
+                    "Multiple Play Together windows found. Keep only one window open."))
+            };
+        }
+
+        if (matches.Count == 0) return (0, 0);
+        var best = matches.OrderByDescending(m => m.Area).First();
+        return (best.Hwnd, best.Pid);
     }
 
-    internal static Process StartChild()
+    internal static Process StartChild(string? targetProcess = null)
     {
         var start = new ProcessStartInfo(Environment.ProcessPath!)
         {
@@ -315,10 +402,15 @@ static class ViewportSession
         if (Path.GetFileName(start.FileName).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
             start.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
         start.ArgumentList.Add(ChildArgument);
+        if (!string.IsNullOrWhiteSpace(targetProcess))
+            start.ArgumentList.Add(targetProcess.Trim());
         return Process.Start(start) ?? throw new InvalidOperationException(Localization.T(
             "Không khởi động được tiến trình khôi phục.",
             "Unable to start restore watchdog process."));
     }
+
+    internal static Task<Reply> Request(Process child, ViewportCommand command) =>
+        Request(child, JsonSerializer.Serialize(command));
 
     internal static async Task<Reply> Request(Process child, string command)
     {
@@ -331,20 +423,41 @@ static class ViewportSession
             "Invalid restore watchdog response."));
     }
 
-    internal static int RunChild()
+    internal static int RunChild(string? defaultTargetProcess = null)
     {
         if (!Console.IsInputRedirected || !Console.IsOutputRedirected) return 2;
         Localization.SetLanguage(LoadSettings().Language);
         string? line = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(line)) return 2;
+
         int width = DefaultWidth, height = DefaultHeight;
-        var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts[0] != "apply") return 2;
-        if (parts.Length == 3)
+        string targetProcess = string.IsNullOrWhiteSpace(defaultTargetProcess) ? TargetProcess : defaultTargetProcess.Trim();
+        nint targetHwnd = 0;
+
+        string trimmed = line.TrimStart();
+        if (trimmed.StartsWith('{'))
         {
-            if (!int.TryParse(parts[1], out width) || !int.TryParse(parts[2], out height)) return 2;
+            ViewportCommand? cmd;
+            try { cmd = JsonSerializer.Deserialize<ViewportCommand>(trimmed); }
+            catch { return 2; }
+            if (cmd == null || !string.Equals(cmd.Action, "apply", StringComparison.OrdinalIgnoreCase)) return 2;
+            width = cmd.Width;
+            height = cmd.Height;
+            if (!string.IsNullOrWhiteSpace(cmd.TargetProcess)) targetProcess = cmd.TargetProcess.Trim();
+            if (cmd.TargetHwnd is > 0) targetHwnd = (nint)cmd.TargetHwnd.Value;
         }
-        else if (parts.Length != 1) return 2;
+        else
+        {
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts[0] != "apply") return 2;
+            if (parts.Length >= 3)
+            {
+                if (!int.TryParse(parts[1], out width) || !int.TryParse(parts[2], out height)) return 2;
+                if (parts.Length >= 4 && !string.IsNullOrWhiteSpace(parts[3])) targetProcess = parts[3].Trim();
+                if (parts.Length >= 5 && long.TryParse(parts[4], out long parsedHwnd) && parsedHwnd > 0) targetHwnd = (nint)parsedHwnd;
+            }
+            else if (parts.Length != 1) return 2;
+        }
 
         Console.OutputEncoding = Encoding.UTF8;
         using var sessionLock = new Mutex(true, SessionLock, out bool acquired);
@@ -356,16 +469,17 @@ static class ViewportSession
             return 2;
         }
 
-        try { return RunSession(width, height); }
+        try { return RunSession(width, height, targetProcess, targetHwnd); }
         finally { sessionLock.ReleaseMutex(); }
     }
 
-    static int RunSession(int width, int height)
+    static int RunSession(int width, int height, string targetProcess, nint preferredHwnd)
     {
         SelfResizeVerifier.WindowSnapshot? original = null;
         SelfResizeVerifier.EnvironmentPreflight? environment = null;
         nint hwnd = 0;
         bool dirty = false;
+        bool isDefaultPlayTogether = string.Equals(targetProcess, TargetProcess, StringComparison.OrdinalIgnoreCase);
         try
         {
             Reply reply;
@@ -373,25 +487,35 @@ static class ViewportSession
             {
                 if (ValidateSize(width, height) is { } sizeError)
                     throw new InvalidOperationException(sizeError);
-                (hwnd, uint pid) = FindTarget();
-                if (hwnd == 0) throw new InvalidOperationException(MissingTarget);
+                (hwnd, uint pid) = FindTargetWindow(targetProcess, preferredHwnd);
+                if (hwnd == 0)
+                {
+                    throw new InvalidOperationException(isDefaultPlayTogether
+                        ? MissingTarget
+                        : Localization.T($"Chưa tìm thấy cửa sổ {targetProcess}.", $"{targetProcess} window not found."));
+                }
                 string start = Native.TryGetProcessStartTimeUtc(pid)
                     ?? throw new InvalidOperationException(Localization.T(
                         "Không xác minh được danh tính cửa sổ game.",
                         "Unable to verify game window identity."));
+                string targetClass = isDefaultPlayTogether ? TargetClass : Native.GetWindowClassName(hwnd);
+                if (string.IsNullOrEmpty(targetClass))
+                    throw new InvalidOperationException(Localization.T(
+                        "Không xác minh được lớp cửa sổ game.",
+                        "Unable to verify game window class."));
                 environment = SelfResizeVerifier.CaptureAndValidatePreflight();
                 if (environment.CurrentMode.Width < width || environment.CurrentMode.Height < height)
                     throw new InvalidOperationException(Localization.T(
                         $"Màn hình hiện tại ({environment.CurrentMode.Width}×{environment.CurrentMode.Height}) nhỏ hơn khung {width}×{height}.",
                         $"Current display ({environment.CurrentMode.Width}×{environment.CurrentMode.Height}) is smaller than {width}×{height}."));
-                original = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass);
+                original = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, targetClass);
                 if (original.Placement.ShowCmd != 1 || original.Client.Width == 0 || original.Client.Height == 0)
                     throw new InvalidOperationException(Localization.T(
                         "Hãy mở game ở chế độ cửa sổ bình thường rồi thử lại.",
                         "Open the game in normal windowed mode and try again."));
                 EnsureResponsive(hwnd);
-                if (FindTarget() != (hwnd, pid) || SelfResizeVerifier.CaptureAndValidatePreflight() != environment
-                    || SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass) != original)
+                if (FindTargetWindow(targetProcess, hwnd) != (hwnd, pid) || SelfResizeVerifier.CaptureAndValidatePreflight() != environment
+                    || SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, targetClass) != original)
                     throw new InvalidOperationException(Localization.T(
                         "Cửa sổ hoặc màn hình đã thay đổi; hãy thử lại.",
                         "Window or display changed; please try again."));
@@ -399,7 +523,7 @@ static class ViewportSession
                 dirty = true;
                 GameProbeVerifier.ApplyCenteredBorderless(hwnd, original, width, height);
                 SelfResizeVerifier.FlushWindowMessages(hwnd);
-                var applied = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass);
+                var applied = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, targetClass);
                 if (applied.Client.Width != width || applied.Client.Height != height
                     || applied.Style != (original.Style & ~SelfResizeVerifier.StripBorderlessStyle)
                     || applied.ExStyle != (original.ExStyle & ~SelfResizeVerifier.StripBorderlessExStyle)
@@ -408,6 +532,14 @@ static class ViewportSession
                         $"Game hoặc màn hình không giữ được khung {width}×{height}.",
                         $"Game or display did not keep {width}×{height}."));
                 reply = new Reply(true);
+            }
+            catch (Win32Exception winEx) when (winEx.NativeErrorCode == 5)
+            {
+                string? rollback = TryRestore();
+                string msg = Localization.T(
+                    "Không đủ quyền chỉnh cửa sổ game (game đang chạy quyền Admin). Hãy chạy PT ViewScale bằng Run as administrator.",
+                    "Insufficient permissions to modify the game window (game is running as Administrator). Run PT ViewScale as administrator.");
+                reply = new Reply(dirty, rollback == null ? msg : $"{msg}\n{rollback}");
             }
             catch (Exception error)
             {

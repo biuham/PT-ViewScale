@@ -517,11 +517,29 @@ try {
         $el = Find-Control $panel 'ValMonitorInfo'
         ![string]::IsNullOrWhiteSpace($el.Current.Name)
     } 'ValMonitorInfo populated for preview'
+    $expander = Find-Control $panel 'ValGuideExpander'
+    $expPattern = $expander.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $expPattern.Expand()
+    $gpuName = Wait-Until {
+        $el = Find-Control $panel 'ValGpuNameText'
+        if (![string]::IsNullOrWhiteSpace($el.Current.Name)) { $el.Current.Name }
+    } 'ValGpuNameText populated'
+    $gpuGuide = (Find-Control $panel 'ValGpuGuideText').Current.Name
+    if ([string]::IsNullOrWhiteSpace($gpuName) -or [string]::IsNullOrWhiteSpace($gpuGuide)) {
+        throw 'GPU Scaling Assistant text missing in TabValorant'
+    }
+    $expPattern.Collapse()
     Start-Sleep -Milliseconds 300
     $valPreview = Join-Path $scratchRoot 'preview-valorant.png'
     [ValorantSmokeNative]::CaptureClientPng($panel.Handle, $valPreview)
 
-    foreach ($png in @($ptPreview, $valPreview)) {
+    Select-Tab $panel 'TabCustomGame'
+    Invoke-Button $panel 'ScanWindowsButton'
+    Start-Sleep -Milliseconds 300
+    $customPreview = Join-Path $scratchRoot 'preview-custom.png'
+    [ValorantSmokeNative]::CaptureClientPng($panel.Handle, $customPreview)
+
+    foreach ($png in @($ptPreview, $valPreview, $customPreview)) {
         if (!(Test-Path -LiteralPath $png)) { throw "Missing preview PNG: $png" }
         $bytes = [System.IO.File]::ReadAllBytes($png)
         if ($bytes.Length -le 8 -or $bytes[0] -ne 0x89 -or $bytes[1] -ne 0x50 -or $bytes[2] -ne 0x4E -or $bytes[3] -ne 0x47) {
@@ -533,7 +551,7 @@ try {
         $null = $panel.Process.WaitForExit(3000)
     }
     $panel = $null
-    "PASS [6/7]: Visual previews captured ($ptPreview, $valPreview)"
+    "PASS [6/7]: Visual previews captured ($ptPreview, $valPreview, $customPreview)"
 
     # 7. Auto-restore on target process exit (plus legacy settings & unknown ValDeviceName fallback)
     New-Item -ItemType Directory -Force -Path (Split-Path $fixtureSettings) | Out-Null

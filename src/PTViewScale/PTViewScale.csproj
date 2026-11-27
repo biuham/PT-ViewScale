@@ -9,11 +9,11 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <Product>PT ViewScale</Product>
-    <Description>Windows display and borderless viewport utility for Play Together and Valorant</Description>
+    <Description>Windows display and borderless viewport utility for Play Together, Valorant, and custom games</Description>
     <Authors>biuham</Authors>
   </PropertyGroup>
   <ItemGroup>
