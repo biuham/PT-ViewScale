@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -14,16 +15,23 @@ public partial class ObsidianConfirmDialog : Window
     public ObsidianConfirmDialog(string summary, bool vietnamese = false, int timeoutSeconds = 15)
     {
         totalSeconds = Math.Max(3, timeoutSeconds);
+        CheckParsing();
         InitializeComponent();
-        Summary.Text = summary;
-        BadgeText.Text = vietnamese ? $"HOÀN TÁC AN TOÀN · {totalSeconds}S" : $"SAFETY ROLLBACK · {totalSeconds}S";
-        Heading.Text = vietnamese ? "Giữ thiết lập hiển thị mới?" : "Keep new display settings?";
+        Heading.Text = vietnamese ? "Xác nhận thiết lập" : "Confirm display settings";
+        Subtitle.Text = vietnamese ? "Đã áp dụng độ phân giải mới cho màn hình." : "New display resolution has been applied.";
         UnitText.Text = vietnamese ? "giây" : "sec";
+        ResolutionLabel.Text = vietnamese ? "Độ phân giải" : "Resolution";
+        RefreshLabel.Text = vietnamese ? "Tần số quét" : "Refresh rate";
+        ModeLabel.Text = vietnamese ? "Chế độ" : "Mode";
+        var (resolution, refresh, mode) = ParseSummary(summary);
+        ResolutionValue.Text = resolution;
+        RefreshValue.Text = refresh;
+        ModeValue.Text = mode;
         Notice.Text = vietnamese
-            ? "Nếu màn hình bị đen hoặc không rõ, không cần bấm gì — chế độ hiển thị sẽ tự khôi phục khi hết giờ."
-            : "If your screen looks wrong or blank, do nothing — your previous display mode will automatically restore.";
-        Keep.Content = vietnamese ? "Giữ thiết lập" : "Keep changes";
-        Revert.Content = vietnamese ? "Hoàn tác ngay" : "Revert now";
+            ? $"Giữ thiết lập này để tiếp tục sử dụng. Nếu không có thao tác, hệ thống sẽ tự động hoàn tác sau {totalSeconds} giây."
+            : $"Keep these settings to continue. If you do nothing, the system will automatically revert after {totalSeconds} seconds.";
+        Keep.Content = vietnamese ? "✓ Giữ thiết lập" : "✓ Keep changes";
+        Revert.Content = vietnamese ? "↺ Hoàn tác ngay" : "↺ Revert now";
 
         SourceInitialized += (_, _) => WindowPlacementHelper.ApplyDarkTitleBar(this);
         timer.Tick += (_, _) => UpdateCountdown();
@@ -34,6 +42,27 @@ public partial class ObsidianConfirmDialog : Window
     public static bool Confirm(Window owner, string summary, bool vietnamese = false, int timeoutSeconds = 15)
         => new ObsidianConfirmDialog(summary, vietnamese, timeoutSeconds) { Owner = owner }.ShowDialog() == true;
 
+    private static (string resolution, string refresh, string mode) ParseSummary(string summary)
+    {
+        string target = summary.Split('→')[^1].Trim();
+        var match = Regex.Match(target, @"^(\d+)\s*[×xX]\s*(\d+)\s*@\s*(\d+(?:[.,]\d+)?)\s*Hz(?:\s*[-–—|]\s*(.+))?$", RegexOptions.IgnoreCase);
+        if (!match.Success || !int.TryParse(match.Groups[1].Value, out int width) ||
+            !int.TryParse(match.Groups[2].Value, out int height) || width == 0 || height == 0)
+            return (summary, "—", "—");
+        int a = width, b = height;
+        while (b != 0) (a, b) = (b, a % b);
+        // ponytail: mode is unavailable in the current summary; supply it there before displaying it.
+        return ($"{width} × {height} ({width / a}:{height / a})", $"{match.Groups[3].Value} Hz",
+            match.Groups[4].Success ? match.Groups[4].Value.Trim() : "—");
+    }
+
+    [Conditional("DEBUG")]
+    private static void CheckParsing()
+    {
+        Debug.Assert(ParseSummary("2560×1440 @ 144 Hz  →  1440×1080 @ 144 Hz") == ("1440 × 1080 (4:3)", "144 Hz", "—"));
+        Debug.Assert(ParseSummary("unknown") == ("unknown", "—", "—"));
+    }
+
     private void UpdateCountdown()
     {
         double remaining = Math.Max(0, totalSeconds - clock.Elapsed.TotalSeconds);
@@ -43,10 +72,10 @@ public partial class ObsidianConfirmDialog : Window
         if (fraction > 0.001)
         {
             double angle = 2 * Math.PI * fraction;
-            var figure = new PathFigure { StartPoint = new Point(66, 3) };
+            var figure = new PathFigure { StartPoint = new Point(60, 3.5) };
             figure.Segments.Add(new ArcSegment(
-                new Point(66 + 63 * Math.Sin(angle), 66 - 63 * Math.Cos(angle)),
-                new Size(63, 63),
+                new Point(60 + 56.5 * Math.Sin(angle), 60 - 56.5 * Math.Cos(angle)),
+                new Size(56.5, 56.5),
                 0,
                 angle > Math.PI,
                 SweepDirection.Clockwise,

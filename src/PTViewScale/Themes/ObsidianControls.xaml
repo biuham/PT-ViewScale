@@ -237,19 +237,21 @@
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0" />
-            <Border x:Name="Track" Grid.Column="1" Width="40" Height="22" CornerRadius="11"
-                    Background="#1F2630" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" VerticalAlignment="Center">
-              <Border x:Name="Thumb" Width="16" Height="16" CornerRadius="8" Background="{StaticResource SecondaryTextBrush}"
-                      HorizontalAlignment="Left" Margin="2,0,0,0" />
+            <Border x:Name="Track" Grid.Column="1" Width="44" Height="24" CornerRadius="12"
+                    Background="#252D38" VerticalAlignment="Center">
+              <Border x:Name="Thumb" Width="18" Height="18" CornerRadius="9" Background="{StaticResource PrimaryTextBrush}"
+                      HorizontalAlignment="Left" Margin="3,0,0,0" />
             </Border>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentMutedBrush}" />
-              <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource ActiveBorderBrush}" />
-              <Setter TargetName="Thumb" Property="Background" Value="{StaticResource PrimaryTextBrush}" />
+              <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
               <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
-              <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+              <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource ActiveBorderBrush}" />
+              <Setter TargetName="Track" Property="BorderThickness" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45" />
