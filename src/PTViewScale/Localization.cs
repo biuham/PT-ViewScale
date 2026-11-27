@@ -99,18 +99,43 @@ static class Localization
         internal static string SettingsTitle => T("Cài đặt", "Settings");
         internal static string SettingsBack => T("← Quay lại", "← Back");
         internal static string SettingsGeneralHeader => T("CHUNG & HÀNH VI", "GENERAL & BEHAVIOR");
+        internal static string SettingsTrayHint => T("Giữ ứng dụng chạy nền để dùng phím tắt nhanh", "Keep running in background for global hotkeys");
+        internal static string SettingsStartupHint => T("Tự mở ở khay hệ thống khi đăng nhập Windows", "Launch minimized to tray on Windows sign-in");
         internal static string AnimationsToggle => T("Bật hiệu ứng chuyển cảnh mượt", "Enable smooth UI transitions");
+        internal static string SettingsAnimHint => T("Hiệu ứng chuyển đổi mượt trong giao diện", "Smooth transitions across panels and previews");
+        internal static string SettingsLanguageLabel => T("Ngôn ngữ hiển thị", "Display language");
+        internal static string SettingsLanguageHint => T("Áp dụng ngay cho toàn bộ giao diện", "Applies immediately across the app");
         internal static string SettingsHotkeysHeader => T("PHÍM TẮT TOÀN CỤC", "GLOBAL HOTKEYS");
         internal static string SettingsToolsHeader => T("CẬP NHẬT & CHẨN ĐOÁN", "UPDATES & DIAGNOSTICS");
+        internal static string SettingsUpdatesHeader => T("CẬP NHẬT PHẦN MỀM", "SOFTWARE UPDATES");
+        internal static string SettingsUpdatesDesc => T("Kiểm tra bản phát hành mới nhất từ GitHub Releases.", "Check GitHub Releases for the latest version.");
+        internal static string SettingsDiagHeader => T("CHẨN ĐOÁN & NHẬT KÝ", "DIAGNOSTICS & LOGS");
+        internal static string SettingsDiagDesc => T("Xuất thông tin màn hình, GPU và nhật ký hoạt động để hỗ trợ xử lý lỗi.", "Export display, GPU, and runtime logs for troubleshooting.");
+        internal static string SettingsCurrentVersionLabel => T("Phiên bản hiện tại", "Current version");
         internal static string OpenLogsButton => T("Mở thư mục log", "Open logs folder");
         internal static string SettingsAboutHeader => T("THÔNG TIN & AN TOÀN", "ABOUT & SAFETY");
         internal static string SettingsAboutSafety => T(
             "Chỉ dùng Windows API chuẩn (SetWindowPos / ChangeDisplaySettingsEx). Không can thiệp file game, không ghi đè registry màn hình, tự hoàn tác sau 15 giây nếu chưa xác nhận.",
             "Uses standard Windows APIs only (SetWindowPos / ChangeDisplaySettingsEx). Never modifies game files or display registry; auto-reverts in 15s unless confirmed.");
 
+        internal static string SettingsNavGeneralTitle => T("Chung", "General");
+        internal static string SettingsNavGeneralSub => T("Khay hệ thống, khởi động, ngôn ngữ", "Tray, startup, language");
+        internal static string SettingsNavHotkeysTitle => T("Phím tắt", "Shortcuts");
+        internal static string SettingsNavHotkeysSub => T("Tổ hợp phím toàn cục", "Global hotkeys");
+        internal static string SettingsNavUpdatesTitle => T("Cập nhật", "Updates");
+        internal static string SettingsNavUpdatesSub => T("Kiểm tra phiên bản mới", "Check for new releases");
+        internal static string SettingsNavDiagTitle => T("Chẩn đoán", "Diagnostics");
+        internal static string SettingsNavDiagSub => T("Báo cáo hệ thống & log", "System report & logs");
+        internal static string SettingsNavAboutTitle => T("Thông tin", "About");
+        internal static string SettingsNavAboutSub => T("Phiên bản & cơ chế an toàn", "Version & safety model");
+
+        internal static string PtCardTitle => "Play Together";
+        internal static string PtCardSubtitle => T("Khung rộng không viền · Mở rộng góc nhìn", "Borderless wide frame · Expand FOV");
         internal static string PreviewHeader => T("XEM TRƯỚC KHUNG HÌNH", "LIVE VIEWPORT PREVIEW");
-        internal static string PreviewVisual => T("Trực quan", "Visual");
-        internal static string PreviewTechnical => T("Kỹ thuật", "Technical");
+        internal static string PreviewSubtitle => T("Tỷ lệ khung hình trực tiếp", "Live aspect ratio");
+        internal static string PreviewMonitorPrefix => T("MÀN HÌNH:", "DISPLAY:");
+        internal static string PreviewVisual => T("Chế độ trực quan", "Visual mode");
+        internal static string PreviewTechnical => T("Chế độ kỹ thuật", "Technical mode");
         internal static string MetricTargetRes => T("ĐỘ PHÂN GIẢI", "TARGET RESOLUTION");
         internal static string MetricAspectFov => T("TỶ LỆ / FOV", "ASPECT / FOV");
         internal static string MetricMode => T("CHẾ ĐỘ", "MODE");
@@ -124,6 +149,9 @@ static class Localization
         internal static string TechFovLabel => T("Mở rộng FOV ngang", "Horizontal FOV gain");
         internal static string TechApiLabel => T("Cơ chế Windows", "Windows API");
 
+        internal static string ValCardTitle => "Valorant True Stretched";
+        internal static string ValCardSubtitle => T("Đổi độ phân giải & tần số quét", "Display resolution & refresh rate");
+        internal static string ValGpuReadyPill => T("Sẵn sàng", "Ready");
         internal static string ValPreviewHeader => T("SO SÁNH HIỂN THỊ", "DISPLAY COMPARISON");
         internal static string ValStageNative => T("Màn hình gốc", "Native display");
         internal static string ValStageTarget => T("Độ phân giải mới", "Target resolution");
@@ -135,6 +163,8 @@ static class Localization
         internal static string ValMetricSafetyLabel => T("Bảo vệ hoàn tác", "Safety Rollback");
         internal static string ValMetricSafetyValue => T("Tự hoàn tác sau 15s · Khôi phục khi thoát", "15s auto-revert · Auto-restore on exit");
 
+        internal static string CustomCardTitle => T("Game khác", "Custom Game");
+        internal static string CustomCardSubtitle => T("Khung không viền hoặc đổi màn hình", "Borderless frame or display mode");
         internal static string CustomPreviewHeader => T("XEM TRƯỚC CỬA SỔ", "WINDOW PREVIEW");
         internal static string CustomEmptyTitle => T("Chưa tìm thấy game", "No game windows found");
         internal static string CustomEmptySubtitle => T("Mở game rồi bấm Quét lại", "Launch a game and click Rescan");

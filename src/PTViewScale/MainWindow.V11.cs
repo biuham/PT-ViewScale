@@ -27,9 +27,10 @@ public partial class MainWindow
 
     void ApplyLanguageV11()
     {
-        TabPlayTogether.Header = "Play Together";
-        TabValorant.Header = "Valorant";
-        TabCustomGame.Header = Localization.CustomGame.TabTitle;
+        TabPtLabel.Text = "Play Together";
+        TabValLabel.Text = "Valorant";
+        TabCustomLabel.Text = Localization.CustomGame.TabTitle;
+        AutomationProperties.SetName(TabCustomGame, Localization.CustomGame.TabTitle);
 
         PtSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
         ValSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
@@ -670,7 +671,7 @@ public partial class MainWindow
             || (displayChild != null && activeSessionOwner == ActiveSessionOwner.CustomDisplay);
 
         string state, detail;
-        Brush dot = DotMuted, cardBorder = CardBorder;
+        Brush dot = DotMuted;
         if (viewportBusy || displayBusy)
         {
             (state, detail) = (
@@ -683,21 +684,21 @@ public partial class MainWindow
             (state, detail) = (
                 Localization.CustomGame.StatusBorderlessActive,
                 $"{activeCustomProcessName} · {appliedCustomLabel}");
-            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+            dot = DotActive;
         }
         else if (activeSessionOwner == ActiveSessionOwner.CustomDisplay && displayChild != null && !displayConfirmed)
         {
             (state, detail) = (
                 Localization.T($"Chờ xác nhận ({appliedValLabel})", $"Awaiting confirmation ({appliedValLabel})"),
                 Localization.T("Bấm Giữ cấu hình trong 15 giây, nếu không màn hình sẽ tự hoàn tác.", "Click Keep changes within 15 seconds, or the display will revert automatically."));
-            (dot, cardBorder) = (DotWarn, WarnCardBorder);
+            dot = DotWarn;
         }
         else if (activeSessionOwner == ActiveSessionOwner.CustomDisplay && displayChild != null)
         {
             (state, detail) = (
                 Localization.CustomGame.StatusDisplayActive,
                 $"{activeCustomProcessName} · {appliedValLabel}");
-            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+            dot = DotActive;
         }
         else if (otherSessionActive)
         {
@@ -740,7 +741,7 @@ public partial class MainWindow
             (state, detail) = (
                 Localization.CustomGame.StatusError,
                 Localization.TranslateKnownMessage(customError) ?? customError);
-            (dot, cardBorder) = (DotError, ErrorCardBorder);
+            dot = DotError;
         }
 
         bool changed = CustomStateText.Text != state || CustomDetailText.Text != detail;
@@ -748,7 +749,6 @@ public partial class MainWindow
         CustomDetailText.Text = detail;
         CustomDetailText.ToolTip = detail;
         CustomStatusDot.Fill = dot;
-        CustomStatusCard.BorderBrush = cardBorder;
         if (changed) UIElementAutomationPeer.CreatePeerForElement(CustomDetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 
         bool canEdit = !viewportBusy && !displayBusy && viewportChild == null && displayChild == null;

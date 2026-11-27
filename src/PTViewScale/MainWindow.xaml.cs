@@ -27,19 +27,19 @@ public partial class MainWindow : Window
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
     static readonly Brush DotMuted = Brush("#949CAD"), DotReady = Brush("#A8C5E5"),
-        DotActive = Brush("#2ECC71"), DotWarn = Brush("#F5A623"), DotError = Brush("#EF4444"),
+        DotActive = Brush("#5EEAD4"), DotWarn = Brush("#F5B971"), DotError = Brush("#FDA4AF"),
         PrimaryBg = Brush("#F4F4F5"), PrimaryBorder = Brush("#F4F4F5"),
-        ActiveBg = Brush("#253649"), ActiveBorder = Brush("#7594B7"),
+        ActiveBg = Brush("#1F2D3D"), ActiveBorder = Brush("#7594B7"),
         PresetBg = Brush("#101318"), PresetBorder = Brush("#303945"),
-        PresetSelectedBg = Brush("#253649"), PresetSelectedBorder = Brush("#7594B7"),
+        PresetSelectedBg = Brush("#1F2D3D"), PresetSelectedBorder = Brush("#7594B7"),
         PresetSubMuted = Brush("#949CAD"), PresetSubSelected = Brush("#A8C5E5"),
-        CardBorder = Brush("#303945"), ActiveCardBorder = Brush("#2ECC71"),
-        WarnCardBorder = Brush("#F5A623"), ErrorCardBorder = Brush("#EF4444"),
-        PillActiveBg = Brush("#0D2820"), PillActiveBorder = Brush("#166534"), PillActiveText = Brush("#6EE7B7"),
-        PillWarnBg = Brush("#1C150A"), PillWarnBorder = Brush("#F5A623"), PillWarnText = Brush("#FDE68A"),
-        HotkeyRecordBg = Brush("#1C212A"), HotkeyRecordBorder = Brush("#A8C5E5"), HotkeyRecordText = Brush("#A8C5E5"),
-        HotkeyWarnBorder = Brush("#F5A623"),
-        SegActiveBg = Brush("#253649"), SegActiveBorder = Brush("#7594B7"), SegActiveText = Brush("#F4F4F5"),
+        CardBorder = Brush("#303945"), ActiveCardBorder = Brush("#5EEAD4"),
+        WarnCardBorder = Brush("#F5B971"), ErrorCardBorder = Brush("#FDA4AF"),
+        PillActiveBg = Brush("#102A27"), PillActiveBorder = Brush("#2A6F68"), PillActiveText = Brush("#5EEAD4"),
+        PillWarnBg = Brush("#1C150A"), PillWarnBorder = Brush("#F5B971"), PillWarnText = Brush("#FDE68A"),
+        HotkeyRecordBg = Brush("#1E242E"), HotkeyRecordBorder = Brush("#A8C5E5"), HotkeyRecordText = Brush("#A8C5E5"),
+        HotkeyWarnBorder = Brush("#F5B971"),
+        SegActiveBg = Brush("#1F2D3D"), SegActiveBorder = Brush("#7594B7"), SegActiveText = Brush("#F4F4F5"),
         SegInactiveText = Brush("#949CAD");
 
     sealed record MonitorComboItem(DisplayModeSession.DisplayMonitorInfo Monitor, string Label)
@@ -84,6 +84,7 @@ public partial class MainWindow : Window
     List<CandidateWindow> customWindows = [];
     bool customDisplayMode, customProcessSeenRunning;
     bool animationsEnabled = true, ptTechPreviewMode, settingsOpen;
+    int settingsSectionIndex;
     string? savedCustomProcessName, activeCustomProcessName, appliedCustomLabel, customError, customNotice, customNoticeTitle, pendingReleaseUrl;
     nint activeCustomHwnd;
     int customProcessExitedTicks;
@@ -267,9 +268,65 @@ public partial class MainWindow : Window
         settingsOpen = open;
         MainWorkspacePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         SettingsViewPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SettingsButton.Background = open ? SegActiveBg : Brush("#1B2028");
-        SettingsButton.BorderBrush = open ? SegActiveBorder : Brush("#333D4B");
+        SettingsButton.Background = open ? SegActiveBg : Brush("#1E242E");
+        SettingsButton.BorderBrush = open ? SegActiveBorder : Brush("#303945");
+        if (open) SelectSettingsSection(settingsSectionIndex);
     }
+
+    void SettingsNavClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int idx))
+            SelectSettingsSection(idx);
+    }
+
+    void SelectSettingsSection(int index)
+    {
+        settingsSectionIndex = Math.Clamp(index, 0, 4);
+        var sections = new Border[]
+        {
+            SettingsSectionGeneral,
+            SettingsSectionHotkeys,
+            SettingsSectionUpdates,
+            SettingsSectionDiag,
+            SettingsSectionAbout
+        };
+        var navButtons = new Button[]
+        {
+            SettingsNavGeneralBtn,
+            SettingsNavHotkeysBtn,
+            SettingsNavUpdatesBtn,
+            SettingsNavDiagBtn,
+            SettingsNavAboutBtn
+        };
+        for (int i = 0; i < sections.Length; i++)
+        {
+            bool active = i == settingsSectionIndex;
+            sections[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            navButtons[i].Background = active ? SegActiveBg : Brushes.Transparent;
+            navButtons[i].BorderBrush = active ? SegActiveBorder : Brushes.Transparent;
+        }
+        UtilityStatusButton.Visibility = (settingsSectionIndex is 2 or 3) && !string.IsNullOrEmpty(UtilityStatusText.Text)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    void SettingsLangViClick(object sender, RoutedEventArgs e)
+    {
+        if (!Localization.IsEnglish) return;
+        Localization.SetLanguage(Localization.DefaultLanguage);
+        SaveCurrentSettings();
+        ApplyLanguage(refreshDisplayCombos: true);
+    }
+
+    void SettingsLangEnClick(object sender, RoutedEventArgs e)
+    {
+        if (Localization.IsEnglish) return;
+        Localization.SetLanguage(Localization.EnglishLanguage);
+        SaveCurrentSettings();
+        ApplyLanguage(refreshDisplayCombos: true);
+    }
+
+    void OpenLogsClick(object sender, RoutedEventArgs e) => AppLogger.OpenLogFolder();
 
     void AnimationOptionChanged(object sender, RoutedEventArgs e)
     {
@@ -305,13 +362,17 @@ public partial class MainWindow : Window
         LangEnPill.Background = en ? SegActiveBg : Brushes.Transparent;
         LangEnPill.BorderBrush = en ? SegActiveBorder : Brushes.Transparent;
         LangEnText.Foreground = en ? SegActiveText : SegInactiveText;
-        HeaderSubtitle.Text = "Your screen. Your rules.   視野を広げる。";
+        HeaderSubtitle.Text = "Your screen. Your rules.  |  視野を広げる。";
         SettingsButton.ToolTip = Localization.Obsidian.SettingsTooltip;
+        SettingsButtonText.Text = Localization.Obsidian.SettingsTooltip;
 
+        PtCardTitleText.Text = Localization.Obsidian.PtCardTitle;
+        PtCardSubtitleText.Text = Localization.Obsidian.PtCardSubtitle;
         PtTargetHeader.Text = Localization.T("KHUNG MỤC TIÊU (RỘNG × CAO)", "TARGET FRAME (WIDTH × HEIGHT)");
         AutomationProperties.SetName(WidthInput, Localization.T("Chiều rộng", "Width"));
         AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
         PtPreviewHeader.Text = Localization.Obsidian.PreviewHeader;
+        PtPreviewSubtitle.Text = Localization.Obsidian.PreviewSubtitle;
         PtPreviewVisualBtn.Content = Localization.Obsidian.PreviewVisual;
         PtPreviewTechBtn.Content = Localization.Obsidian.PreviewTechnical;
         PtTechMonitorLabel.Text = Localization.Obsidian.TechMonitorLabel;
@@ -325,6 +386,9 @@ public partial class MainWindow : Window
         PtMetricModeVal.Text = Localization.Obsidian.MetricModeBorderless;
         RestoreButton.Content = Localization.T("_Khôi phục", "_Restore");
 
+        ValCardTitleText.Text = Localization.Obsidian.ValCardTitle;
+        ValCardSubtitleText.Text = Localization.Obsidian.ValCardSubtitle;
+        ValGpuReadyPillText.Text = Localization.Obsidian.ValGpuReadyPill;
         ValMonitorHeader.Text = Localization.T("MÀN HÌNH ĐANG DÙNG", "ACTIVE DISPLAY");
         ScanDisplayButton.Content = Localization.T("Quét màn hình", "Scan displays");
         AutomationProperties.SetName(ValMonitorCombo, Localization.T("Chọn màn hình", "Select display"));
@@ -360,16 +424,51 @@ public partial class MainWindow : Window
         ValMetricSafetyLabel.Text = Localization.Obsidian.ValMetricSafetyLabel;
         ValMetricSafetyVal.Text = Localization.Obsidian.ValMetricSafetyValue;
 
+        CustomCardTitleText.Text = Localization.Obsidian.CustomCardTitle;
+        CustomCardSubtitleText.Text = Localization.Obsidian.CustomCardSubtitle;
+
         SettingsBackButton.Content = Localization.Obsidian.SettingsBack;
         SettingsTitleText.Text = Localization.Obsidian.SettingsTitle;
+        SettingsNavGeneralTitle.Text = Localization.Obsidian.SettingsNavGeneralTitle;
+        SettingsNavGeneralSub.Text = Localization.Obsidian.SettingsNavGeneralSub;
+        SettingsNavHotkeysTitle.Text = Localization.Obsidian.SettingsNavHotkeysTitle;
+        SettingsNavHotkeysSub.Text = Localization.Obsidian.SettingsNavHotkeysSub;
+        SettingsNavUpdatesTitle.Text = Localization.Obsidian.SettingsNavUpdatesTitle;
+        SettingsNavUpdatesSub.Text = Localization.Obsidian.SettingsNavUpdatesSub;
+        SettingsNavDiagTitle.Text = Localization.Obsidian.SettingsNavDiagTitle;
+        SettingsNavDiagSub.Text = Localization.Obsidian.SettingsNavDiagSub;
+        SettingsNavAboutTitle.Text = Localization.Obsidian.SettingsNavAboutTitle;
+        SettingsNavAboutSub.Text = Localization.Obsidian.SettingsNavAboutSub;
+
         SettingsGeneralHeader.Text = Localization.Obsidian.SettingsGeneralHeader;
-        MinimizeToTrayCheck.Content = Localization.T("Chạy ngầm dưới khay hệ thống khi bấm X", "Minimize to system tray on close");
-        StartWithWindows.Content = Localization.T("Khởi động cùng Windows", "Start with Windows");
-        AnimationToggleCheck.Content = Localization.Obsidian.AnimationsToggle;
+        SettingsTrayLabel.Text = Localization.T("Chạy ngầm dưới khay hệ thống khi bấm X", "Minimize to system tray on close");
+        SettingsTrayHint.Text = Localization.Obsidian.SettingsTrayHint;
+        MinimizeToTrayCheck.Content = SettingsTrayLabel.Text;
+        SettingsStartupLabel.Text = Localization.T("Khởi động cùng Windows", "Start with Windows");
+        SettingsStartupHint.Text = Localization.Obsidian.SettingsStartupHint;
+        StartWithWindows.Content = SettingsStartupLabel.Text;
+        SettingsAnimLabel.Text = Localization.Obsidian.AnimationsToggle;
+        SettingsAnimHint.Text = Localization.Obsidian.SettingsAnimHint;
+        AnimationToggleCheck.Content = SettingsAnimLabel.Text;
+        SettingsLanguageLabel.Text = Localization.Obsidian.SettingsLanguageLabel;
+        SettingsLanguageHint.Text = Localization.Obsidian.SettingsLanguageHint;
+        SettingsLangViBtn.Background = !en ? SegActiveBg : Brushes.Transparent;
+        SettingsLangViBtn.BorderBrush = !en ? SegActiveBorder : Brushes.Transparent;
+        SettingsLangViBtn.Foreground = !en ? SegActiveText : SegInactiveText;
+        SettingsLangEnBtn.Background = en ? SegActiveBg : Brushes.Transparent;
+        SettingsLangEnBtn.BorderBrush = en ? SegActiveBorder : Brushes.Transparent;
+        SettingsLangEnBtn.Foreground = en ? SegActiveText : SegInactiveText;
+
         SettingsHotkeysHeader.Text = Localization.Obsidian.SettingsHotkeysHeader;
         FooterToggleLabel.Text = Localization.T("Bật/Tắt theo tab", "Toggle active tab");
         FooterRestoreLabel.Text = Localization.T("Khôi phục ngay", "Restore now");
-        SettingsMaintHeader.Text = Localization.Obsidian.SettingsToolsHeader;
+        SettingsUpdatesHeader.Text = Localization.Obsidian.SettingsUpdatesHeader;
+        SettingsCurrentVersionLabel.Text = Localization.Obsidian.SettingsCurrentVersionLabel;
+        SettingsUpdatesVersionVal.Text = $"v{AppLogger.AppVersion} · Obsidian Edition";
+        SettingsUpdatesDesc.Text = Localization.Obsidian.SettingsUpdatesDesc;
+        SettingsDiagHeader.Text = Localization.Obsidian.SettingsDiagHeader;
+        SettingsDiagDesc.Text = Localization.Obsidian.SettingsDiagDesc;
+        OpenLogsButton.Content = Localization.Obsidian.OpenLogsButton;
         SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
         SettingsAboutVersionText.Text = Localization.Obsidian.SettingsAboutVersion(AppLogger.AppVersion);
         SettingsAboutSafetyText.Text = Localization.Obsidian.SettingsAboutSafety;
@@ -783,7 +882,7 @@ public partial class MainWindow : Window
     void UpdateSizePreview()
     {
         double monitorRatio = ptMonitorW > 0 && ptMonitorH > 0 ? (double)ptMonitorW / ptMonitorH : 16.0 / 9.0;
-        const double maxBoxW = 224.0, maxBoxH = 126.0;
+        const double maxBoxW = 264.0, maxBoxH = 148.0;
         double boxW, boxH;
         if (monitorRatio >= maxBoxW / maxBoxH)
         {
@@ -797,6 +896,7 @@ public partial class MainWindow : Window
         }
         PtPreviewScreen.Width = boxW;
         PtPreviewScreen.Height = boxH;
+        PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
         PtSummaryText.Text = Localization.Obsidian.PtSummary(ptMonitorW, ptMonitorH);
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
 
@@ -1735,26 +1835,39 @@ public partial class MainWindow : Window
     void RefreshBottomBar()
     {
         int tab = ModeTabs.SelectedIndex;
+        BottomPtStatus.Visibility = tab == 0 ? Visibility.Visible : Visibility.Collapsed;
+        BottomValStatus.Visibility = tab == 1 ? Visibility.Visible : Visibility.Collapsed;
+        BottomCustomStatus.Visibility = tab == 2 ? Visibility.Visible : Visibility.Collapsed;
         BottomPtActions.Visibility = tab == 0 ? Visibility.Visible : Visibility.Collapsed;
         BottomValActions.Visibility = tab == 1 ? Visibility.Visible : Visibility.Collapsed;
         BottomCustomActions.Visibility = tab == 2 ? Visibility.Visible : Visibility.Collapsed;
 
-        if (tab == 1)
+        BottomHotkeyBadges.Children.Clear();
+        var keycapStyle = (Style)FindResource("Keycap");
+        var keycapTextStyle = (Style)FindResource("KeycapText");
+        void AddKeycaps(string[] caps)
         {
-            BottomStatusDot.Fill = ValStatusDot.Fill;
-            BottomStatusText.Text = ValStateText.Text;
+            for (int i = 0; i < caps.Length; i++)
+            {
+                BottomHotkeyBadges.Children.Add(new Border
+                {
+                    Style = keycapStyle,
+                    Margin = new Thickness(0, 0, i == caps.Length - 1 ? 0 : 3, 0),
+                    Child = new TextBlock { Style = keycapTextStyle, Text = caps[i], FontSize = 10.5 }
+                });
+            }
         }
-        else if (tab == 2)
+        AddKeycaps(toggleBinding.Keycaps);
+        BottomHotkeyBadges.Children.Add(new TextBlock
         {
-            BottomStatusDot.Fill = CustomStatusDot.Fill;
-            BottomStatusText.Text = CustomStateText.Text;
-        }
-        else
-        {
-            BottomStatusDot.Fill = StatusDot.Fill;
-            BottomStatusText.Text = StateText.Text;
-        }
-        BottomHotkeyHint.Text = $"{toggleBinding.CanonicalText} / {restoreBinding.CanonicalText}";
+            Text = "/",
+            FontFamily = new FontFamily("Consolas"),
+            FontSize = 11,
+            Foreground = DotMuted,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(5, 0, 5, 0)
+        });
+        AddKeycaps(restoreBinding.Keycaps);
     }
 
     void RefreshHeaderPill()
@@ -1800,7 +1913,7 @@ public partial class MainWindow : Window
     {
         string state = StateText.Text;
         string detail = DetailText.Text;
-        Brush dot = StatusDot.Fill, cardBorder = StatusCard.BorderBrush;
+        Brush dot = StatusDot.Fill;
 
         bool ptActive = viewportChild != null && activeSessionOwner == ActiveSessionOwner.PlayTogether;
         bool otherActive = displayChild != null || displayBusy || (viewportChild != null && !ptActive);
@@ -1810,28 +1923,28 @@ public partial class MainWindow : Window
             (state, detail) = (
                 Localization.T("Đang xử lý…", "Working…"),
                 Localization.T("Đang kiểm tra và cập nhật cửa sổ game.", "Checking and updating the game window."));
-            (dot, cardBorder) = (DotWarn, CardBorder);
+            dot = DotWarn;
         }
         else if (ptActive)
         {
             (state, detail) = (
                 Localization.T("Khung rộng đang bật", "Wide view active"),
                 Localization.T("Bấm Khôi phục để trở về khung lúc đầu.", "Click Restore to return to the original window."));
-            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+            dot = DotActive;
         }
         else if (otherActive)
         {
             (state, detail) = (
                 Localization.T("Phiên khác đang bật", "Another session is active"),
                 Localization.T("Hãy khôi phục phiên đang chạy trước khi bật khung rộng Play Together.", "Restore the active session before enabling Play Together wide view."));
-            (dot, cardBorder) = (DotWarn, CardBorder);
+            dot = DotWarn;
         }
         else if (pollTargetWindow || string.IsNullOrEmpty(state))
         {
             (state, detail) = (
                 Localization.T("Chưa thấy game", "Game not found"),
                 Localization.T("Mở Play Together ở chế độ cửa sổ, rồi bật khung rộng.", "Open Play Together in windowed mode, then enable wide view."));
-            (dot, cardBorder) = (DotMuted, CardBorder);
+            dot = DotMuted;
             try
             {
                 nint target = ViewportSession.FindTarget().Hwnd;
@@ -1856,7 +1969,7 @@ public partial class MainWindow : Window
                     ? Localization.T("Cần khôi phục cửa sổ", "Window restore needed")
                     : Localization.T("Cần kiểm tra", "Check required"),
                 Localization.TranslateKnownMessage(viewportError) ?? viewportError);
-            (dot, cardBorder) = (DotError, ErrorCardBorder);
+            dot = DotError;
         }
 
         bool changed = StateText.Text != state || DetailText.Text != detail;
@@ -1864,7 +1977,6 @@ public partial class MainWindow : Window
         DetailText.Text = detail;
         DetailText.ToolTip = detail;
         StatusDot.Fill = dot;
-        StatusCard.BorderBrush = cardBorder;
         if (changed) UIElementAutomationPeer.CreatePeerForElement(DetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 
         ToggleButton.Content = !ptActive
@@ -1908,7 +2020,7 @@ public partial class MainWindow : Window
         ValRevertButton.IsEnabled = showConfirm && !displayBusy;
 
         string state, detail;
-        Brush dot = DotMuted, cardBorder = CardBorder;
+        Brush dot = DotMuted;
         if (displayBusy)
         {
             (state, detail) = (
@@ -1921,14 +2033,14 @@ public partial class MainWindow : Window
             (state, detail) = (
                 Localization.T($"Chờ xác nhận ({appliedValLabel})", $"Awaiting confirmation ({appliedValLabel})"),
                 Localization.T("Bấm Giữ cấu hình trong 15 giây, nếu không màn hình sẽ tự hoàn tác.", "Click Keep changes within 15 seconds, or the display will revert automatically."));
-            (dot, cardBorder) = (DotWarn, WarnCardBorder);
+            dot = DotWarn;
         }
         else if (valActive)
         {
             (state, detail) = (
                 Localization.T($"Đang bật {appliedValLabel}", $"Active: {appliedValLabel}"),
                 Localization.T($"Bấm Khôi phục hoặc {restoreBinding.CanonicalText} để trở về màn hình gốc.", $"Click Restore or press {restoreBinding.CanonicalText} to return to the original display."));
-            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+            dot = DotActive;
         }
         else if (otherActive)
         {
@@ -1942,7 +2054,7 @@ public partial class MainWindow : Window
             (state, detail) = (
                 Localization.T("Không thể áp dụng", "Cannot apply"),
                 Localization.TranslateKnownMessage(lastScan?.Error) ?? Localization.T("Hãy bấm Quét màn hình để kiểm tra.", "Click Scan displays to check."));
-            (dot, cardBorder) = (DotError, ErrorCardBorder);
+            dot = DotError;
         }
         else if (displayNoticeKind == DisplayNoticeKind.AutoRevertTimeout)
         {
@@ -1980,7 +2092,7 @@ public partial class MainWindow : Window
                     ? Localization.T("Cần khôi phục màn hình", "Display restore needed")
                     : Localization.T("Cần kiểm tra", "Check required"),
                 Localization.TranslateKnownMessage(displayError) ?? displayError);
-            (dot, cardBorder) = (DotError, ErrorCardBorder);
+            dot = DotError;
         }
 
         bool changed = ValStateText.Text != state || ValDetailText.Text != detail;
@@ -1988,7 +2100,6 @@ public partial class MainWindow : Window
         ValDetailText.Text = detail;
         ValDetailText.ToolTip = detail;
         ValStatusDot.Fill = dot;
-        ValStatusCard.BorderBrush = cardBorder;
         if (changed) UIElementAutomationPeer.CreatePeerForElement(ValDetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 
         bool canSelect = !displayBusy && displayChild == null && lastScan is { Ok: true };
