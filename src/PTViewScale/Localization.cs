@@ -119,7 +119,7 @@ static class Localization
             "Uses standard Windows APIs only (SetWindowPos / ChangeDisplaySettingsEx). Never modifies game files or display registry; auto-reverts in 15s unless confirmed.");
 
         internal static string SettingsNavGeneralTitle => T("Chung", "General");
-        internal static string SettingsNavGeneralSub => T("Khay hệ thống, khởi động, ngôn ngữ", "Tray, startup, language");
+        internal static string SettingsNavGeneralSub => T("Khay hệ thống & ngôn ngữ", "Tray, startup, language");
         internal static string SettingsNavHotkeysTitle => T("Phím tắt", "Shortcuts");
         internal static string SettingsNavHotkeysSub => T("Tổ hợp phím toàn cục", "Global hotkeys");
         internal static string SettingsNavUpdatesTitle => T("Cập nhật", "Updates");
@@ -156,7 +156,7 @@ static class Localization
         internal static string ValStageNative => T("Màn hình gốc", "Native display");
         internal static string ValStageTarget => T("Độ phân giải mới", "Target resolution");
         internal static string ValStageStretched => T("Giãn toàn màn", "True Stretched");
-        internal static string ValStageStretchedSub => T("Full Panel · Không viền đen", "Full Panel · No black bars");
+        internal static string ValStageStretchedSub => T("Full Panel (giãn đầy)", "Full Panel (stretched)");
         internal static string ValMetricWinLabel => T("Chế độ Windows Display", "Windows Display Mode");
         internal static string ValMetricGpuLabel => T("GPU Scaling (Driver)", "GPU Scaling (Driver)");
         internal static string ValMetricGpuValue => T("Cần bật Full Panel / Full-screen trong driver GPU", "Requires Full Panel / Full-screen in GPU driver");

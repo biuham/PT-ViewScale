@@ -1115,7 +1115,7 @@ public partial class MainWindow : Window
             return;
         }
         var items = option.RefreshRatesHz
-            .Select((hz, idx) => new HzComboItem(hz, idx == 0 ? Localization.T($"{hz} Hz (Cao nhất)", $"{hz} Hz (Max)") : $"{hz} Hz"))
+            .Select((hz, idx) => new HzComboItem(hz, idx == 0 ? $"{hz} Hz (Max)" : $"{hz} Hz"))
             .ToList();
         ValHzCombo.ItemsSource = items;
         ValHzCombo.SelectedItem = (preferredHz.HasValue ? items.FirstOrDefault(i => i.Hz == preferredHz.Value) : null) ?? items[0];
