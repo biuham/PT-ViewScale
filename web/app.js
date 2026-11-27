@@ -13,220 +13,87 @@
     sha256: "775ae9e0d4ca762ce6e80111d85e1a9801ead1336219498b734f27b9b4cfd710"
   };
 
-  const APP_SHOTS = {
-    playtogether: { src: "./assets/app-playtogether.png", w: 442, h: 757 },
-    valorant: { src: "./assets/app-valorant.png", w: 442, h: 800 },
-    custom: { src: "./assets/app-custom.png", w: 442, h: 778 }
-  };
-
   const I18N = {
     vi: {
-      "nav.preview": "Khung hình",
+      "nav.compare": "So sánh",
       "nav.app": "Giao diện",
-      "nav.features": "Tính năng",
-      "nav.guide": "Hướng dẫn",
+      "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "Open source · Windows 10/11 x64",
-      "hero.title1": "Your screen.",
-      "hero.title2": "Your rules.",
-      "hero.subtitle": "Mở rộng khung hình Play Together, bật True Stretched cho Valorant và tùy chỉnh tỷ lệ cho mọi tựa game Windows — gọn nhẹ, không cài đặt.",
+      "hero.subtitle": "Mở rộng khung hình. Thay đổi tỷ lệ. Chơi theo cách của bạn.",
       "hero.download": "Tải xuống cho Windows",
-      "hero.shaLink": "Xác minh SHA-256",
       "hero.downloadsSuffix": "lượt tải",
-      "preview.eyebrow": "INTERACTIVE EXPERIENCE",
-      "preview.title": "Trải nghiệm sự khác biệt khung hình",
-      "preview.visual": "Visual Mode",
-      "preview.technical": "Technical Mode",
-      "preview.disclaimer": "Minh họa trực quan nguyên lý cắt khung & kéo giãn — không mô phỏng chính xác engine render hay thay đổi FOV bên trong từng game.",
-      "metric.target": "Chế độ",
-      "metric.resolution": "Khung hình mục tiêu",
-      "metric.desktop": "Màn hình gốc",
-      "metric.method": "Cơ chế hoạt động",
-      "showcase.eyebrow": "REAL APPLICATION",
-      "showcase.title": "Giao diện thực tế — gọn gàng, bật là chạy.",
-      "appTab.pt.title": "Tab 1 · Play Together",
-      "appTab.pt.desc": "Chọn nhanh 64:9, 16:3, 32:9 hoặc lưu tối đa 5 profile riêng đồng bộ lên System Tray.",
-      "appTab.val.title": "Tab 2 · Valorant",
-      "appTab.val.desc": "Quét đa màn hình, chọn độ phân giải 4:3/5:4 với tần số quét cao nhất, tự hoàn tác khi thoát game.",
-      "appTab.custom.title": "Tab 3 · Game khác",
-      "appTab.custom.desc": "Quét cửa sổ game đang mở, cảnh báo quyền Admin/UIPI trực tiếp và chọn Borderless hoặc đổi độ phân giải.",
-      "hotkeys.eyebrow": "GLOBAL HOTKEYS",
-      "hotkeys.toggle": "Bật / Tắt nhanh theo tab đang chọn",
-      "hotkeys.restore": "Khôi phục ngay lập tức về màn hình gốc",
-      "features.eyebrow": "CAPABILITIES",
-      "features.title": "Một công cụ. Nhiều cách trải nghiệm.",
-      "feat1.title": "Play Together Ultrawide",
-      "feat1.desc": "Mở rộng tầm nhìn với các tỷ lệ 32:9, 16:3 và 64:9 ở chế độ không viền, giữ nguyên độ phân giải gốc của màn hình và lưu tối đa 5 profile yêu thích.",
-      "feat2.title": "Valorant True Stretched",
-      "feat2.desc": "Chuyển độ phân giải an toàn kèm đếm ngược 15 giây xác nhận và trợ lý cấu hình GPU Scaling cho NVIDIA, AMD, Intel.",
-      "feat3.title": "Custom Game Profiles",
-      "feat3.desc": "Tự thiết lập kích thước theo nhu cầu cho bất kỳ cửa sổ game Windows nào, với cảnh báo quyền Admin/UIPI theo thời gian thực.",
-      "g1.title": "Native Windows API",
-      "g1.desc": "Chỉ sử dụng API cửa sổ & hiển thị tiêu chuẩn của Windows — không inject DLL, không đọc bộ nhớ hay chỉnh sửa tệp game.",
-      "g2.title": "Automatic Recovery",
-      "g2.desc": "Tiến trình Watchdog độc lập tự động khôi phục độ phân giải và khung cửa sổ gốc khi bạn thoát game hoặc gặp sự cố đột ngột.",
-      "guide.eyebrow": "QUICK START",
-      "guide.title": "Bắt đầu trong 3 bước đơn giản.",
-      "guide.s1.title": "Tải & giải nén",
-      "guide.s1.desc": "Tải tệp ZIP bản Portable và giải nén ra một thư mục bất kỳ. Không cần cài đặt hay cấp quyền hệ thống.",
-      "guide.s2.title": "Mở game & chọn tỷ lệ",
-      "guide.s2.desc": "Chạy PTViewScale.exe, chọn tab tương ứng (Play Together, Valorant hoặc Game khác) và chọn tỷ lệ mong muốn.",
-      "guide.s3.title": "Bật nhanh bằng phím tắt",
-      "guide.s3.desc": "Bấm nút Áp dụng hoặc nhấn Ctrl+Alt+Z để bật/tắt ngay trong game. Mọi thiết lập tự khôi phục khi bạn thoát.",
-      "verify.eyebrow": "TRUST & VERIFICATION",
-      "verify.title": "Xác minh tệp tải về ngay trên trình duyệt.",
-      "verify.shaTitle": "Kiểm tra SHA-256 cục bộ",
+      "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
+      "showcase.title": "One tool. Three possibilities.",
+      "hotkeys.toggle": "Bật/Tắt nhanh",
+      "hotkeys.restore": "Khôi phục gốc",
+      "spec.ultra": "Ultrawide Borderless",
+      "spec.stretch": "True Stretched",
+      "spec.custom": "Custom Profiles",
+      "spec.oss": "Open source · Native API",
+      "spec.rollback": "Tự hoàn tác màn hình",
+      "spec.free": "Miễn phí & Portable",
+      "verify.shaTitle": "Xác minh SHA-256 trên trình duyệt",
       "verify.dropTitle": "Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra",
-      "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — tệp không rời khỏi trình duyệt.",
-      "verify.officialHash": "Mã SHA-256 chính thức:",
-      "verify.psLabel": "Hoặc xác minh bằng PowerShell:",
+      "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server.",
       "verify.copy": "Sao chép",
       "verify.copied": "Đã chép",
       "verify.hashing": "Đang tính mã băm SHA-256 cục bộ...",
       "verify.match": "✓ Khớp hoàn toàn với bản phát hành chính thức",
       "verify.mismatch": "✕ Mã băm không khớp với bản phát hành mới nhất",
-      "faq.title": "Câu hỏi thường gặp & Cập nhật",
-      "faq.q1": "Tại sao Windows SmartScreen hiện cảnh báo khi mở lần đầu?",
-      "faq.a1": "PT ViewScale là phần mềm mã nguồn mở miễn phí, chưa đăng ký chứng chỉ ký số thương mại (EV Code Signing). Bạn hãy kiểm tra khớp mã SHA-256 ở cột bên trái, sau đó trên hộp thoại SmartScreen chọn <strong>More info</strong> → <strong>Run anyway</strong>.",
-      "faq.q2": "Cơ chế hoạt động với game và Anti-cheat như thế nào?",
-      "faq.a2": "Phần mềm chỉ gọi các Windows Display & Window API tiêu chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc/ghi bộ nhớ và không sửa tệp game. Tuy vậy, quyết định kiểm duyệt luôn thuộc về nhà phát hành từng game nên không công cụ bên thứ ba nào có thể cam kết tuyệt đối.",
-      "faq.q3": "Có gì mới trong phiên bản mới nhất?",
-      "faq.c1": "Hỗ trợ Custom Profiles (tối đa 5 profile/tab) đồng bộ lên System Tray.",
-      "faq.c2": "Thêm tab Game khác với cảnh báo Admin/UIPI theo thời gian thực.",
-      "faq.c3": "Tích hợp GPU Scaling Assistant, Kiểm tra cập nhật và Xuất báo cáo chẩn đoán."
+      "faq.title": "Hướng dẫn nhanh & FAQ",
+      "faq.q0": "Cách dùng trong 3 bước?",
+      "faq.a0": "<strong>1.</strong> Tải và giải nén ZIP · <strong>2.</strong> Mở game &amp; chạy <code>PTViewScale.exe</code> · <strong>3.</strong> Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.",
+      "faq.q1": "Tại sao Windows SmartScreen hiện cảnh báo?",
+      "faq.a1": "Ứng dụng mã nguồn mở chưa mua chứng chỉ ký số thương mại. Hãy đối chiếu SHA-256 ở cột bên trái, rồi chọn <strong>More info</strong> → <strong>Run anyway</strong>.",
+      "faq.q2": "Cơ chế hoạt động với Anti-cheat?",
+      "faq.a2": "Chỉ dùng Windows API chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc bộ nhớ hay sửa tệp game. Quyết định kiểm duyệt vẫn thuộc về nhà phát hành từng game."
     },
     en: {
-      "nav.preview": "Preview",
+      "nav.compare": "Compare",
       "nav.app": "Interface",
-      "nav.features": "Features",
-      "nav.guide": "Quick Start",
+      "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "Open source · Windows 10/11 x64",
-      "hero.title1": "Your screen.",
-      "hero.title2": "Your rules.",
-      "hero.subtitle": "Expand Play Together viewports, switch Valorant True Stretched safely, and customize aspect ratios for any Windows game — portable, zero install.",
+      "hero.subtitle": "Expand your viewport. Switch ratios. Play on your own terms.",
       "hero.download": "Download for Windows",
-      "hero.shaLink": "Verify SHA-256",
       "hero.downloadsSuffix": "downloads",
-      "preview.eyebrow": "INTERACTIVE EXPERIENCE",
-      "preview.title": "Experience the viewport difference",
-      "preview.visual": "Visual Mode",
-      "preview.technical": "Technical Mode",
-      "preview.disclaimer": "Conceptual illustration of viewport framing and panel stretching — does not simulate exact in-engine rendering or FOV math.",
-      "metric.target": "Mode",
-      "metric.resolution": "Target Viewport",
-      "metric.desktop": "Desktop Resolution",
-      "metric.method": "Windows Mechanism",
-      "showcase.eyebrow": "REAL APPLICATION",
-      "showcase.title": "The actual Windows app — clean, instant, ready.",
-      "appTab.pt.title": "Tab 1 · Play Together",
-      "appTab.pt.desc": "Switch between 64:9, 16:3, 32:9 or save up to 5 custom profiles synced directly to the System Tray.",
-      "appTab.val.title": "Tab 2 · Valorant",
-      "appTab.val.desc": "Scan multiple monitors, pick 4:3/5:4 modes at peak refresh rate, and auto-restore when Valorant closes.",
-      "appTab.custom.title": "Tab 3 · Custom Game",
-      "appTab.custom.desc": "Scan running game windows, detect Admin/UIPI privileges live, and apply Borderless or Display Mode.",
-      "hotkeys.eyebrow": "GLOBAL HOTKEYS",
-      "hotkeys.toggle": "Toggle active tab preset in-game",
-      "hotkeys.restore": "Instant restore to native display",
-      "features.eyebrow": "CAPABILITIES",
-      "features.title": "One utility. Multiple display workflows.",
-      "feat1.title": "Play Together Ultrawide",
-      "feat1.desc": "Expand your view with 32:9, 16:3, and 64:9 borderless presets while keeping your monitor's native resolution and up to 5 saved profiles.",
-      "feat2.title": "Valorant True Stretched",
-      "feat2.desc": "Safe resolution switching with a 15-second confirmation timer and built-in GPU Scaling Assistant for NVIDIA, AMD, and Intel.",
-      "feat3.title": "Custom Game Profiles",
-      "feat3.desc": "Configure exact dimensions for any Windows game window, backed by real-time Admin/UIPI elevation warnings.",
-      "g1.title": "Native Windows API",
-      "g1.desc": "Built exclusively on standard Windows window and display APIs — no DLL injection, memory reads, or game file edits.",
-      "g2.title": "Automatic Recovery",
-      "g2.desc": "An independent watchdog process automatically restores your native resolution and window styles on exit or crash.",
-      "guide.eyebrow": "QUICK START",
-      "guide.title": "Up and running in 3 simple steps.",
-      "guide.s1.title": "Download & extract",
-      "guide.s1.desc": "Grab the portable ZIP archive and extract it anywhere. No installer or background system service required.",
-      "guide.s2.title": "Open game & pick ratio",
-      "guide.s2.desc": "Launch PTViewScale.exe, pick Play Together, Valorant, or Custom Game, and choose your target ratio.",
-      "guide.s3.title": "Toggle with hotkeys",
-      "guide.s3.desc": "Click Apply or press Ctrl+Alt+Z anytime in-game. Everything restores automatically when you exit.",
-      "verify.eyebrow": "TRUST & VERIFICATION",
-      "verify.title": "Verify your download directly in the browser.",
-      "verify.shaTitle": "Local SHA-256 verifier",
+      "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
+      "showcase.title": "One tool. Three possibilities.",
+      "hotkeys.toggle": "Quick toggle",
+      "hotkeys.restore": "Instant restore",
+      "spec.ultra": "Ultrawide Borderless",
+      "spec.stretch": "True Stretched",
+      "spec.custom": "Custom Profiles",
+      "spec.oss": "Open source · Native API",
+      "spec.rollback": "Auto display rollback",
+      "spec.free": "Free & Portable",
+      "verify.shaTitle": "In-browser SHA-256 verifier",
       "verify.dropTitle": "Click or drop your downloaded ZIP file here",
-      "verify.dropSub": "Computed locally via Web Crypto API — your file never leaves your computer.",
-      "verify.officialHash": "Official SHA-256 checksum:",
-      "verify.psLabel": "Or verify with PowerShell:",
+      "verify.dropSub": "Computed locally via Web Crypto API — your file never leaves your browser.",
       "verify.copy": "Copy",
       "verify.copied": "Copied",
       "verify.hashing": "Computing SHA-256 locally...",
       "verify.match": "✓ Exact match with official GitHub release",
       "verify.mismatch": "✕ Checksum does not match latest release",
-      "faq.title": "FAQ & Latest Changelog",
-      "faq.q1": "Why does Windows SmartScreen warn on first launch?",
-      "faq.a1": "PT ViewScale is free open-source software without a commercial EV code-signing certificate. Verify the SHA-256 hash on the left, then click <strong>More info</strong> → <strong>Run anyway</strong> in SmartScreen.",
-      "faq.q2": "How does it work with games and Anti-cheat?",
-      "faq.a2": "It relies solely on standard Windows Display and Window APIs (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — no DLL injection, memory access, or game file edits. Enforcement policies always rest with each publisher, so no third-party utility can offer an absolute guarantee.",
-      "faq.q3": "What's new in the latest release?",
-      "faq.c1": "Custom Profiles (up to 5 per tab) synced directly to the System Tray.",
-      "faq.c2": "New Custom Game tab with live Admin/UIPI privilege warnings.",
-      "faq.c3": "Built-in GPU Scaling Assistant, Update Checker, and sanitized Diagnostic Export."
+      "faq.title": "Quick Start & FAQ",
+      "faq.q0": "How to use in 3 steps?",
+      "faq.a0": "<strong>1.</strong> Download &amp; extract the ZIP · <strong>2.</strong> Open your game &amp; run <code>PTViewScale.exe</code> · <strong>3.</strong> Pick a ratio or press <code>Ctrl+Alt+Z</code>.",
+      "faq.q1": "Why does Windows SmartScreen warn on launch?",
+      "faq.a1": "This free open-source build has no commercial EV code-signing certificate. Verify the SHA-256 hash on the left, then choose <strong>More info</strong> → <strong>Run anyway</strong>.",
+      "faq.q2": "How does it behave with Anti-cheat?",
+      "faq.a2": "Uses standard Windows APIs only (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — no DLL injection, memory access, or game file edits. Enforcement policies always rest with each publisher."
     }
   };
 
-  const PRESETS = {
-    native: {
-      ratio: "16:9", res: "2560 × 1440 px", metricRes: "2560 × 1440",
-      widthPct: 100, heightPct: 100, full: true, stretched: false,
-      modeBadge: { vi: "MÀN HÌNH GỐC", en: "NATIVE PANEL" },
-      note: { vi: "Khung hình tiêu chuẩn không cắt viền", en: "Standard uncropped fullscreen reference" },
-      target: { vi: "Màn hình gốc", en: "Native Display" },
-      api: "Default Desktop"
-    },
-    pt32: {
-      ratio: "32:9", res: "2560 × 720 px", metricRes: "2560 × 720",
-      widthPct: 100, heightPct: 50, full: false, stretched: false,
-      modeBadge: { vi: "BORDERLESS VIEWPORT", en: "BORDERLESS VIEWPORT" },
-      note: { vi: "Play Together · Rộng cân bằng, dễ quan sát", en: "Play Together · Balanced ultrawide view" },
-      target: { vi: "Play Together", en: "Play Together" },
-      api: "SetWindowPos"
-    },
-    pt163: {
-      ratio: "16:3", res: "2560 × 480 px", metricRes: "2560 × 480",
-      widthPct: 100, heightPct: 33.333, full: false, stretched: false,
-      modeBadge: { vi: "BORDERLESS VIEWPORT", en: "BORDERLESS VIEWPORT" },
-      note: { vi: "Play Together · Tỷ lệ toàn cảnh 3 màn hình", en: "Play Together · Panoramic triple-width ratio" },
-      target: { vi: "Play Together", en: "Play Together" },
-      api: "SetWindowPos"
-    },
-    pt64: {
-      ratio: "64:9", res: "2560 × 360 px", metricRes: "2560 × 360",
-      widthPct: 100, heightPct: 25, full: false, stretched: false,
-      modeBadge: { vi: "BORDERLESS VIEWPORT", en: "BORDERLESS VIEWPORT" },
-      note: { vi: "Play Together · Siêu rộng tối đa (mê cung / câu cá)", en: "Play Together · Extreme ultrawide borderless" },
-      target: { vi: "Play Together", en: "Play Together" },
-      api: "SetWindowPos"
-    },
-    val43: {
-      ratio: "4:3 → 16:9", res: "1600 × 1200 · Full-Panel", metricRes: "1600 × 1200 (4:3)",
-      widthPct: 100, heightPct: 100, full: true, stretched: true,
-      modeBadge: { vi: "TRUE STRETCHED · DISPLAY SWITCH", en: "TRUE STRETCHED · DISPLAY SWITCH" },
-      note: { vi: "Valorant · Kéo giãn ngang qua GPU Scaling", en: "Valorant · Full-panel horizontal GPU stretch" },
-      target: { vi: "Valorant", en: "Valorant" },
-      api: "ChangeDisplaySettingsEx"
-    },
-    custom21: {
-      ratio: "21:9", res: "2560 × 1080 px", metricRes: "2560 × 1080",
-      widthPct: 100, heightPct: 75, full: false, stretched: false,
-      modeBadge: { vi: "CUSTOM PROFILE", en: "CUSTOM PROFILE" },
-      note: { vi: "Bất kỳ game Windows nào · Borderless hoặc Display", en: "Any Windows game · Borderless or Display Mode" },
-      target: { vi: "Custom Game", en: "Custom Game" },
-      api: "SetWindowPos / DisplayEx"
-    }
+  const COMPARE_PRESETS = {
+    pt32: { label: "AFTER · 32:9", pill: "32:9 · 2560×720", heightPct: 50, stretched: false },
+    pt64: { label: "AFTER · 64:9", pill: "64:9 · 2560×360", heightPct: 25, stretched: false },
+    pt163: { label: "AFTER · 16:3", pill: "16:3 · 2560×480", heightPct: 33.333, stretched: false },
+    val43: { label: "AFTER · 4:3 STRETCHED", pill: "4:3 → 16:9 · 1600×1200", heightPct: 100, stretched: true }
   };
 
   let currentLang = resolveInitialLang();
-  let currentPreset = "pt32";
   let currentRelease = { ...FALLBACK_RELEASE };
 
   function resolveInitialLang() {
@@ -259,41 +126,13 @@
     });
 
     renderDownloadsCount();
-    renderPreset(currentPreset);
-  }
-
-  function renderPreset(key) {
-    const preset = PRESETS[key];
-    if (!preset) return;
-    currentPreset = key;
-
-    const screen = document.getElementById("monitor-screen");
-    const frame = document.getElementById("viewport-frame");
-    frame.style.width = `${preset.widthPct}%`;
-    frame.style.height = `${preset.heightPct}%`;
-    screen.classList.toggle("is-full", preset.full);
-    frame.classList.toggle("is-stretched", preset.stretched);
-
-    document.getElementById("preview-mode-badge").textContent = preset.modeBadge[currentLang];
-    document.getElementById("hud-ratio").textContent = preset.ratio;
-    document.getElementById("hud-res").textContent = preset.res;
-    document.getElementById("hud-note").textContent = preset.note[currentLang];
-    document.getElementById("metric-target").textContent = preset.target[currentLang];
-    document.getElementById("metric-api").textContent = preset.api;
-    document.getElementById("metric-res").textContent = preset.metricRes;
-
-    document.querySelectorAll(".preset-tab").forEach((tab) => {
-      const active = tab.getAttribute("data-preset") === key;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", String(active));
-    });
   }
 
   function renderDownloadsCount() {
     const sep = document.getElementById("downloads-sep");
     const el = document.getElementById("release-downloads");
     if (!sep || !el) return;
-    // ponytail: hide early single/double-digit download counts; auto-reveal once downloads >= 100
+    // ponytail: hide early download counts until >= 100 downloads
     if (currentRelease.downloads >= 100) {
       sep.hidden = false;
       el.hidden = false;
@@ -308,15 +147,11 @@
     currentRelease = info;
     document.querySelectorAll("[data-release-version]").forEach((el) => { el.textContent = info.version; });
     document.querySelectorAll("[data-release-size]").forEach((el) => { el.textContent = formatMegabytes(info.sizeBytes); });
-    document.querySelectorAll("[data-release-date]").forEach((el) => { el.textContent = info.date; });
     document.querySelectorAll("[data-download-link]").forEach((el) => { el.setAttribute("href", info.downloadUrl); });
     document.querySelectorAll("[data-sums-link]").forEach((el) => { el.setAttribute("href", info.sumsUrl); });
 
     const shaEl = document.getElementById("sha256-value");
     if (shaEl && info.sha256) shaEl.textContent = info.sha256;
-
-    const psEl = document.getElementById("ps-cmd");
-    if (psEl) psEl.textContent = `Get-FileHash .\\${info.file} -Algorithm SHA256`;
 
     renderDownloadsCount();
   }
@@ -349,6 +184,60 @@
         sha256: sha
       });
     } catch (_) {}
+  }
+
+  function wireCompareSlider() {
+    const stage = document.getElementById("compare-stage");
+    const range = document.getElementById("compare-range");
+    const viewport = document.getElementById("after-viewport");
+    const afterLabel = document.getElementById("after-label");
+    const pillAfter = document.getElementById("pill-after");
+    if (!stage || !range || !viewport) return;
+
+    range.addEventListener("input", () => {
+      stage.style.setProperty("--split", `${range.value}%`);
+    });
+
+    document.querySelectorAll(".preset-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const preset = COMPARE_PRESETS[tab.getAttribute("data-preset")];
+        if (!preset) return;
+        viewport.style.height = `${preset.heightPct}%`;
+        stage.classList.toggle("is-stretched", preset.stretched);
+        if (afterLabel) afterLabel.textContent = preset.label;
+        if (pillAfter) pillAfter.textContent = preset.pill;
+
+        document.querySelectorAll(".preset-tab").forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+      });
+    });
+  }
+
+  function wireFannedShowcase() {
+    const cards = [...document.querySelectorAll(".fan-card")];
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        cards.forEach((c) => c.classList.toggle("is-focused", c === card));
+      });
+    });
+  }
+
+  function wireFloatingBar() {
+    const hero = document.getElementById("hero-section");
+    const bar = document.getElementById("float-bar");
+    if (!hero || !bar || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const pastHero = !entries[0].isIntersecting;
+        document.body.classList.toggle("is-scrolled", pastHero);
+        bar.setAttribute("aria-hidden", String(!pastHero));
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(hero);
   }
 
   async function verifyLocalFile(file) {
@@ -408,40 +297,6 @@
     });
   }
 
-  function wireShowcaseTabs() {
-    const img = document.getElementById("app-screenshot");
-    document.querySelectorAll(".app-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const key = tab.getAttribute("data-app-tab");
-        const shot = APP_SHOTS[key];
-        if (!shot || !img) return;
-        img.src = shot.src;
-        img.width = shot.w;
-        img.height = shot.h;
-        document.querySelectorAll(".app-tab").forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", String(active));
-        });
-      });
-    });
-  }
-
-  function wireViewMode() {
-    const screen = document.getElementById("monitor-screen");
-    document.querySelectorAll("[data-view-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-view-mode");
-        screen.classList.toggle("mode-visual", mode === "visual");
-        document.querySelectorAll("[data-view-mode]").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-      });
-    });
-  }
-
   function wireCopyButtons() {
     document.querySelectorAll("[data-copy-target]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -480,12 +335,9 @@
     btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang")));
   });
 
-  document.querySelectorAll(".preset-tab").forEach((tab) => {
-    tab.addEventListener("click", () => renderPreset(tab.getAttribute("data-preset")));
-  });
-
-  wireViewMode();
-  wireShowcaseTabs();
+  wireCompareSlider();
+  wireFannedShowcase();
+  wireFloatingBar();
   wireHashDropzone();
   wireCopyButtons();
   wireReveal();
