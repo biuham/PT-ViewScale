@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Automation;
 
 namespace PTViewScale.UI;
 
@@ -32,6 +33,8 @@ public partial class ObsidianConfirmDialog : Window
             : $"Keep these settings to continue. If you do nothing, the system will automatically revert after {totalSeconds} seconds.";
         Keep.Content = vietnamese ? "✓ Giữ thiết lập" : "✓ Keep changes";
         Revert.Content = vietnamese ? "↺ Hoàn tác ngay" : "↺ Revert now";
+        AutomationProperties.SetName(Keep, vietnamese ? "Giữ thiết lập" : "Keep changes");
+        AutomationProperties.SetName(Revert, vietnamese ? "Hoàn tác ngay" : "Revert now");
 
         SourceInitialized += (_, _) => WindowPlacementHelper.ApplyDarkTitleBar(this);
         timer.Tick += (_, _) => UpdateCountdown();
@@ -94,6 +97,6 @@ public partial class ObsidianConfirmDialog : Window
         }
     }
 
-    private void Keep_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+    private void Keep_Click(object sender, RoutedEventArgs e) => DialogResult = clock.Elapsed.TotalSeconds < totalSeconds;
     private void Revert_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

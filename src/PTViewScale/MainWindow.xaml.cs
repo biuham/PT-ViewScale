@@ -12,8 +12,10 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using PTViewScale.UI;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
@@ -84,6 +86,23 @@ public partial class MainWindow : Window
     List<CandidateWindow> customWindows = [];
     bool customDisplayMode, customProcessSeenRunning;
     bool animationsEnabled = true, ptTechPreviewMode, settingsOpen;
+    readonly DispatcherTimer toastTimer = new() { Interval = TimeSpan.FromSeconds(2.6) };
+
+    void ShowToast(string message)
+    {
+        if (!IsVisible) return;
+        ToastText.Text = message;
+        ToastBanner.Visibility = Visibility.Visible;
+        toastTimer.Stop();
+        toastTimer.Start();
+    }
+
+    void AboutLinkClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string url }) return;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch { ShowToast(Localization.T("Không thể mở liên kết", "Could not open link")); }
+    }
     int settingsSectionIndex;
     string? savedCustomProcessName, activeCustomProcessName, appliedCustomLabel, customError, customNotice, customNoticeTitle, pendingReleaseUrl;
     nint activeCustomHwnd;
@@ -138,6 +157,7 @@ public partial class MainWindow : Window
     MainWindow(EventWaitHandle? showEvent, bool startInTray = false)
     {
         InitializeComponent();
+        toastTimer.Tick += (_, _) => { toastTimer.Stop(); ToastBanner.Visibility = Visibility.Collapsed; };
         // ponytail: clamp the initial shell to the work area; add per-monitor placement when restoring saved positions.
         var workArea = SystemParameters.WorkArea;
         MinWidth = Math.Min(MinWidth, workArea.Width);
@@ -146,7 +166,7 @@ public partial class MainWindow : Window
         Height = Math.Min(Height, workArea.Height);
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         UpdateResponsiveLayout();
-        HeaderVersionText.Text = $"v{AppLogger.AppVersion}";
+        HeaderVersionText.Text = $"v{AppLogger.AppVersion} · MIT License";
         (ptMonitorW, ptMonitorH) = ViewportSession.DetectMonitorSize();
         var defaultPreset = ViewportSession.ComputePreset(ptMonitorW, 64, 9);
         var saved = ViewportSession.LoadSettings(defaultPreset.Width, defaultPreset.Height);
@@ -227,14 +247,14 @@ public partial class MainWindow : Window
 
     void UpdateResponsiveLayout()
     {
-        bool narrow = ActualWidth > 0 && ActualWidth < 760;
+        bool narrow = ActualWidth > 0 && ActualWidth < 720;
         foreach (var (grid, preview) in new[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
         {
-            grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 45, GridUnitType.Star);
-            grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 55, GridUnitType.Star);
+            grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 42, GridUnitType.Star);
+            grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 58, GridUnitType.Star);
             Grid.SetColumn(preview, narrow ? 0 : 1);
             Grid.SetRow(preview, narrow ? 1 : 0);
-            preview.Margin = new Thickness(narrow ? 0 : 10, 0, 0, 10);
+            preview.Margin = new Thickness(narrow ? 0 : 16, 0, 0, 10);
         }
     }
 
@@ -268,9 +288,23 @@ public partial class MainWindow : Window
         settingsOpen = open;
         MainWorkspacePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         SettingsViewPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSettingsFooter();
         SettingsButton.Background = open ? SegActiveBg : Brush("#1E242E");
         SettingsButton.BorderBrush = open ? SegActiveBorder : Brush("#303945");
+        FadeIn(open ? SettingsViewPanel : MainWorkspacePanel);
         if (open) SelectSettingsSection(settingsSectionIndex);
+    }
+
+    void SettingsEmergencyRestoreClick(object sender, RoutedEventArgs e) => HandleRestoreAll();
+
+    void UpdateSettingsFooter()
+    {
+        bool active = viewportChild != null || displayChild != null;
+        GameActionBar.Visibility = settingsOpen ? Visibility.Collapsed : Visibility.Visible;
+        SettingsFooter.Visibility = settingsOpen ? Visibility.Visible : Visibility.Collapsed;
+        SettingsEmergencyRestore.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        SettingsEmergencyRestore.Content = Localization.T("Khôi phục ngay", "Restore now");
+        SettingsFooterStatus.Text = active ? Localization.T("Phiên đang hoạt động", "Session active") : "PT ViewScale · Obsidian Edition";
     }
 
     void SettingsNavClick(object sender, RoutedEventArgs e)
@@ -305,9 +339,17 @@ public partial class MainWindow : Window
             navButtons[i].Background = active ? SegActiveBg : Brushes.Transparent;
             navButtons[i].BorderBrush = active ? SegActiveBorder : Brushes.Transparent;
         }
-        UtilityStatusButton.Visibility = (settingsSectionIndex is 2 or 3) && !string.IsNullOrEmpty(UtilityStatusText.Text)
+        FadeIn(sections[settingsSectionIndex]);
+        UtilityStatusButton.Visibility = settingsSectionIndex == 2 && !string.IsNullOrEmpty(UtilityStatusText.Text)
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    void FadeIn(UIElement element)
+    {
+        element.BeginAnimation(OpacityProperty, animationsEnabled
+            ? new DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(150)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } }
+            : null);
     }
 
     void SettingsLangViClick(object sender, RoutedEventArgs e)
@@ -366,8 +408,8 @@ public partial class MainWindow : Window
         SettingsButton.ToolTip = Localization.Obsidian.SettingsTooltip;
         SettingsButtonText.Text = Localization.Obsidian.SettingsTooltip;
 
-        PtCardTitleText.Text = Localization.Obsidian.PtCardTitle;
-        PtCardSubtitleText.Text = Localization.Obsidian.PtCardSubtitle;
+        PtCardTitleText.Text = Localization.T("Tùy chỉnh khung hình", "Customize viewport");
+        PtCardSubtitleText.Text = Localization.T("Giữ nguyên độ phân giải màn hình.", "Keep your display resolution unchanged.");
         PtTargetHeader.Text = Localization.T("KHUNG MỤC TIÊU (RỘNG × CAO)", "TARGET FRAME (WIDTH × HEIGHT)");
         AutomationProperties.SetName(WidthInput, Localization.T("Chiều rộng", "Width"));
         AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
@@ -380,8 +422,8 @@ public partial class MainWindow : Window
         PtTechOffsetLabel.Text = Localization.Obsidian.TechOffsetLabel;
         PtTechFovLabel.Text = Localization.Obsidian.TechFovLabel;
         PtTechApiLabel.Text = Localization.Obsidian.TechApiLabel;
-        PtMetricResLabel.Text = Localization.Obsidian.MetricTargetRes;
-        PtMetricAspectLabel.Text = Localization.Obsidian.MetricAspectFov;
+        PtMetricResLabel.Text = Localization.T("KHUNG MỤC TIÊU", "TARGET FRAME");
+        PtMetricAspectLabel.Text = Localization.T("CHIỀU CAO", "HEIGHT");
         PtMetricModeLabel.Text = Localization.Obsidian.MetricMode;
         PtMetricModeVal.Text = Localization.Obsidian.MetricModeBorderless;
         RestoreButton.Content = Localization.T("_Khôi phục", "_Restore");
@@ -470,8 +512,8 @@ public partial class MainWindow : Window
         SettingsDiagDesc.Text = Localization.Obsidian.SettingsDiagDesc;
         OpenLogsButton.Content = Localization.Obsidian.OpenLogsButton;
         SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
-        SettingsAboutVersionText.Text = Localization.Obsidian.SettingsAboutVersion(AppLogger.AppVersion);
-        SettingsAboutSafetyText.Text = Localization.Obsidian.SettingsAboutSafety;
+        SettingsAboutVersionText.Text = $"Version {AppLogger.AppVersion} · Open Source · MIT License";
+        SettingsAboutSafetyText.Text = Localization.T("Không can thiệp bộ nhớ hoặc chỉnh sửa tệp game.", "No game memory or game files are modified.");
 
         trayShowItem.Text = Localization.T("Mở PT ViewScale", "Open PT ViewScale");
         trayProfilesItem.Text = Localization.Profiles.TrayMenuHeader;
@@ -596,6 +638,7 @@ public partial class MainWindow : Window
         else
             AppLogger.Warn($"RegisterHotKey failed for updated {(id == ToggleHotkey ? "toggle" : "restore")} shortcut {candidate.CanonicalText}");
         SaveCurrentSettings();
+        ShowToast(registered ? Localization.T("Đã lưu phím tắt", "Shortcut saved") : Localization.T("Không thể đăng ký phím tắt", "Could not register shortcut"));
         Refresh();
     }
 
@@ -640,6 +683,7 @@ public partial class MainWindow : Window
     void ModeTabsChanged(object sender, SelectionChangedEventArgs e)
     {
         if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
+        if (ModeTabs.SelectedContent is UIElement content) FadeIn(content);
         Refresh();
     }
 
@@ -653,6 +697,7 @@ public partial class MainWindow : Window
         displayNoticeKind = DisplayNoticeKind.None;
         ScanDisplay(applySavedSelection: false);
         Refresh();
+        ShowToast(Localization.T("Đã quét màn hình", "Display scan complete"));
     }
     void ValApplyClick(object sender, RoutedEventArgs e) => _ = ApplyDisplayMode();
     void ValConfirmClick(object sender, RoutedEventArgs e) => _ = ConfirmDisplayMode();
@@ -802,6 +847,8 @@ public partial class MainWindow : Window
 
     void HideToTray()
     {
+        toastTimer.Stop();
+        ToastBanner.Visibility = Visibility.Collapsed;
         ShowInTaskbar = false;
         Hide();
         UpdateTimerCadence();
@@ -879,28 +926,21 @@ public partial class MainWindow : Window
         sizeSub.Text = $"{width}×{height}";
     }
 
+    void PtVisualStageSizeChanged(object sender, SizeChangedEventArgs e) => UpdateSizePreview();
+
     void UpdateSizePreview()
     {
-        double monitorRatio = ptMonitorW > 0 && ptMonitorH > 0 ? (double)ptMonitorW / ptMonitorH : 16.0 / 9.0;
-        const double maxBoxW = 264.0, maxBoxH = 148.0;
-        double boxW, boxH;
-        if (monitorRatio >= maxBoxW / maxBoxH)
-        {
-            boxW = maxBoxW;
-            boxH = Math.Max(48.0, maxBoxW / monitorRatio);
-        }
-        else
-        {
-            boxH = maxBoxH;
-            boxW = Math.Max(72.0, maxBoxH * monitorRatio);
-        }
+        if (PtVisualStage is null || PtPreviewScreen is null || PtVisualStage.ActualWidth <= 0 || PtVisualStage.ActualHeight <= 0) return;
+        bool valid = TryReadTargetSize(out int width, out int height, out _);
+        var layout = ViewportGeometry.Compute(PtVisualStage.ActualWidth, PtVisualStage.ActualHeight,
+            ptMonitorW, ptMonitorH, valid ? width : ptMonitorW, valid ? height : ptMonitorH);
+        double boxW = layout.DisplayWidth, boxH = layout.DisplayHeight;
         PtPreviewScreen.Width = boxW;
         PtPreviewScreen.Height = boxH;
         PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
-        PtSummaryText.Text = Localization.Obsidian.PtSummary(ptMonitorW, ptMonitorH);
+        PtSummaryText.Text = Localization.T($"Màn hình gốc: {ptMonitorW} × {ptMonitorH}", $"Native display: {ptMonitorW} × {ptMonitorH}");
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
 
-        bool valid = TryReadTargetSize(out int width, out int height, out _);
         if (valid)
         {
             int a = width, b = height;
@@ -908,30 +948,24 @@ public partial class MainWindow : Window
             string ratio = $"{width / a}:{height / a}";
             RatioText.Text = ratio;
 
-            double boxRatio = boxW / boxH;
-            double targetRatio = (double)width / height;
-            if (targetRatio >= boxRatio)
-            {
-                PtPreviewBand.Width = boxW;
-                PtPreviewBand.Height = Math.Max(18.0, boxW / targetRatio);
-            }
-            else
-            {
-                PtPreviewBand.Height = boxH;
-                PtPreviewBand.Width = Math.Max(36.0, boxH * targetRatio);
-            }
+            PtPreviewBand.Width = layout.ViewportWidth;
+            PtPreviewBand.Height = layout.ViewportHeight;
+            PtVisualLabel.VerticalAlignment = layout.LabelFitsInside ? VerticalAlignment.Center : VerticalAlignment.Top;
+            PtVisualRatioText.FontSize = layout.LabelFitsInside ? 20 : 14;
+            PtVisualSizeText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
+            PtVisualSubText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
             PtPreviewBand.Opacity = 1.0;
             PtVisualRatioText.Text = ratio;
             PtVisualSizeText.Text = $"{width} × {height}";
 
-            double fovGain = targetRatio / (16.0 / 9.0);
+            double fovGain = layout.RatioVs169;
             int offX = Math.Max(0, (ptMonitorW - width) / 2);
             int offY = Math.Max(0, (ptMonitorH - height) / 2);
             PtTechTargetVal.Text = $"{width} × {height}";
             PtTechOffsetVal.Text = $"X={offX}, Y={offY}";
             PtTechFovVal.Text = $"{fovGain:0.00}× vs 16:9";
             PtMetricResVal.Text = $"{width} × {height}";
-            PtMetricAspectVal.Text = $"{ratio} · {fovGain:0.00}×";
+            PtMetricAspectVal.Text = $"{layout.HeightPercentOfNative:0.#}%";
         }
         else
         {
@@ -1822,6 +1856,7 @@ public partial class MainWindow : Window
 
     void Refresh(bool pollTargetWindow = true)
     {
+        UpdateSettingsFooter();
         bool shouldPollPt = pollTargetWindow && IsPlayTogetherTabActive() && (IsVisible || (!startInTray && !IsLoaded && hwnd != 0));
         RefreshPlayTogether(shouldPollPt);
         RefreshValorant();
@@ -2342,6 +2377,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        toastTimer.Stop();
         UI.WindowPlacementHelper.Save(this);
         timer.Stop();
         showWaitHandle?.Unregister(null);
