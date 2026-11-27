@@ -35,17 +35,19 @@
       "spec.free": "Miễn phí & Portable",
       "verify.shaTitle": "Xác minh SHA-256 trên trình duyệt",
       "verify.dropTitle": "Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra",
-      "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server.",
+      "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.",
       "verify.copy": "Sao chép",
       "verify.copied": "Đã chép",
       "verify.hashing": "Đang tính mã băm SHA-256 cục bộ...",
-      "verify.match": "✓ Khớp hoàn toàn với bản phát hành chính thức",
+      "verify.match": "✓ Khớp với mã băm tham chiếu của bản phát hành",
       "verify.mismatch": "✕ Mã băm không khớp với bản phát hành mới nhất",
+      "verify.noRef": "Đã tính SHA-256 cục bộ — hãy đối chiếu thủ công với SHA256SUMS.txt",
+      "verify.unavailable": "Trình duyệt không hỗ trợ Web Crypto API trong ngữ cảnh này.",
       "faq.title": "Hướng dẫn nhanh & FAQ",
       "faq.q0": "Cách dùng trong 3 bước?",
       "faq.a0": "<strong>1.</strong> Tải và giải nén ZIP · <strong>2.</strong> Mở game &amp; chạy <code>PTViewScale.exe</code> · <strong>3.</strong> Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.",
       "faq.q1": "Tại sao Windows SmartScreen hiện cảnh báo?",
-      "faq.a1": "Ứng dụng mã nguồn mở chưa mua chứng chỉ ký số thương mại. Hãy đối chiếu SHA-256 ở cột bên trái, rồi chọn <strong>More info</strong> → <strong>Run anyway</strong>.",
+      "faq.a1": "Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.",
       "faq.q2": "Cơ chế hoạt động với Anti-cheat?",
       "faq.a2": "Chỉ dùng Windows API chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc bộ nhớ hay sửa tệp game. Quyết định kiểm duyệt vẫn thuộc về nhà phát hành từng game."
     },
@@ -70,17 +72,19 @@
       "spec.free": "Free & Portable",
       "verify.shaTitle": "In-browser SHA-256 verifier",
       "verify.dropTitle": "Click or drop your downloaded ZIP file here",
-      "verify.dropSub": "Computed locally via Web Crypto API — your file never leaves your browser.",
+      "verify.dropSub": "Computed locally via Web Crypto API — never uploaded. SHA-256 only verifies integrity against the reference hash, not software safety.",
       "verify.copy": "Copy",
       "verify.copied": "Copied",
       "verify.hashing": "Computing SHA-256 locally...",
-      "verify.match": "✓ Exact match with official GitHub release",
+      "verify.match": "✓ Matches the published release reference hash",
       "verify.mismatch": "✕ Checksum does not match latest release",
+      "verify.noRef": "Computed local SHA-256 — compare manually against SHA256SUMS.txt",
+      "verify.unavailable": "Web Crypto API is unavailable in this browser context.",
       "faq.title": "Quick Start & FAQ",
       "faq.q0": "How to use in 3 steps?",
       "faq.a0": "<strong>1.</strong> Download &amp; extract the ZIP · <strong>2.</strong> Open your game &amp; run <code>PTViewScale.exe</code> · <strong>3.</strong> Pick a ratio or press <code>Ctrl+Alt+Z</code>.",
       "faq.q1": "Why does Windows SmartScreen warn on launch?",
-      "faq.a1": "This free open-source build has no commercial EV code-signing certificate. Verify the SHA-256 hash on the left, then choose <strong>More info</strong> → <strong>Run anyway</strong>.",
+      "faq.a1": "This open-source build has no commercial code-signing certificate. Only proceed (<strong>More info</strong> → <strong>Run anyway</strong>) if you downloaded directly from official GitHub Releases, verified the SHA-256 against <code>SHA256SUMS.txt</code>, and trust the source code.",
       "faq.q2": "How does it behave with Anti-cheat?",
       "faq.a2": "Uses standard Windows APIs only (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — no DLL injection, memory access, or game file edits. Enforcement policies always rest with each publisher."
     }
@@ -235,6 +239,7 @@
         const pastHero = !entries[0].isIntersecting;
         document.body.classList.toggle("is-scrolled", pastHero);
         bar.setAttribute("aria-hidden", String(!pastHero));
+        bar.inert = !pastHero;
       },
       { threshold: 0.1 }
     );
@@ -253,19 +258,22 @@
       const digest = await crypto.subtle.digest("SHA-256", buf);
       const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
       const expected = (currentRelease.sha256 || "").trim().toLowerCase();
-      const matched = hex === expected;
+      const hasRef = /^[0-9a-f]{64}$/.test(expected);
+      const matched = hasRef && hex === expected;
 
-      out.className = `hash-result ${matched ? "is-match" : "is-mismatch"}`;
+      out.className = `hash-result ${matched ? "is-match" : (hasRef ? "is-mismatch" : "")}`;
       out.innerHTML = "";
       const title = document.createElement("strong");
-      title.textContent = matched ? I18N[currentLang]["verify.match"] : I18N[currentLang]["verify.mismatch"];
+      title.textContent = hasRef
+        ? (matched ? I18N[currentLang]["verify.match"] : I18N[currentLang]["verify.mismatch"])
+        : I18N[currentLang]["verify.noRef"];
       const code = document.createElement("code");
       code.className = "mono";
       code.textContent = `${file.name}: ${hex}`;
       out.append(title, code);
     } catch (_) {
       out.className = "hash-result is-mismatch";
-      out.textContent = "Web Crypto API unavailable in this browser context.";
+      out.textContent = I18N[currentLang]["verify.unavailable"];
     }
   }
 

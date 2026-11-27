@@ -32,8 +32,8 @@ public partial class MainWindow
         TabCustomLabel.Text = Localization.CustomGame.TabTitle;
         AutomationProperties.SetName(TabCustomGame, Localization.CustomGame.TabTitle);
 
-        PtSaveProfileButton.Content = Localization.T("+ Lưu preset", "+ Save preset");
-        ValSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
+        PtSaveProfileText.Text = Localization.T("Lưu preset", "Save preset");
+        ValSaveProfileText.Text = Localization.T("Lưu", "Save");
         PtProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
         ValProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
         AutomationProperties.SetName(PtProfileNameInput, Localization.Profiles.NamePrompt);
@@ -57,7 +57,8 @@ public partial class MainWindow
         };
 
         CustomWindowHeader.Text = Localization.CustomGame.WindowHeader;
-        ScanWindowsButton.Content = "↻";
+        ScanWindowsButton.Content = new System.Windows.Shapes.Path { Data = System.Windows.Media.Geometry.Parse("M 14,3 L 14,7 L 10,7 M 14,7 A 6,6 0 0 0 3,5 M 2,13 L 2,9 L 6,9 M 2,9 A 6,6 0 0 0 13,11"), Stroke = System.Windows.Media.Brushes.LightSteelBlue, StrokeThickness = 1.5, Width = 14, Height = 14, Stretch = System.Windows.Media.Stretch.Uniform };
+        CustomWindowPlaceholder.Text = Localization.T("Chọn cửa sổ game hoặc ứng dụng", "Select a game or app window");
         ScanWindowsButton.ToolTip = Localization.T("Quét cửa sổ", "Scan windows");
         AutomationProperties.SetName(CustomWindowCombo, Localization.CustomGame.SelectPlaceholder);
         CustomAdminWarningText.Text = Localization.CustomGame.AdminWarning;

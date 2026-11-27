@@ -308,7 +308,7 @@
               <polyline points="9 12 11 14 15 10" />
             </svg>
             <span class="dropzone-title" data-i18n="verify.dropTitle">Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra</span>
-            <span class="dropzone-sub" data-i18n="verify.dropSub">Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server.</span>
+            <span class="dropzone-sub" data-i18n="verify.dropSub">Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.</span>
           </label>
 
           <div class="hash-result" id="hash-result" hidden></div>
@@ -336,7 +336,7 @@
             <details>
               <summary data-i18n="faq.q1">Tại sao Windows SmartScreen hiện cảnh báo?</summary>
               <p data-i18n="faq.a1">
-                Ứng dụng mã nguồn mở chưa mua chứng chỉ ký số thương mại. Hãy đối chiếu SHA-256 ở cột bên trái, rồi chọn <strong>More info</strong> → <strong>Run anyway</strong>.
+                Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.
               </p>
             </details>
 
@@ -353,7 +353,7 @@
   </main>
 
   <!-- Floating Bottom Download Bar (appears when scrolled past Hero) -->
-  <div class="float-bar" id="float-bar" aria-hidden="true">
+  <div class="float-bar" id="float-bar" aria-hidden="true" inert>
     <div class="float-bar-inner">
       <div class="float-brand">
         <img src="./logo.svg" alt="" width="28" height="28" />

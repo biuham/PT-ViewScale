@@ -395,6 +395,8 @@ public partial class MainWindow : Window
 
     void ApplyLanguage(bool refreshDisplayCombos)
     {
+        PtWidthLabel.Text = Localization.T("Chiều rộng (px)", "Width (px)");
+        PtHeightLabel.Text = Localization.T("Chiều cao (px)", "Height (px)");
         Language = XmlLanguage.GetLanguage(Localization.IsEnglish ? "en-US" : "vi-VN");
         bool en = Localization.IsEnglish;
         AutomationProperties.SetName(LanguageToggleButton, en ? "EN" : "VI");
@@ -473,7 +475,8 @@ public partial class MainWindow : Window
         CustomCardTitleText.Text = Localization.Obsidian.CustomCardTitle;
         CustomCardSubtitleText.Text = Localization.Obsidian.CustomCardSubtitle;
 
-        SettingsBackButton.Content = Localization.Obsidian.SettingsBack;
+        SettingsBackLabel.Text = Localization.T("Quay lại", "Back");
+        AutomationProperties.SetName(SettingsBackButton, SettingsBackLabel.Text);
         SettingsTitleText.Text = Localization.Obsidian.SettingsTitle;
         SettingsNavGeneralTitle.Text = Localization.Obsidian.SettingsNavGeneralTitle;
         SettingsNavGeneralSub.Text = Localization.Obsidian.SettingsNavGeneralSub;
@@ -510,6 +513,9 @@ public partial class MainWindow : Window
         SettingsHotkeysHeader.Text = Localization.Obsidian.SettingsHotkeysHeader;
         FooterToggleLabel.Text = Localization.T("Bật/Tắt theo tab", "Toggle active tab");
         FooterRestoreLabel.Text = Localization.T("Khôi phục ngay", "Restore now");
+        HotkeyToggleHint.Text = Localization.T("Bật hoặc tắt chế độ của tab hiện tại", "Toggle the current tab's mode");
+        HotkeyRestoreHint.Text = Localization.T("Khôi phục màn hình khẩn cấp", "Restore the display in an emergency");
+        ValCompareHeader.Text = Localization.T("HIỆN TẠI → MỤC TIÊU", "CURRENT → TARGET");
         SettingsUpdatesHeader.Text = Localization.Obsidian.SettingsUpdatesHeader;
         SettingsCurrentVersionLabel.Text = Localization.Obsidian.SettingsCurrentVersionLabel;
         SettingsUpdatesVersionVal.Text = $"v{AppLogger.AppVersion} · Obsidian Edition";
@@ -969,16 +975,24 @@ public partial class MainWindow : Window
             {
                 PtPreviewBand.Width = layout.ViewportWidth;
                 PtPreviewBand.Height = layout.ViewportHeight;
-                bool fullStackFits = layout.ViewportHeight >= 60.0;
-                bool compactFits = layout.ViewportHeight >= 32.0;
+                bool fullStackFits = layout.ViewportHeight >= 58.0;
                 PtVisualLabel.VerticalAlignment = VerticalAlignment.Center;
-                PtVisualRatioText.FontSize = fullStackFits ? 20 : (compactFits ? 14 : 11);
-                PtVisualSizeText.Visibility = compactFits ? Visibility.Visible : Visibility.Collapsed;
+                PtVisualRatioText.FontSize = 20;
+                PtVisualLabel.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
+                PtOutsideRatio.Visibility = PtOutsideSize.Visibility = fullStackFits ? Visibility.Collapsed : Visibility.Visible;
+                PtOutsideRatio.Text = ratio;
+                PtOutsideSize.Text = $"{width} × {height}";
+                PtOutsideRatio.Margin = new Thickness(0, 0, 0, layout.ViewportHeight + 24);
+                PtOutsideSize.Margin = new Thickness(0, layout.ViewportHeight + 24, 0, 0);
+                PtVisualSizeText.Visibility = Visibility.Visible;
                 PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
                 PtPreviewBand.Opacity = 1.0;
             }
-            if (PtTechWireframeBand is not null)
-                PtTechWireframeBand.Height = Math.Clamp(52.0 * layout.HeightPercentOfNative / 100.0, 14.0, 52.0);
+            var techLayout = ViewportGeometry.Compute(stageW, 172, ptMonitorW, ptMonitorH, width, height);
+            PtTechWireframeScreen.Width = techLayout.DisplayWidth;
+            PtTechWireframeScreen.Height = techLayout.DisplayHeight;
+            PtTechWireframeBand.Width = techLayout.ViewportWidth;
+            PtTechWireframeBand.Height = techLayout.ViewportHeight;
             PtVisualRatioText.Text = ratio;
             PtVisualSizeText.Text = $"{width} × {height}";
 
@@ -2295,6 +2309,7 @@ public partial class MainWindow : Window
         }
 
         button.BorderBrush = isRegistered ? Brushes.Transparent : HotkeyWarnBorder;
+        container.Children.Add(new TextBlock { Text = Localization.T("  Chỉnh sửa", "  Edit"), Foreground = Brushes.LightSteelBlue, VerticalAlignment = VerticalAlignment.Center });
         button.ToolTip = Localization.T("Bấm để đổi phím tắt", "Click to change shortcut");
         AutomationProperties.SetName(button, $"{binding.CanonicalText} — {actionLabel}");
     }
