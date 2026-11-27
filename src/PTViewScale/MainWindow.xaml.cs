@@ -26,19 +26,21 @@ public partial class MainWindow : Window
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
-    static readonly Brush DotMuted = Brush("#788596"), DotReady = Brush("#A8C5E5"),
-        DotActive = Brush("#10B981"), DotWarn = Brush("#F59E0B"), DotError = Brush("#F87171"),
+    static readonly Brush DotMuted = Brush("#949CAD"), DotReady = Brush("#A8C5E5"),
+        DotActive = Brush("#2ECC71"), DotWarn = Brush("#F5A623"), DotError = Brush("#EF4444"),
         PrimaryBg = Brush("#F4F4F5"), PrimaryBorder = Brush("#F4F4F5"),
-        ActiveBg = Brush("#0F766E"), ActiveBorder = Brush("#14B8A6"),
-        PresetBg = Brush("#0D1219"), PresetBorder = Brush("#222B38"),
+        ActiveBg = Brush("#253649"), ActiveBorder = Brush("#7594B7"),
+        PresetBg = Brush("#101318"), PresetBorder = Brush("#303945"),
         PresetSelectedBg = Brush("#253649"), PresetSelectedBorder = Brush("#7594B7"),
-        PresetSubMuted = Brush("#7C8B9E"), PresetSubSelected = Brush("#7DD3FC"),
-        CardBorder = Brush("#222B38"), ActiveCardBorder = Brush("#166534"),
-        WarnCardBorder = Brush("#B45309"), ErrorCardBorder = Brush("#7F1D1D"),
+        PresetSubMuted = Brush("#949CAD"), PresetSubSelected = Brush("#A8C5E5"),
+        CardBorder = Brush("#303945"), ActiveCardBorder = Brush("#2ECC71"),
+        WarnCardBorder = Brush("#F5A623"), ErrorCardBorder = Brush("#EF4444"),
         PillActiveBg = Brush("#0D2820"), PillActiveBorder = Brush("#166534"), PillActiveText = Brush("#6EE7B7"),
-        PillWarnBg = Brush("#261B0B"), PillWarnBorder = Brush("#B45309"), PillWarnText = Brush("#FDE68A"),
-        HotkeyRecordBg = Brush("#0F2537"), HotkeyRecordBorder = Brush("#38BDF8"), HotkeyRecordText = Brush("#7DD3FC"),
-        HotkeyWarnBorder = Brush("#B45309");
+        PillWarnBg = Brush("#1C150A"), PillWarnBorder = Brush("#F5A623"), PillWarnText = Brush("#FDE68A"),
+        HotkeyRecordBg = Brush("#1C212A"), HotkeyRecordBorder = Brush("#A8C5E5"), HotkeyRecordText = Brush("#A8C5E5"),
+        HotkeyWarnBorder = Brush("#F5A623"),
+        SegActiveBg = Brush("#253649"), SegActiveBorder = Brush("#7594B7"), SegActiveText = Brush("#F4F4F5"),
+        SegInactiveText = Brush("#949CAD");
 
     sealed record MonitorComboItem(DisplayModeSession.DisplayMonitorInfo Monitor, string Label)
     {
@@ -81,6 +83,7 @@ public partial class MainWindow : Window
     GpuInfo gpuInfo = new(GpuVendor.Unknown, "Unknown", false);
     List<CandidateWindow> customWindows = [];
     bool customDisplayMode, customProcessSeenRunning;
+    bool animationsEnabled = true, ptTechPreviewMode, settingsOpen;
     string? savedCustomProcessName, activeCustomProcessName, appliedCustomLabel, customError, customNotice, customNoticeTitle, pendingReleaseUrl;
     nint activeCustomHwnd;
     int customProcessExitedTicks;
@@ -253,17 +256,70 @@ public partial class MainWindow : Window
         ApplyLanguage(refreshDisplayCombos: true);
     }
 
+    void SettingsToggleClick(object sender, RoutedEventArgs e) => SetSettingsOpen(!settingsOpen);
+    void SettingsBackClick(object sender, RoutedEventArgs e) => SetSettingsOpen(false);
+
+    void SetSettingsOpen(bool open)
+    {
+        settingsOpen = open;
+        MainWorkspacePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+        SettingsViewPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        SettingsButton.Background = open ? SegActiveBg : Brush("#1B2028");
+        SettingsButton.BorderBrush = open ? SegActiveBorder : Brush("#333D4B");
+    }
+
+    void AnimationOptionChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing) return;
+        animationsEnabled = AnimationToggleCheck.IsChecked == true;
+    }
+
+    void PtPreviewVisualClick(object sender, RoutedEventArgs e) => SetPtPreviewMode(technical: false);
+    void PtPreviewTechClick(object sender, RoutedEventArgs e) => SetPtPreviewMode(technical: true);
+
+    void SetPtPreviewMode(bool technical)
+    {
+        ptTechPreviewMode = technical;
+        PtVisualStage.Visibility = technical ? Visibility.Collapsed : Visibility.Visible;
+        PtTechStage.Visibility = technical ? Visibility.Visible : Visibility.Collapsed;
+        PtPreviewVisualBtn.Background = !technical ? SegActiveBg : Brushes.Transparent;
+        PtPreviewVisualBtn.BorderBrush = !technical ? SegActiveBorder : Brushes.Transparent;
+        PtPreviewVisualBtn.Foreground = !technical ? SegActiveText : SegInactiveText;
+        PtPreviewTechBtn.Background = technical ? SegActiveBg : Brushes.Transparent;
+        PtPreviewTechBtn.BorderBrush = technical ? SegActiveBorder : Brushes.Transparent;
+        PtPreviewTechBtn.Foreground = technical ? SegActiveText : SegInactiveText;
+    }
+
     void ApplyLanguage(bool refreshDisplayCombos)
     {
         Language = XmlLanguage.GetLanguage(Localization.IsEnglish ? "en-US" : "vi-VN");
-        LanguageToggleButton.Content = Localization.IsEnglish ? "EN" : "VI";
+        bool en = Localization.IsEnglish;
+        AutomationProperties.SetName(LanguageToggleButton, en ? "EN" : "VI");
         LanguageToggleButton.ToolTip = Localization.T("Chuyển sang English", "Switch to Tiếng Việt");
-        HeaderSubtitle.Text = Localization.T("Khung nhìn siêu rộng & Màn hình béo", "Ultrawide Viewport & Stretched Display");
+        LangViPill.Background = !en ? SegActiveBg : Brushes.Transparent;
+        LangViPill.BorderBrush = !en ? SegActiveBorder : Brushes.Transparent;
+        LangViText.Foreground = !en ? SegActiveText : SegInactiveText;
+        LangEnPill.Background = en ? SegActiveBg : Brushes.Transparent;
+        LangEnPill.BorderBrush = en ? SegActiveBorder : Brushes.Transparent;
+        LangEnText.Foreground = en ? SegActiveText : SegInactiveText;
+        HeaderSubtitle.Text = "Your screen. Your rules.   視野を広げる。";
+        SettingsButton.ToolTip = Localization.Obsidian.SettingsTooltip;
 
         PtTargetHeader.Text = Localization.T("KHUNG MỤC TIÊU (RỘNG × CAO)", "TARGET FRAME (WIDTH × HEIGHT)");
         AutomationProperties.SetName(WidthInput, Localization.T("Chiều rộng", "Width"));
         AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
-        PtPreviewSubtitle.Text = Localization.T("Khung không viền · Giữ nguyên độ phân giải", "Borderless frame · Keeps native resolution");
+        PtPreviewHeader.Text = Localization.Obsidian.PreviewHeader;
+        PtPreviewVisualBtn.Content = Localization.Obsidian.PreviewVisual;
+        PtPreviewTechBtn.Content = Localization.Obsidian.PreviewTechnical;
+        PtTechMonitorLabel.Text = Localization.Obsidian.TechMonitorLabel;
+        PtTechTargetLabel.Text = Localization.Obsidian.TechTargetLabel;
+        PtTechOffsetLabel.Text = Localization.Obsidian.TechOffsetLabel;
+        PtTechFovLabel.Text = Localization.Obsidian.TechFovLabel;
+        PtTechApiLabel.Text = Localization.Obsidian.TechApiLabel;
+        PtMetricResLabel.Text = Localization.Obsidian.MetricTargetRes;
+        PtMetricAspectLabel.Text = Localization.Obsidian.MetricAspectFov;
+        PtMetricModeLabel.Text = Localization.Obsidian.MetricMode;
+        PtMetricModeVal.Text = Localization.Obsidian.MetricModeBorderless;
         RestoreButton.Content = Localization.T("_Khôi phục", "_Restore");
 
         ValMonitorHeader.Text = Localization.T("MÀN HÌNH ĐANG DÙNG", "ACTIVE DISPLAY");
@@ -278,9 +334,9 @@ public partial class MainWindow : Window
         ValAutoRestoreOnExit.Content = Localization.T("Tự khôi phục màn hình gốc khi thoát Valorant", "Auto-restore original display when Valorant exits");
         ValConfirmButton.Content = Localization.T("Giữ cấu hình", "Keep changes");
         ValRevertButton.Content = Localization.T("Hoàn tác ngay", "Revert now");
-        ValApplyButton.Content = Localization.T("Áp dụng", "Apply");
-        ValRestoreButton.Content = Localization.T("Khôi phục", "Restore");
-        ValGuideHeader.Text = Localization.T("Hướng dẫn nhanh 3 bước", "Quick 3-step guide");
+        ValApplyButton.Content = Localization.Obsidian.BottomApply;
+        ValRestoreButton.Content = Localization.Obsidian.BottomRestore;
+        ValGuideHeader.Text = Localization.GpuScaling.Header;
         ValGuideStep1.Text = Localization.T(
             "1. Chọn độ phân giải (4:3 / 5:4) + Hz cao nhất → bấm Áp dụng và xác nhận trong 15 giây.",
             "1. Pick a 4:3 / 5:4 resolution + highest Hz → click Apply and confirm within 15 seconds.");
@@ -290,11 +346,30 @@ public partial class MainWindow : Window
         ValGuideStep3.Text = Localization.T(
             "3. Mở Valorant → kiểm tra trong Practice Range xem cảnh 3D và nhân vật có giãn ngang thật không.",
             "3. Launch Valorant → verify in Practice Range that 3D world geometry and models stretch horizontally.");
+        ValPreviewHeader.Text = Localization.Obsidian.ValPreviewHeader;
+        ValStage1Title.Text = Localization.Obsidian.ValStageNative;
+        ValStage2Title.Text = Localization.Obsidian.ValStageTarget;
+        ValStage3Title.Text = Localization.Obsidian.ValStageStretched;
+        ValStage3Sub.Text = Localization.Obsidian.ValStageStretchedSub;
+        ValMetricWinLabel.Text = Localization.Obsidian.ValMetricWinLabel;
+        ValMetricGpuLabel.Text = Localization.Obsidian.ValMetricGpuLabel;
+        ValMetricGpuVal.Text = Localization.Obsidian.ValMetricGpuValue;
+        ValMetricSafetyLabel.Text = Localization.Obsidian.ValMetricSafetyLabel;
+        ValMetricSafetyVal.Text = Localization.Obsidian.ValMetricSafetyValue;
 
+        SettingsBackButton.Content = Localization.Obsidian.SettingsBack;
+        SettingsTitleText.Text = Localization.Obsidian.SettingsTitle;
+        SettingsGeneralHeader.Text = Localization.Obsidian.SettingsGeneralHeader;
         MinimizeToTrayCheck.Content = Localization.T("Chạy ngầm dưới khay hệ thống khi bấm X", "Minimize to system tray on close");
         StartWithWindows.Content = Localization.T("Khởi động cùng Windows", "Start with Windows");
+        AnimationToggleCheck.Content = Localization.Obsidian.AnimationsToggle;
+        SettingsHotkeysHeader.Text = Localization.Obsidian.SettingsHotkeysHeader;
         FooterToggleLabel.Text = Localization.T("Bật/Tắt theo tab", "Toggle active tab");
         FooterRestoreLabel.Text = Localization.T("Khôi phục ngay", "Restore now");
+        SettingsMaintHeader.Text = Localization.Obsidian.SettingsToolsHeader;
+        SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
+        SettingsAboutVersionText.Text = Localization.Obsidian.SettingsAboutVersion(AppLogger.AppVersion);
+        SettingsAboutSafetyText.Text = Localization.Obsidian.SettingsAboutSafety;
 
         trayShowItem.Text = Localization.T("Mở PT ViewScale", "Open PT ViewScale");
         trayProfilesItem.Text = Localization.Profiles.TrayMenuHeader;
@@ -689,67 +764,85 @@ public partial class MainWindow : Window
         var p1 = ViewportSession.ComputePreset(monitorWidth, 64, 9);
         var p2 = ViewportSession.ComputePreset(monitorWidth, 16, 3);
         var p3 = ViewportSession.ComputePreset(monitorWidth, 32, 9);
-        SetPresetButton(Preset64x9, Preset64x9Label, p1.Width, p1.Height);
-        SetPresetButton(Preset16x3, Preset16x3Label, p2.Width, p2.Height);
-        SetPresetButton(Preset32x9, Preset32x9Label, p3.Width, p3.Height);
+        SetPresetButton(Preset64x9, Preset64x9Label, Preset64x9Sub, "64:9", p1.Width, p1.Height);
+        SetPresetButton(Preset16x3, Preset16x3Label, Preset16x3Sub, "16:3", p2.Width, p2.Height);
+        SetPresetButton(Preset32x9, Preset32x9Label, Preset32x9Sub, "32:9", p3.Width, p3.Height);
         UpdateSizePreview();
     }
 
-    static void SetPresetButton(Button button, TextBlock label, int width, int height)
+    static void SetPresetButton(Button button, TextBlock ratioLabel, TextBlock sizeSub, string ratio, int width, int height)
     {
         button.Tag = $"{width}x{height}";
-        label.Text = $"{width}×{height}";
+        ratioLabel.Text = ratio;
+        sizeSub.Text = $"{width}×{height}";
     }
 
     void UpdateSizePreview()
     {
         double monitorRatio = ptMonitorW > 0 && ptMonitorH > 0 ? (double)ptMonitorW / ptMonitorH : 16.0 / 9.0;
-        const double maxBoxW = 88.0, maxBoxH = 49.5;
+        const double maxBoxW = 224.0, maxBoxH = 126.0;
         double boxW, boxH;
         if (monitorRatio >= maxBoxW / maxBoxH)
         {
             boxW = maxBoxW;
-            boxH = Math.Max(20.0, maxBoxW / monitorRatio);
+            boxH = Math.Max(48.0, maxBoxW / monitorRatio);
         }
         else
         {
             boxH = maxBoxH;
-            boxW = Math.Max(32.0, maxBoxH * monitorRatio);
+            boxW = Math.Max(72.0, maxBoxH * monitorRatio);
         }
         PtPreviewScreen.Width = boxW;
         PtPreviewScreen.Height = boxH;
+        PtSummaryText.Text = Localization.Obsidian.PtSummary(ptMonitorW, ptMonitorH);
+        PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
 
         bool valid = TryReadTargetSize(out int width, out int height, out _);
         if (valid)
         {
             int a = width, b = height;
             while (b != 0) (a, b) = (b, a % b);
-            RatioText.Text = $"{width / a}:{height / a}";
+            string ratio = $"{width / a}:{height / a}";
+            RatioText.Text = ratio;
 
             double boxRatio = boxW / boxH;
             double targetRatio = (double)width / height;
             if (targetRatio >= boxRatio)
             {
                 PtPreviewBand.Width = boxW;
-                PtPreviewBand.Height = Math.Max(4.0, boxW / targetRatio);
+                PtPreviewBand.Height = Math.Max(18.0, boxW / targetRatio);
             }
             else
             {
                 PtPreviewBand.Height = boxH;
-                PtPreviewBand.Width = Math.Max(8.0, boxH * targetRatio);
+                PtPreviewBand.Width = Math.Max(36.0, boxH * targetRatio);
             }
             PtPreviewBand.Opacity = 1.0;
-            PtPreviewTitle.Text = Localization.T(
-                $"{width} × {height} · Tỷ lệ {RatioText.Text}",
-                $"{width} × {height} · Ratio {RatioText.Text}");
+            PtVisualRatioText.Text = ratio;
+            PtVisualSizeText.Text = $"{width} × {height}";
+
+            double fovGain = targetRatio / (16.0 / 9.0);
+            int offX = Math.Max(0, (ptMonitorW - width) / 2);
+            int offY = Math.Max(0, (ptMonitorH - height) / 2);
+            PtTechTargetVal.Text = $"{width} × {height}";
+            PtTechOffsetVal.Text = $"X={offX}, Y={offY}";
+            PtTechFovVal.Text = $"{fovGain:0.00}× vs 16:9";
+            PtMetricResVal.Text = $"{width} × {height}";
+            PtMetricAspectVal.Text = $"{ratio} · {fovGain:0.00}×";
         }
         else
         {
             RatioText.Text = "--";
-            PtPreviewBand.Width = Math.Min(64.0, boxW);
-            PtPreviewBand.Height = Math.Min(18.0, boxH);
+            PtPreviewBand.Width = Math.Min(140.0, boxW);
+            PtPreviewBand.Height = Math.Min(42.0, boxH);
             PtPreviewBand.Opacity = 0.35;
-            PtPreviewTitle.Text = Localization.T("Nhập kích thước hợp lệ", "Enter a valid size");
+            PtVisualRatioText.Text = "--";
+            PtVisualSizeText.Text = Localization.T("Kích thước không hợp lệ", "Invalid size");
+            PtTechTargetVal.Text = "--";
+            PtTechOffsetVal.Text = "--";
+            PtTechFovVal.Text = "--";
+            PtMetricResVal.Text = "--";
+            PtMetricAspectVal.Text = "--";
         }
 
         var presets = new (Button Btn, TextBlock Sub)[]
@@ -1622,8 +1715,34 @@ public partial class MainWindow : Window
         RefreshCustomGame();
         RefreshHeaderPill();
         RefreshHotkeyFooter();
+        RefreshBottomBar();
         RefreshTray();
         UpdateTimerCadence();
+    }
+
+    void RefreshBottomBar()
+    {
+        int tab = ModeTabs.SelectedIndex;
+        BottomPtActions.Visibility = tab == 0 ? Visibility.Visible : Visibility.Collapsed;
+        BottomValActions.Visibility = tab == 1 ? Visibility.Visible : Visibility.Collapsed;
+        BottomCustomActions.Visibility = tab == 2 ? Visibility.Visible : Visibility.Collapsed;
+
+        if (tab == 1)
+        {
+            BottomStatusDot.Fill = ValStatusDot.Fill;
+            BottomStatusText.Text = ValStateText.Text;
+        }
+        else if (tab == 2)
+        {
+            BottomStatusDot.Fill = CustomStatusDot.Fill;
+            BottomStatusText.Text = CustomStateText.Text;
+        }
+        else
+        {
+            BottomStatusDot.Fill = StatusDot.Fill;
+            BottomStatusText.Text = StateText.Text;
+        }
+        BottomHotkeyHint.Text = $"{toggleBinding.CanonicalText} / {restoreBinding.CanonicalText}";
     }
 
     void RefreshHeaderPill()
@@ -1741,6 +1860,7 @@ public partial class MainWindow : Window
             : Localization.T("_Tắt khung rộng", "_Disable wide view");
         ToggleButton.Background = !ptActive ? PrimaryBg : ActiveBg;
         ToggleButton.BorderBrush = !ptActive ? PrimaryBorder : ActiveBorder;
+        ToggleButton.Foreground = !ptActive ? Brush("#111419") : SegActiveText;
         ToggleButton.IsEnabled = !viewportBusy && !otherActive && (ptActive || canRestore);
         RestoreButton.IsEnabled = !viewportBusy && ptActive;
 
@@ -1869,9 +1989,36 @@ public partial class MainWindow : Window
         ValRestoreButton.IsEnabled = !displayBusy && valActive;
 
         ValCompareOrigRun.Text = origValWidth > 0 ? $"{origValWidth}×{origValHeight} · {origValHz} Hz" : "--";
-        ValCompareTargetRun.Text = ValResCombo.SelectedItem is ResComboItem selRes && ValHzCombo.SelectedItem is HzComboItem selHz
-            ? $"{selRes.Option.Width}×{selRes.Option.Height} · {selHz.Hz} Hz ({selRes.Option.AspectLabel})"
-            : "--";
+        if (ValResCombo.SelectedItem is ResComboItem selRes && ValHzCombo.SelectedItem is HzComboItem selHz)
+        {
+            ValCompareTargetRun.Text = $"{selRes.Option.Width}×{selRes.Option.Height} · {selHz.Hz} Hz ({selRes.Option.AspectLabel})";
+            ValPreviewBannerText.Text = origValWidth > 0
+                ? $"{origValWidth}×{origValHeight} @ {origValHz}Hz → {selRes.Option.Width}×{selRes.Option.Height} @ {selHz.Hz}Hz"
+                : $"{selRes.Option.Width}×{selRes.Option.Height} @ {selHz.Hz}Hz";
+            ValStage1Sub.Text = origValWidth > 0 ? $"{origValWidth}×{origValHeight}" : "--";
+            ValStage1Ratio.Text = origValWidth > 0 && origValHeight > 0 ? FormatAspect(origValWidth, origValHeight) : "16:9";
+            ValStage2Ratio.Text = selRes.Option.AspectLabel;
+            ValStage2Sub.Text = $"{selRes.Option.Width}×{selRes.Option.Height}";
+            double targetRatio = (double)selRes.Option.Width / Math.Max(1, selRes.Option.Height);
+            ValStage2Box.Width = Math.Clamp(54.0 * targetRatio / (16.0 / 9.0) * 1.35, 42.0, 84.0);
+            ValMetricWinVal.Text = $"{selRes.Option.Width}×{selRes.Option.Height} @ {selHz.Hz}Hz";
+        }
+        else
+        {
+            ValCompareTargetRun.Text = "--";
+            ValPreviewBannerText.Text = origValWidth > 0 ? $"{origValWidth}×{origValHeight} @ {origValHz}Hz" : "--";
+            ValStage1Sub.Text = origValWidth > 0 ? $"{origValWidth}×{origValHeight}" : "--";
+            ValStage2Ratio.Text = "--";
+            ValStage2Sub.Text = "--";
+            ValMetricWinVal.Text = "--";
+        }
+    }
+
+    static string FormatAspect(int w, int h)
+    {
+        int a = w, b = h;
+        while (b != 0) (a, b) = (b, a % b);
+        return $"{w / a}:{h / a}";
     }
 
     void RefreshHotkeyFooter()

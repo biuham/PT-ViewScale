@@ -73,8 +73,16 @@ public partial class MainWindow
         CustomAutoRestoreOnExit.Content = Localization.CustomGame.AutoRestoreOnExit;
         CustomConfirmButton.Content = Localization.T("Giữ cấu hình", "Keep changes");
         CustomRevertButton.Content = Localization.T("Hoàn tác ngay", "Revert now");
-        CustomApplyButton.Content = Localization.T("Áp dụng", "Apply");
-        CustomRestoreButton.Content = Localization.T("Khôi phục", "Restore");
+        CustomApplyButton.Content = Localization.Obsidian.BottomApply;
+        CustomRestoreButton.Content = Localization.Obsidian.BottomRestore;
+        CustomPreviewHeading.Text = Localization.Obsidian.CustomPreviewHeader;
+        CustomEmptyTitle.Text = Localization.Obsidian.CustomEmptyTitle;
+        CustomEmptySubtitle.Text = Localization.Obsidian.CustomEmptySubtitle;
+        CustomEmptyRescanButton.Content = Localization.CustomGame.RescanButton;
+        CustomMetricProcLabel.Text = Localization.Obsidian.CustomMetricProcess;
+        CustomMetricCurrLabel.Text = Localization.Obsidian.CustomMetricCurrent;
+        CustomMetricTargetLabel.Text = Localization.Obsidian.CustomMetricTarget;
+        CustomMetricModeLabel.Text = Localization.Obsidian.CustomMetricMode;
 
         CheckUpdateButton.Content = Localization.Updates.CheckButton;
         ExportDiagnosticsButton.Content = Localization.Diagnostics.ExportButton;
@@ -485,10 +493,12 @@ public partial class MainWindow
 
     void UpdateCustomModeButtons()
     {
-        CustomModeBorderlessButton.Background = !customDisplayMode ? PresetSelectedBg : PresetBg;
-        CustomModeBorderlessButton.BorderBrush = !customDisplayMode ? PresetSelectedBorder : PresetBorder;
-        CustomModeDisplayButton.Background = customDisplayMode ? PresetSelectedBg : PresetBg;
-        CustomModeDisplayButton.BorderBrush = customDisplayMode ? PresetSelectedBorder : PresetBorder;
+        CustomModeBorderlessButton.Background = !customDisplayMode ? SegActiveBg : Brushes.Transparent;
+        CustomModeBorderlessButton.BorderBrush = !customDisplayMode ? SegActiveBorder : Brushes.Transparent;
+        CustomModeBorderlessButton.Foreground = !customDisplayMode ? SegActiveText : SegInactiveText;
+        CustomModeDisplayButton.Background = customDisplayMode ? SegActiveBg : Brushes.Transparent;
+        CustomModeDisplayButton.BorderBrush = customDisplayMode ? SegActiveBorder : Brushes.Transparent;
+        CustomModeDisplayButton.Foreground = customDisplayMode ? SegActiveText : SegInactiveText;
         CustomBorderlessPanel.Visibility = customDisplayMode ? Visibility.Collapsed : Visibility.Visible;
         CustomDisplayPanel.Visibility = customDisplayMode ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -752,12 +762,60 @@ public partial class MainWindow
         CustomResCombo.IsEnabled = canEdit && CustomResCombo.Items.Count > 0;
         CustomHzCombo.IsEnabled = canEdit && CustomHzCombo.Items.Count > 0;
 
-        bool hasTarget = CustomWindowCombo.SelectedItem != null;
+        bool hasTarget = CustomWindowCombo.SelectedItem is CustomWindowComboItem;
         bool modeReady = customDisplayMode
             ? lastScan is { Ok: true } && CustomResCombo.SelectedItem != null && CustomHzCombo.SelectedItem != null
             : TryReadCustomSize(out _, out _, out _);
         CustomApplyButton.IsEnabled = canEdit && canRestore && hasTarget && modeReady;
         CustomRestoreButton.IsEnabled = !viewportBusy && !displayBusy && customActive;
+
+        if (CustomWindowCombo.SelectedItem is CustomWindowComboItem selectedWin)
+        {
+            CustomEmptyState.Visibility = Visibility.Collapsed;
+            CustomActivePreview.Visibility = Visibility.Visible;
+            CustomPreviewProcText.Text = selectedWin.Window.ProcessName;
+            CustomMetricProcVal.Text = selectedWin.Window.ProcessName;
+            CustomMetricCurrVal.Text = $"{selectedWin.Window.Width} × {selectedWin.Window.Height}";
+            CustomMetricModeVal.Text = customDisplayMode
+                ? Localization.Obsidian.CustomModeDisplayShort
+                : Localization.Obsidian.MetricModeBorderless;
+
+            if (customDisplayMode && CustomResCombo.SelectedItem is ResComboItem cRes && CustomHzCombo.SelectedItem is HzComboItem cHz)
+            {
+                string targetStr = $"{cRes.Option.Width}×{cRes.Option.Height} @ {cHz.Hz}Hz";
+                CustomPreviewTargetText.Text = targetStr;
+                CustomMetricTargetVal.Text = targetStr;
+                CustomPreviewBand.Width = 176;
+                CustomPreviewBand.Height = 86;
+            }
+            else if (!customDisplayMode && TryReadCustomSize(out int cw, out int ch, out _))
+            {
+                string targetStr = $"{cw} × {ch}";
+                CustomPreviewTargetText.Text = targetStr;
+                CustomMetricTargetVal.Text = targetStr;
+                double ratio = (double)cw / Math.Max(1, ch);
+                if (ratio >= 176.0 / 86.0)
+                {
+                    CustomPreviewBand.Width = 176;
+                    CustomPreviewBand.Height = Math.Max(18, 176.0 / ratio);
+                }
+                else
+                {
+                    CustomPreviewBand.Height = 86;
+                    CustomPreviewBand.Width = Math.Max(36, 86.0 * ratio);
+                }
+            }
+            else
+            {
+                CustomPreviewTargetText.Text = "--";
+                CustomMetricTargetVal.Text = "--";
+            }
+        }
+        else
+        {
+            CustomEmptyState.Visibility = Visibility.Visible;
+            CustomActivePreview.Visibility = Visibility.Collapsed;
+        }
     }
 
     // --- Updates & Diagnostics ---
