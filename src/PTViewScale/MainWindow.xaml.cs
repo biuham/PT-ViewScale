@@ -26,12 +26,12 @@ public partial class MainWindow : Window
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
-    static readonly Brush DotMuted = Brush("#64748B"), DotReady = Brush("#38BDF8"),
+    static readonly Brush DotMuted = Brush("#788596"), DotReady = Brush("#A8C5E5"),
         DotActive = Brush("#10B981"), DotWarn = Brush("#F59E0B"), DotError = Brush("#F87171"),
-        PrimaryBg = Brush("#0284C7"), PrimaryBorder = Brush("#0EA5E9"),
+        PrimaryBg = Brush("#F4F4F5"), PrimaryBorder = Brush("#F4F4F5"),
         ActiveBg = Brush("#0F766E"), ActiveBorder = Brush("#14B8A6"),
         PresetBg = Brush("#0D1219"), PresetBorder = Brush("#222B38"),
-        PresetSelectedBg = Brush("#0F2537"), PresetSelectedBorder = Brush("#38BDF8"),
+        PresetSelectedBg = Brush("#253649"), PresetSelectedBorder = Brush("#7594B7"),
         PresetSubMuted = Brush("#7C8B9E"), PresetSubSelected = Brush("#7DD3FC"),
         CardBorder = Brush("#222B38"), ActiveCardBorder = Brush("#166534"),
         WarnCardBorder = Brush("#B45309"), ErrorCardBorder = Brush("#7F1D1D"),
@@ -131,6 +131,12 @@ public partial class MainWindow : Window
     MainWindow(EventWaitHandle? showEvent, bool startInTray = false)
     {
         InitializeComponent();
+        // ponytail: clamp the initial shell to the work area; add per-monitor placement when restoring saved positions.
+        var workArea = SystemParameters.WorkArea;
+        MinWidth = Math.Min(MinWidth, workArea.Width);
+        MinHeight = Math.Min(MinHeight, workArea.Height);
+        Width = Math.Min(Width, workArea.Width);
+        Height = Math.Min(Height, workArea.Height);
         HeaderVersionText.Text = $"v{AppLogger.AppVersion}";
         (ptMonitorW, ptMonitorH) = ViewportSession.DetectMonitorSize();
         var defaultPreset = ViewportSession.ComputePreset(ptMonitorW, 64, 9);
