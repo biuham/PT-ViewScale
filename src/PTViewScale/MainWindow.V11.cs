@@ -58,6 +58,7 @@ public partial class MainWindow
 
         CustomWindowHeader.Text = Localization.CustomGame.WindowHeader;
         ScanWindowsButton.Content = "↻";
+        ScanWindowsButton.ToolTip = Localization.T("Quét cửa sổ", "Scan windows");
         AutomationProperties.SetName(CustomWindowCombo, Localization.CustomGame.SelectPlaceholder);
         CustomAdminWarningText.Text = Localization.CustomGame.AdminWarning;
         CustomModeHeader.Text = Localization.CustomGame.ModeHeader;

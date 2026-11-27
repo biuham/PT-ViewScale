@@ -446,6 +446,9 @@ public partial class MainWindow : Window
         ValApplyButton.Content = Localization.Obsidian.BottomApply;
         ValRestoreButton.Content = Localization.Obsidian.BottomRestore;
         ValGuideHeader.Text = Localization.GpuScaling.Header;
+        ValGpuHonestNotice.Text = Localization.T(
+            "Cần bật Full Panel trong trình điều khiển; chưa xác minh tự động.",
+            "Requires Full Panel / Full-screen scaling in GPU driver; not auto-verified.");
         ValGuideStep1.Text = Localization.T(
             "1. Chọn độ phân giải (4:3 / 5:4) + Hz cao nhất → bấm Áp dụng và xác nhận trong 15 giây.",
             "1. Pick a 4:3 / 5:4 resolution + highest Hz → click Apply and confirm within 15 seconds.");
@@ -483,6 +486,8 @@ public partial class MainWindow : Window
         SettingsNavAboutSub.Text = Localization.Obsidian.SettingsNavAboutSub;
 
         SettingsGeneralHeader.Text = Localization.Obsidian.SettingsGeneralHeader;
+        SettingsStartupSectionLabel.Text = Localization.T("KHỞI ĐỘNG & HOẠT ĐỘNG", "STARTUP & BEHAVIOR");
+        SettingsAppearanceSectionLabel.Text = Localization.T("GIAO DIỆN", "APPEARANCE");
         SettingsTrayLabel.Text = Localization.T("Chạy ngầm dưới khay hệ thống khi bấm X", "Minimize to system tray on close");
         SettingsTrayHint.Text = Localization.Obsidian.SettingsTrayHint;
         MinimizeToTrayCheck.Content = SettingsTrayLabel.Text;
