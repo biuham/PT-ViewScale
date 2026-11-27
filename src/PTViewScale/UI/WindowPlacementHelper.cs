@@ -19,15 +19,23 @@ public static class WindowPlacementHelper
     {
         Placement? saved = null;
         try { if (File.Exists(PathName)) saved = JsonSerializer.Deserialize<Placement>(File.ReadAllText(PathName)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
-        var screen = saved is not null && double.IsFinite(saved.Left) && double.IsFinite(saved.Top)
-            ? Forms.Screen.FromPoint(new System.Drawing.Point((int)Math.Clamp(saved.Left, int.MinValue, int.MaxValue), (int)Math.Clamp(saved.Top, int.MinValue, int.MaxValue)))
-            : Forms.Screen.PrimaryScreen!;
+        var screen = Forms.Screen.PrimaryScreen!;
+        if (saved is not null && double.IsFinite(saved.Left) && double.IsFinite(saved.Top))
+            foreach (var candidate in Forms.Screen.AllScreens)
+            {
+                var bounds = candidate.WorkingArea;
+                double scale = 1;
+                try { if (GetDpiForMonitor(MonitorFromPoint(new System.Drawing.Point(bounds.Left, bounds.Top), 2), 0, out uint dpi, out _) == 0 && dpi > 0) scale = dpi / 96d; } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+                if (saved.Left >= bounds.Left / scale && saved.Left < bounds.Right / scale && saved.Top >= bounds.Top / scale && saved.Top < bounds.Bottom / scale) { screen = candidate; break; }
+            }
         var area = screen.WorkingArea;
         double sx = 1, sy = 1;
         try { if (GetDpiForMonitor(MonitorFromPoint(new System.Drawing.Point(area.Left, area.Top), 2), 0, out uint dx, out uint dy) == 0 && dx > 0 && dy > 0) { sx = dx / 96d; sy = dy / 96d; } } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
         double left = area.Left / sx, top = area.Top / sy, width = area.Width / sx, height = area.Height / sy;
-        window.Width = Math.Min(width, saved is { Width: > 0 } && double.IsFinite(saved.Width) ? saved.Width : 880);
-        window.Height = Math.Min(height, saved is { Height: > 0 } && double.IsFinite(saved.Height) ? saved.Height : 680);
+        window.MinWidth = Math.Min(640, width);
+        window.MinHeight = Math.Min(560, height);
+        window.Width = Math.Clamp(saved is { Width: > 0 } && double.IsFinite(saved.Width) ? saved.Width : 880, window.MinWidth, width);
+        window.Height = Math.Clamp(saved is { Height: > 0 } && double.IsFinite(saved.Height) ? saved.Height : 680, window.MinHeight, height);
         window.Left = Math.Clamp(saved is not null && double.IsFinite(saved.Left) ? saved.Left : left + (width - window.Width) / 2, left, left + width - window.Width);
         window.Top = Math.Clamp(saved is not null && double.IsFinite(saved.Top) ? saved.Top : top + (height - window.Height) / 2, top, top + height - window.Height);
         window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -41,6 +49,6 @@ public static class WindowPlacementHelper
 
     public static void ApplyDarkTitleBar(Window window)
     {
-        try { var handle = new WindowInteropHelper(window).Handle; int dark = 1, rounded = 2; DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int)); DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int)); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+        try { var handle = new WindowInteropHelper(window).Handle; int dark = 1, rounded = 2; if (DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int)) != 0) DwmSetWindowAttribute(handle, 19, ref dark, sizeof(int)); DwmSetWindowAttribute(handle, 33, ref rounded, sizeof(int)); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }
 }

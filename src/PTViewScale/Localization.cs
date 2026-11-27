@@ -137,7 +137,7 @@ static class Localization
         internal static string PreviewVisual => T("Chế độ trực quan", "Visual mode");
         internal static string PreviewTechnical => T("Chế độ kỹ thuật", "Technical mode");
         internal static string MetricTargetRes => T("ĐỘ PHÂN GIẢI", "TARGET RESOLUTION");
-        internal static string MetricAspectFov => T("TỶ LỆ / FOV", "ASPECT / FOV");
+        internal static string MetricAspectFov => T("TỶ LỆ KHUNG HÌNH", "ASPECT RATIO");
         internal static string MetricMode => T("CHẾ ĐỘ", "MODE");
         internal static string MetricModeBorderless => T("Không viền", "Borderless");
         internal static string PtSummary(int monW, int monH) => T(
@@ -146,7 +146,7 @@ static class Localization
         internal static string TechMonitorLabel => T("Màn hình gốc", "Native display");
         internal static string TechTargetLabel => T("Khung mục tiêu", "Target viewport");
         internal static string TechOffsetLabel => T("Vị trí căn giữa", "Centered offset");
-        internal static string TechFovLabel => T("Mở rộng FOV ngang", "Horizontal FOV gain");
+        internal static string TechFovLabel => T("Hệ số tỷ lệ so với 16:9", "Aspect factor vs 16:9");
         internal static string TechApiLabel => T("Cơ chế Windows", "Windows API");
 
         internal static string ValCardTitle => "Valorant True Stretched";
@@ -167,7 +167,26 @@ static class Localization
         internal static string CustomCardSubtitle => T("Khung không viền hoặc đổi màn hình", "Borderless frame or display mode");
         internal static string CustomPreviewHeader => T("XEM TRƯỚC CỬA SỔ", "WINDOW PREVIEW");
         internal static string CustomEmptyTitle => T("Chưa tìm thấy game", "No game windows found");
-        internal static string CustomEmptySubtitle => T("Mở game rồi bấm Quét lại", "Launch a game and click Rescan");
+        internal static string CustomEmptySubtitle => T("Mở game hoặc ứng dụng rồi quét lại", "Open a game or app and scan again");
+        internal static string TargetFrame => T("KHUNG MỤC TIÊU", "TARGET FRAME");
+        internal static string Height => T("CHIỀU CAO", "HEIGHT");
+        internal static string Visual => T("Trực quan", "Visual");
+        internal static string Technical => T("Kỹ thuật", "Technical");
+        internal static string GpuDetected => T("GPU đã nhận diện · Cần bật Full Panel trong trình điều khiển", "GPU detected · Enable Full Panel in driver");
+        internal static string GpuGuideReady => T("Hướng dẫn cấu hình sẵn sàng (chưa xác minh tự động)", "Setup guide ready (not auto-verified)");
+        internal static string CustomSelectWindow => T("Chọn cửa sổ game hoặc ứng dụng", "Select a game or application window");
+        internal static string CustomScanWindows => T("Quét cửa sổ", "Scan windows");
+        internal static string SettingsFooter => T("Thay đổi được lưu tự động", "Changes are saved automatically");
+        internal static string ActiveSessionRestore => T("Đang có phiên hoạt động · Khôi phục trước khi thoát", "Active session · Restore before exiting");
+        internal static string AboutEdition => "Obsidian Edition";
+        internal static string AboutTagline => "Your screen. Your rules.";
+        internal static string AboutPrecision => "Designed for precision.";
+        internal static string AboutNative => "Native Windows API · Automatic Recovery";
+        internal static string AboutSafety => T("Không can thiệp bộ nhớ hoặc chỉnh sửa tệp game.", "Does not modify game memory or files.");
+        internal static string AboutWebsite => "Website";
+        internal static string AboutGithub => "GitHub";
+        internal static string AboutReleases => "Releases";
+        internal static string AboutReport => T("Báo lỗi", "Report issue");
         internal static string CustomMetricProcess => T("TIẾN TRÌNH", "PROCESS");
         internal static string CustomMetricCurrent => T("HIỆN TẠI", "CURRENT");
         internal static string CustomMetricTarget => T("MỤC TIÊU", "TARGET");
