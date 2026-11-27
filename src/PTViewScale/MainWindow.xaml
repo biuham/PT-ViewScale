@@ -2008,7 +2008,8 @@
                                                 Content="Mở thư mục log" Click="OpenLogsClick" />
                                     </Grid>
                                 </Border>
-                                <TextBlock x:Name="DiagnosticStatusText" FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                <TextBlock x:Name="DiagnosticStatusText" FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,10,0,0"
+                                           AutomationProperties.AutomationId="DiagnosticStatusText" />
                             </StackPanel>
                         </Border>
 

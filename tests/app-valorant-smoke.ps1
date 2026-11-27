@@ -505,8 +505,10 @@ try {
 
     # 6. Visual preview capture (PrintWindow PerMonitorV2)
     $panel = Start-Panel
-    Select-Tab $panel 'TabPlayTogether'
+    Invoke-Button $panel 'SettingsButton'
     Set-CheckBox $panel 'MinimizeToTray' $false
+    Invoke-Button $panel 'SettingsBackButton'
+    Select-Tab $panel 'TabPlayTogether'
     Start-Sleep -Milliseconds 300
     $ptPreview = Join-Path $scratchRoot 'preview-pt.png'
     [ValorantSmokeNative]::CaptureClientPng($panel.Handle, $ptPreview)

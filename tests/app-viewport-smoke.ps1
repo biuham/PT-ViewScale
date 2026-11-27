@@ -331,6 +331,7 @@ try {
     $h64x9 = (Find-Control $panel 'HeightInput').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
     if ($h64x9 -ne "$exp64x9H") { throw "Preset64x9 expected height $exp64x9H, got $h64x9" }
     "PASS: First-run default (${expW}x${exp64x9H}) and dynamic preset buttons (Preset64x9/Preset16x3/Preset32x9) verified"
+    Invoke-Button $panel 'SettingsButton'
     $startWinCheck = Find-Control $panel 'StartWithWindows'
     $startWinToggle = $startWinCheck.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
     if ($startWinToggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::Off) {
@@ -369,6 +370,7 @@ try {
     } 'Language=vi persisted'
     'PASS: LanguageToggle switches VI -> EN -> VI and persists Language'
 
+    Invoke-Button $panel 'SettingsNavHotkeys'
     $toggleHkBtn = Find-Control $panel 'EditToggleHotkey'
     $restoreHkBtn = Find-Control $panel 'EditRestoreHotkey'
     if ($toggleHkBtn.Current.Name -notlike 'Ctrl+Alt+Z*') { throw "Unexpected EditToggleHotkey name: $($toggleHkBtn.Current.Name)" }
@@ -378,6 +380,7 @@ try {
     Invoke-Button $panel 'EditToggleHotkey'
     $null = Wait-Until { (Find-Control $panel 'EditToggleHotkey').Current.Name -like 'Ctrl+Alt+Z*' } 'EditToggleHotkey canceled cleanly'
     'PASS: Hotkey footer buttons enter and cancel capture mode cleanly'
+    Invoke-Button $panel 'SettingsBackButton'
 
     Invoke-Button $panel 'ToggleViewport'
     $null = Find-Control $panel 'Chưa tìm thấy cửa sổ Play Together.' -Name
@@ -401,26 +404,32 @@ try {
 
     $env:PTVIEWSCALE_UPDATE_MOCK_TAG = 'v1.2.0'
     $env:PTVIEWSCALE_NO_EXPLORER = '1'
+    Invoke-Button $panel 'SettingsButton'
+    Invoke-Button $panel 'SettingsNavGeneral'
     Set-CheckBox $panel 'MinimizeToTray' $false
     if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(5000)) { throw 'Panel did not close' }
     $panel = $null
 
     $panel = Start-Panel
+    Invoke-Button $panel 'SettingsButton'
+    Invoke-Button $panel 'SettingsNavUpdates'
     Invoke-Button $panel 'CheckUpdateButton'
     $updStatus = Wait-Until {
         $el = Find-Control $panel 'UtilityStatusText'
         if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*1.2.0*') { $el.Current.Name }
     } 'UtilityStatusText shows v1.2.0 update'
+    Invoke-Button $panel 'SettingsNavDiag'
     Invoke-Button $panel 'ExportDiagnosticsButton'
     $diagStatus = Wait-Until {
-        $el = Find-Control $panel 'UtilityStatusText'
+        $el = Find-Control $panel 'DiagnosticStatusText'
         if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*PTViewScale-Diagnostic-*') { $el.Current.Name }
-    } 'UtilityStatusText shows exported diagnostic path'
+    } 'DiagnosticStatusText shows exported diagnostic path'
     if ($diagStatus -match '([A-Za-z]:\\[^\r\n]+\.txt)') {
         if (Test-Path -LiteralPath $Matches[1]) { Remove-Item -LiteralPath $Matches[1] -Force }
     }
     Remove-Item Env:PTVIEWSCALE_UPDATE_MOCK_TAG -ErrorAction SilentlyContinue
     Remove-Item Env:PTVIEWSCALE_NO_EXPLORER -ErrorAction SilentlyContinue
+    Invoke-Button $panel 'SettingsBackButton'
 
     $customTab = Find-Control $panel 'TabCustomGame'
     $customTab.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -431,6 +440,8 @@ try {
     $null = Wait-Until { !(Find-Control $panel 'CustomWidthInput').Current.IsOffscreen } 'CustomWidthInput visible in Borderless mode'
     'PASS: v1.1.0 inline profiles, update check, diagnostics export, and TabCustomGame UI verified'
 
+    Invoke-Button $panel 'SettingsButton'
+    Invoke-Button $panel 'SettingsNavGeneral'
     Set-CheckBox $panel 'MinimizeToTray' $false
     if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(5000)) { throw 'Panel did not close' }
     $panel = $null
@@ -439,6 +450,8 @@ try {
     if (!$conflict) { throw 'Could not reserve emergency hotkey for conflict test' }
     $panel = Start-Panel
     if ((Find-Control $panel 'ToggleViewport').Current.IsEnabled) { throw 'Toggle enabled despite emergency hotkey conflict' }
+    Invoke-Button $panel 'SettingsButton'
+    Invoke-Button $panel 'SettingsNavHotkeys'
     $warnText = Wait-Until {
         $el = Find-Control $panel 'HotkeyWarningText'
         if (!$el.Current.IsOffscreen -and ![string]::IsNullOrWhiteSpace($el.Current.Name)) { $el.Current.Name }
@@ -490,7 +503,9 @@ try {
 
     Invoke-Button $panel 'ToggleViewport'
     Assert-Applied
+    Invoke-Button $panel 'SettingsButton'
     Set-CheckBox $panel 'MinimizeToTray' $true
+    Invoke-Button $panel 'SettingsBackButton'
     $null = [ViewportSmokeNative]::PostMessage($panel.Handle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
     $null = Wait-Until { ![ViewportSmokeNative]::IsWindowVisible($panel.Handle) } 'window hidden to tray'
     if ($panel.Process.HasExited) { throw 'Panel exited instead of hiding to tray' }
@@ -504,6 +519,7 @@ try {
 
     Invoke-Button $panel 'ToggleViewport'
     Assert-Applied
+    Invoke-Button $panel 'SettingsButton'
     Set-CheckBox $panel 'MinimizeToTray' $false
     if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(10000)) { throw 'Active panel did not close' }
     Assert-Restored
@@ -520,6 +536,8 @@ try {
     # Verify custom hotkeys persist and load from settings.Fixture.json
     Set-Content -LiteralPath $fixtureSettings -Value '{"Width":2560,"Height":360,"MinimizeToTray":false,"StartWithWindows":false,"Language":"vi","ToggleHotkey":"Ctrl+Shift+Z","RestoreHotkey":"Ctrl+Shift+R"}'
     $panel = Start-Panel
+    Invoke-Button $panel 'SettingsButton'
+    Invoke-Button $panel 'SettingsNavHotkeys'
     $customToggle = Find-Control $panel 'EditToggleHotkey'
     $customRestore = Find-Control $panel 'EditRestoreHotkey'
     if ($customToggle.Current.Name -notlike 'Ctrl+Shift+Z*') { throw "Custom ToggleHotkey not loaded: $($customToggle.Current.Name)" }
@@ -551,6 +569,7 @@ try {
             }
         } 'window revealed from --tray launch'
         $panel = @{ Process = $trayProc; Handle = $revealedHandle; Element = [Windows.Automation.AutomationElement]::FromHandle($revealedHandle) }
+        Invoke-Button $panel 'SettingsButton'
         Set-CheckBox $panel 'MinimizeToTray' $false
         if (!$panel.Process.CloseMainWindow() -or !$panel.Process.WaitForExit(5000)) { throw 'Revealed --tray panel did not close' }
         $panel = $null
