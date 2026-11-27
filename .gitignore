@@ -1,0 +1,28 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+.scratch/
+
+# IDE
+.vscode/
+.idea/
+
+# Generated code graph (rebuild per project)
+graphify-out/
+
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Agent & local tooling
+.agents/
+.claude/
+AGENTS.md
+skills-lock.json
+docs/agents/
+tools/agent-kit/

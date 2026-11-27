@@ -1,0 +1,1755 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using Drawing = System.Drawing;
+using Forms = System.Windows.Forms;
+
+namespace PTViewScale;
+
+public partial class MainWindow : Window
+{
+    const int ToggleHotkey = 1, RestoreHotkey = 2;
+    enum HotkeyTarget { None, Toggle, Restore }
+    enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
+
+    static readonly Brush DotMuted = Brush("#64748B"), DotReady = Brush("#38BDF8"),
+        DotActive = Brush("#10B981"), DotWarn = Brush("#F59E0B"), DotError = Brush("#F87171"),
+        PrimaryBg = Brush("#0284C7"), PrimaryBorder = Brush("#0EA5E9"),
+        ActiveBg = Brush("#0F766E"), ActiveBorder = Brush("#14B8A6"),
+        PresetBg = Brush("#0D1219"), PresetBorder = Brush("#222B38"),
+        PresetSelectedBg = Brush("#0F2537"), PresetSelectedBorder = Brush("#38BDF8"),
+        PresetSubMuted = Brush("#7C8B9E"), PresetSubSelected = Brush("#7DD3FC"),
+        CardBorder = Brush("#222B38"), ActiveCardBorder = Brush("#166534"),
+        WarnCardBorder = Brush("#B45309"), ErrorCardBorder = Brush("#7F1D1D"),
+        PillActiveBg = Brush("#0D2820"), PillActiveBorder = Brush("#166534"), PillActiveText = Brush("#6EE7B7"),
+        PillWarnBg = Brush("#261B0B"), PillWarnBorder = Brush("#B45309"), PillWarnText = Brush("#FDE68A"),
+        HotkeyRecordBg = Brush("#0F2537"), HotkeyRecordBorder = Brush("#38BDF8"), HotkeyRecordText = Brush("#7DD3FC"),
+        HotkeyWarnBorder = Brush("#B45309");
+
+    sealed record MonitorComboItem(DisplayModeSession.DisplayMonitorInfo Monitor, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    sealed record ResComboItem(DisplayModeSession.ResolutionOption Option, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    sealed record HzComboItem(int Hz, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    readonly Drawing.Icon? appIcon;
+    readonly Forms.NotifyIcon trayIcon;
+    readonly Forms.ContextMenuStrip trayMenu;
+    readonly Forms.ToolStripMenuItem trayShowItem, trayToggleItem, trayRestoreItem, trayLogsItem, trayQuitItem;
+    readonly RegisteredWaitHandle? showWaitHandle;
+    readonly bool startInTray;
+    nint hwnd;
+    Process? viewportChild, displayChild;
+    bool canToggle, canRestore, viewportBusy, displayBusy, viewportRestorePending, displayRestorePending;
+    bool displayConfirmed, valorantSeenRunning, closeAfterRestore, forceExit, allowClose, initializing = true, updatingCombos, trayRevealRequested;
+    string? viewportError, displayError, displayNotice, displayNoticeTitle, appliedPtLabel, appliedValLabel, appliedValCompactLabel;
+    string? savedValDeviceName, activeValDeviceName, hotkeyValidationWarning;
+    int savedValWidth, savedValHeight, savedValHz, origValWidth, origValHeight, origValHz, tickCounter, valorantExitedTicks;
+    int ptMonitorW = ViewportSession.DefaultWidth, ptMonitorH = 1440;
+    HotkeyBinding toggleBinding = HotkeyBinding.DefaultToggle, restoreBinding = HotkeyBinding.DefaultRestore;
+    HotkeyTarget recordingHotkey = HotkeyTarget.None;
+    DisplayNoticeKind displayNoticeKind = DisplayNoticeKind.None;
+    DisplayModeSession.DisplayScanResult? lastScan;
+    Stopwatch? displayConfirmDeadline;
+
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
+
+    static SolidColorBrush Brush(string hex)
+    {
+        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        brush.Freeze();
+        return brush;
+    }
+
+    static Drawing.Icon? LoadAppIcon()
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("PTViewScale.app.ico");
+        if (stream != null) return new Drawing.Icon(stream);
+        return Environment.ProcessPath is { } exe ? Drawing.Icon.ExtractAssociatedIcon(exe) : null;
+    }
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        Native.EnablePerMonitorV2();
+        if (args is [ViewportSession.ChildArgument]) return ViewportSession.RunChild();
+        if (args is [DisplayModeSession.ChildArgument]) return DisplayModeSession.RunChild();
+        bool startInTray = args.Any(a => string.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase));
+        using var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ViewportSession.ShowEventName);
+        using var instance = new Mutex(true, ViewportSession.UiLock, out bool first);
+        if (!first)
+        {
+            showEvent.Set();
+            return 1;
+        }
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            AppLogger.Error("Unhandled domain exception", e.ExceptionObject as Exception);
+        var app = new Application();
+        app.DispatcherUnhandledException += (_, e) =>
+            AppLogger.Error("Unhandled UI exception", e.Exception);
+        try { return app.Run(new MainWindow(showEvent, startInTray)); }
+        finally { instance.ReleaseMutex(); }
+    }
+
+    public MainWindow() : this(null) { }
+
+    MainWindow(EventWaitHandle? showEvent, bool startInTray = false)
+    {
+        InitializeComponent();
+        HeaderVersionText.Text = $"v{AppLogger.AppVersion}";
+        (ptMonitorW, ptMonitorH) = ViewportSession.DetectMonitorSize();
+        var defaultPreset = ViewportSession.ComputePreset(ptMonitorW, 64, 9);
+        var saved = ViewportSession.LoadSettings(defaultPreset.Width, defaultPreset.Height);
+        Localization.SetLanguage(saved.Language);
+        (toggleBinding, restoreBinding) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
+        WidthInput.Text = saved.Width.ToString();
+        HeightInput.Text = saved.Height.ToString();
+        MinimizeToTrayCheck.IsChecked = saved.MinimizeToTray;
+        StartWithWindows.IsChecked = saved.StartWithWindows;
+        ValAutoRestoreOnExit.IsChecked = saved.ValAutoRestoreOnExit ?? true;
+        savedValWidth = saved.ValWidth;
+        savedValHeight = saved.ValHeight;
+        savedValHz = saved.ValHz;
+        savedValDeviceName = saved.ValDeviceName;
+        initializing = false;
+        ApplyPresetLabels(ptMonitorW, ptMonitorH);
+
+        this.startInTray = startInTray && saved.MinimizeToTray;
+        if (this.startInTray)
+        {
+            ShowInTaskbar = false;
+            ShowActivated = false;
+            WindowState = WindowState.Minimized;
+            Opacity = 0;
+            Loaded += OnLoadedStartInTray;
+        }
+
+        appIcon = LoadAppIcon();
+        trayShowItem = new Forms.ToolStripMenuItem("Mở PT ViewScale", null, (_, _) => ShowFromTray())
+        {
+            Font = new Drawing.Font(Forms.Control.DefaultFont, Drawing.FontStyle.Bold)
+        };
+        trayToggleItem = new Forms.ToolStripMenuItem("Bật khung rộng", null, (_, _) => HandleToggleAction());
+        trayRestoreItem = new Forms.ToolStripMenuItem("Khôi phục", null, (_, _) => HandleRestoreAll());
+        trayLogsItem = new Forms.ToolStripMenuItem("Mở thư mục log", null, (_, _) => AppLogger.OpenLogFolder());
+        trayQuitItem = new Forms.ToolStripMenuItem("Thoát hẳn (Quit)", null, (_, _) => QuitApplication());
+        trayMenu = new Forms.ContextMenuStrip();
+        trayMenu.Items.AddRange([trayShowItem, new Forms.ToolStripSeparator(), trayToggleItem, trayRestoreItem, new Forms.ToolStripSeparator(), trayLogsItem, trayQuitItem]);
+        trayIcon = new Forms.NotifyIcon
+        {
+            Icon = appIcon,
+            Text = "PT ViewScale",
+            ContextMenuStrip = trayMenu,
+            Visible = true
+        };
+        trayIcon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) ShowFromTray(); };
+
+        if (showEvent != null)
+            showWaitHandle = ThreadPool.RegisterWaitForSingleObject(showEvent, (_, _) => Dispatcher.BeginInvoke(ShowFromTray), null, -1, false);
+
+        ApplyLanguage(refreshDisplayCombos: false);
+        timer.Tick += (_, _) => OnTimerTick();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        hwnd = new WindowInteropHelper(this).Handle;
+        int dark = 1;
+        _ = DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
+        HwndSource.FromHwnd(hwnd).AddHook(OnMessage);
+        canRestore = Native.RegisterHotKey(hwnd, RestoreHotkey, restoreBinding.RegisterModifiers, restoreBinding.VirtualKey);
+        canToggle = Native.RegisterHotKey(hwnd, ToggleHotkey, toggleBinding.RegisterModifiers, toggleBinding.VirtualKey);
+        AppLogger.Info($"Started PT ViewScale v{AppLogger.AppVersion} (lang={Localization.CurrentLanguage}, toggle={toggleBinding.CanonicalText}, restore={restoreBinding.CanonicalText}, startInTray={startInTray})");
+        if (!canRestore) AppLogger.Warn($"RegisterHotKey failed for restore shortcut {restoreBinding.CanonicalText}");
+        if (!canToggle) AppLogger.Warn($"RegisterHotKey failed for toggle shortcut {toggleBinding.CanonicalText}");
+        ScanDisplay(applySavedSelection: true);
+        Refresh(pollTargetWindow: !startInTray);
+    }
+
+    void LanguageToggleClick(object sender, RoutedEventArgs e)
+    {
+        Localization.SetLanguage(Localization.IsEnglish ? Localization.DefaultLanguage : Localization.EnglishLanguage);
+        SaveCurrentSettings();
+        ApplyLanguage(refreshDisplayCombos: true);
+    }
+
+    void ApplyLanguage(bool refreshDisplayCombos)
+    {
+        Language = XmlLanguage.GetLanguage(Localization.IsEnglish ? "en-US" : "vi-VN");
+        LanguageToggleButton.Content = Localization.IsEnglish ? "EN" : "VI";
+        LanguageToggleButton.ToolTip = Localization.T("Chuyển sang English", "Switch to Tiếng Việt");
+        HeaderSubtitle.Text = Localization.T("Khung nhìn siêu rộng & Màn hình béo", "Ultrawide Viewport & Stretched Display");
+
+        PtTargetHeader.Text = Localization.T("KHUNG MỤC TIÊU (RỘNG × CAO)", "TARGET FRAME (WIDTH × HEIGHT)");
+        AutomationProperties.SetName(WidthInput, Localization.T("Chiều rộng", "Width"));
+        AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
+        PtPreviewSubtitle.Text = Localization.T("Khung không viền · Giữ nguyên độ phân giải", "Borderless frame · Keeps native resolution");
+        RestoreButton.Content = Localization.T("_Khôi phục", "_Restore");
+
+        ValMonitorHeader.Text = Localization.T("MÀN HÌNH ĐANG DÙNG", "ACTIVE DISPLAY");
+        ScanDisplayButton.Content = Localization.T("Quét màn hình", "Scan displays");
+        AutomationProperties.SetName(ValMonitorCombo, Localization.T("Chọn màn hình", "Select display"));
+        ValResHeader.Text = Localization.T("Độ phân giải (4:3 / 5:4)", "Resolution (4:3 / 5:4)");
+        AutomationProperties.SetName(ValResCombo, Localization.T("Độ phân giải", "Resolution"));
+        ValHzHeader.Text = Localization.T("Tần số quét", "Refresh rate");
+        AutomationProperties.SetName(ValHzCombo, Localization.T("Tần số quét", "Refresh rate"));
+        ValCompareOrigPrefix.Text = Localization.T("Gốc: ", "Original: ");
+        ValCompareTargetPrefix.Text = Localization.T("Mục tiêu: ", "Target: ");
+        ValAutoRestoreOnExit.Content = Localization.T("Tự khôi phục màn hình gốc khi thoát Valorant", "Auto-restore original display when Valorant exits");
+        ValConfirmButton.Content = Localization.T("Giữ cấu hình", "Keep changes");
+        ValRevertButton.Content = Localization.T("Hoàn tác ngay", "Revert now");
+        ValApplyButton.Content = Localization.T("Áp dụng", "Apply");
+        ValRestoreButton.Content = Localization.T("Khôi phục", "Restore");
+        ValGuideHeader.Text = Localization.T("Hướng dẫn nhanh 3 bước", "Quick 3-step guide");
+        ValGuideStep1.Text = Localization.T(
+            "1. Chọn độ phân giải (4:3 / 5:4) + Hz cao nhất → bấm Áp dụng và xác nhận trong 15 giây.",
+            "1. Pick a 4:3 / 5:4 resolution + highest Hz → click Apply and confirm within 15 seconds.");
+        ValGuideStep2.Text = Localization.T(
+            "2. Nếu còn viền đen 2 bên: bật Full Panel / Full-screen scaling trong AMD Software / NVIDIA Control Panel.",
+            "2. If black bars remain: enable Full Panel / Full-screen scaling in AMD Software / NVIDIA Control Panel.");
+        ValGuideStep3.Text = Localization.T(
+            "3. Mở Valorant → kiểm tra trong Practice Range xem cảnh 3D và nhân vật có giãn ngang thật không.",
+            "3. Launch Valorant → verify in Practice Range that 3D world geometry and models stretch horizontally.");
+
+        MinimizeToTrayCheck.Content = Localization.T("Chạy ngầm dưới khay hệ thống khi bấm X", "Minimize to system tray on close");
+        StartWithWindows.Content = Localization.T("Khởi động cùng Windows", "Start with Windows");
+        FooterToggleLabel.Text = Localization.T("Bật/Tắt theo tab", "Toggle active tab");
+        FooterRestoreLabel.Text = Localization.T("Khôi phục ngay", "Restore now");
+
+        trayShowItem.Text = Localization.T("Mở PT ViewScale", "Open PT ViewScale");
+        trayLogsItem.Text = Localization.T("Mở thư mục log", "Open logs");
+        trayQuitItem.Text = Localization.T("Thoát hẳn (Quit)", "Quit");
+
+        if (refreshDisplayCombos)
+        {
+            if (lastScan is { Ok: true, Monitors.Length: > 0 })
+                RebuildDisplayComboLabels();
+            else if (lastScan is { Ok: false })
+                ValMonitorInfo.Text = Localization.T("Không đọc được thông tin màn hình", "Unable to read display info");
+        }
+
+        UpdateSizePreview();
+        Refresh(pollTargetWindow: true);
+    }
+
+    void EditToggleHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.Toggle, EditToggleHotkeyButton);
+    void EditRestoreHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.Restore, EditRestoreHotkeyButton);
+
+    void ToggleHotkeyRecording(HotkeyTarget target, Button button)
+    {
+        if (recordingHotkey == target)
+        {
+            CancelHotkeyRecording();
+            return;
+        }
+        recordingHotkey = target;
+        hotkeyValidationWarning = null;
+        RefreshHotkeyFooter();
+        button.Focus();
+    }
+
+    void CancelHotkeyRecording()
+    {
+        if (recordingHotkey == HotkeyTarget.None) return;
+        recordingHotkey = HotkeyTarget.None;
+        hotkeyValidationWarning = null;
+        RefreshHotkeyFooter();
+    }
+
+    void HotkeyButtonLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (recordingHotkey != HotkeyTarget.None)
+            CancelHotkeyRecording();
+    }
+
+    void WindowDeactivated(object? sender, EventArgs e)
+    {
+        if (recordingHotkey != HotkeyTarget.None)
+            CancelHotkeyRecording();
+    }
+
+    void WindowPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (recordingHotkey == HotkeyTarget.None) return;
+        e.Handled = true;
+
+        Key actualKey = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (actualKey == Key.Escape)
+        {
+            CancelHotkeyRecording();
+            return;
+        }
+        if (HotkeyBinding.IsModifierKey(actualKey)) return;
+
+        if (!HotkeyBinding.TryFromWpfKey(actualKey, Keyboard.Modifiers, out var candidate))
+        {
+            hotkeyValidationWarning = Localization.T(
+                "Cần tổ hợp Ctrl / Alt / Shift + phím A–Z, 0–9 hoặc F1–F12 (Esc để hủy).",
+                "Use Ctrl / Alt / Shift + A–Z, 0–9, or F1–F12 (Esc to cancel).");
+            RefreshHotkeyFooter();
+            return;
+        }
+
+        var other = recordingHotkey == HotkeyTarget.Toggle ? restoreBinding : toggleBinding;
+        if (candidate.Modifiers == other.Modifiers && candidate.VirtualKey == other.VirtualKey)
+        {
+            string otherName = recordingHotkey == HotkeyTarget.Toggle
+                ? Localization.T("Khôi phục ngay", "Restore now")
+                : Localization.T("Bật/Tắt theo tab", "Toggle active tab");
+            hotkeyValidationWarning = Localization.T(
+                $"Phím tắt {candidate.CanonicalText} đang trùng với {otherName}.",
+                $"Shortcut {candidate.CanonicalText} is already used by {otherName}.");
+            recordingHotkey = HotkeyTarget.None;
+            RefreshHotkeyFooter();
+            return;
+        }
+
+        int id = recordingHotkey == HotkeyTarget.Toggle ? ToggleHotkey : RestoreHotkey;
+        bool wasRegistered = recordingHotkey == HotkeyTarget.Toggle ? canToggle : canRestore;
+        if (hwnd != 0 && wasRegistered)
+            Native.UnregisterHotKey(hwnd, id);
+
+        bool registered = hwnd == 0 || Native.RegisterHotKey(hwnd, id, candidate.RegisterModifiers, candidate.VirtualKey);
+        if (recordingHotkey == HotkeyTarget.Toggle)
+        {
+            toggleBinding = candidate;
+            canToggle = registered;
+        }
+        else
+        {
+            restoreBinding = candidate;
+            canRestore = registered;
+        }
+
+        recordingHotkey = HotkeyTarget.None;
+        hotkeyValidationWarning = null;
+        if (registered)
+            AppLogger.Info($"Updated {(id == ToggleHotkey ? "toggle" : "restore")} shortcut to {candidate.CanonicalText}");
+        else
+            AppLogger.Warn($"RegisterHotKey failed for updated {(id == ToggleHotkey ? "toggle" : "restore")} shortcut {candidate.CanonicalText}");
+        SaveCurrentSettings();
+        Refresh();
+    }
+
+    void OnLoadedStartInTray(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoadedStartInTray;
+        if (!trayRevealRequested) HideToTray();
+        else ShowInTaskbar = true;
+        WindowState = WindowState.Normal;
+        Opacity = 1;
+        ShowActivated = true;
+    }
+
+    nint OnMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey) return 0;
+        handled = true;
+        if (wParam == RestoreHotkey) HandleRestoreAll();
+        else HandleToggleAction();
+        return 0;
+    }
+
+    void HandleToggleAction()
+    {
+        if (viewportChild != null) _ = ChangeViewport(restoreOnly: true);
+        else if (displayChild != null) _ = RestoreDisplayMode();
+        else if (ModeTabs.SelectedIndex == 1) _ = ApplyDisplayMode();
+        else _ = ChangeViewport(restoreOnly: false);
+    }
+
+    void HandleRestoreAll()
+    {
+        if (viewportChild != null || viewportBusy) _ = ChangeViewport(restoreOnly: true);
+        if (displayChild != null || displayBusy) _ = RestoreDisplayMode();
+    }
+
+    void ModeTabsChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
+        Refresh();
+    }
+
+    void ToggleClick(object sender, RoutedEventArgs e) => _ = ChangeViewport(restoreOnly: false);
+    void RestoreClick(object sender, RoutedEventArgs e) => _ = ChangeViewport(restoreOnly: true);
+    void ScanDisplayClick(object sender, RoutedEventArgs e)
+    {
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        ScanDisplay(applySavedSelection: false);
+        Refresh();
+    }
+    void ValApplyClick(object sender, RoutedEventArgs e) => _ = ApplyDisplayMode();
+    void ValConfirmClick(object sender, RoutedEventArgs e) => _ = ConfirmDisplayMode();
+    void ValRevertClick(object sender, RoutedEventArgs e) => _ = RestoreDisplayMode();
+    void ValRestoreClick(object sender, RoutedEventArgs e) => _ = RestoreDisplayMode();
+
+    void SaveCurrentSettings(int? valWidth = null, int? valHeight = null, int? valHz = null, string? valDeviceName = null)
+    {
+        var current = ViewportSession.LoadSettings();
+        int ptW = current.Width, ptH = current.Height;
+        if (TryReadTargetSize(out int parsedW, out int parsedH, out _))
+        {
+            ptW = parsedW;
+            ptH = parsedH;
+        }
+        int vw = valWidth ?? (ValResCombo.SelectedItem is ResComboItem r ? r.Option.Width : current.ValWidth);
+        int vh = valHeight ?? (ValResCombo.SelectedItem is ResComboItem r2 ? r2.Option.Height : current.ValHeight);
+        int vhz = valHz ?? (ValHzCombo.SelectedItem is HzComboItem h ? h.Hz : current.ValHz);
+        string? vdev = valDeviceName ?? (ValMonitorCombo.SelectedItem as MonitorComboItem)?.Monitor.DeviceName ?? current.ValDeviceName;
+        ViewportSession.SaveSettings(new ViewportSession.SavedSettings(
+            ptW, ptH, MinimizeToTrayCheck.IsChecked == true, vw, vh, vhz,
+            ValAutoRestoreOnExit.IsChecked == true, StartWithWindows.IsChecked == true, vdev,
+            Localization.CurrentLanguage, toggleBinding.CanonicalText, restoreBinding.CanonicalText));
+    }
+
+    void TrayOptionChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing) return;
+        SaveCurrentSettings();
+    }
+
+    void StartWithWindowsChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing) return;
+        SaveCurrentSettings();
+        SyncStartupRegistry(StartWithWindows.IsChecked == true);
+    }
+
+    static bool IsStartupRegistryDisabled()
+    {
+#if VIEWPORT_FIXTURE
+        return true;
+#else
+        return !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PTVIEWSCALE_FIXTURE"))
+            || Environment.GetEnvironmentVariable("PTVIEWSCALE_NO_STARTUP_REG") == "1";
+#endif
+    }
+
+    static void SyncStartupRegistry(bool enabled)
+    {
+        if (IsStartupRegistryDisabled()) return;
+        try
+        {
+            const string runKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+            if (enabled)
+            {
+                if (Environment.ProcessPath is not { Length: > 0 } exePath) return;
+                using var key = Registry.CurrentUser.CreateSubKey(runKeyPath, writable: true);
+                key?.SetValue("PTViewScale", $"\"{exePath}\" --tray", RegistryValueKind.String);
+            }
+            else
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(runKeyPath, writable: true);
+                key?.DeleteValue("PTViewScale", throwOnMissingValue: false);
+            }
+        }
+        catch { }
+    }
+
+    void ValAutoRestoreChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing) return;
+        if (ValAutoRestoreOnExit.IsChecked != true) ResetValorantWatch();
+        SaveCurrentSettings();
+    }
+
+    void ResetValorantWatch()
+    {
+        valorantSeenRunning = false;
+        valorantExitedTicks = 0;
+    }
+
+    static string GetValorantProcessName()
+    {
+        string? overrideName = Environment.GetEnvironmentVariable("PTVIEWSCALE_VAL_PROCESS");
+        return string.IsNullOrWhiteSpace(overrideName) ? "VALORANT-Win64-Shipping" : overrideName.Trim();
+    }
+
+    static bool IsValorantRunning()
+    {
+        var processes = Process.GetProcessesByName(GetValorantProcessName());
+        try { return processes.Length > 0; }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
+        }
+    }
+
+    bool IsPlayTogetherTabActive() => ModeTabs.SelectedIndex == 0;
+
+    void UpdateTimerCadence()
+    {
+        if (allowClose) return;
+        if ((displayChild != null && !displayConfirmed) || viewportBusy || displayBusy)
+        {
+            var fast = TimeSpan.FromMilliseconds(250);
+            if (timer.Interval != fast) timer.Interval = fast;
+            if (!timer.IsEnabled) timer.Start();
+            return;
+        }
+        if (!IsVisible && viewportChild == null && displayChild == null)
+        {
+            if (timer.IsEnabled) timer.Stop();
+            return;
+        }
+        var slow = TimeSpan.FromMilliseconds(1000);
+        if (timer.Interval != slow) timer.Interval = slow;
+        if (!timer.IsEnabled) timer.Start();
+    }
+
+    void ShowFromTray()
+    {
+        trayRevealRequested = true;
+        Loaded -= OnLoadedStartInTray;
+        Opacity = 1;
+        ShowActivated = true;
+        ShowInTaskbar = true;
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        Refresh(pollTargetWindow: IsPlayTogetherTabActive());
+    }
+
+    void HideToTray()
+    {
+        ShowInTaskbar = false;
+        Hide();
+        UpdateTimerCadence();
+    }
+
+    void QuitApplication()
+    {
+        forceExit = true;
+        if (!viewportBusy && viewportChild == null && !displayBusy && displayChild == null)
+        {
+            allowClose = true;
+            Close();
+            return;
+        }
+        closeAfterRestore = true;
+        if (viewportBusy) viewportRestorePending = true;
+        else if (viewportChild != null) _ = ChangeViewport(restoreOnly: true);
+        if (displayBusy) displayRestorePending = true;
+        else if (displayChild != null) _ = RestoreDisplayMode();
+    }
+
+    void PresetClick(object sender, RoutedEventArgs e)
+    {
+        if (viewportBusy || viewportChild != null || sender is not Button { Tag: string tag }) return;
+        var parts = tag.Split('x');
+        if (parts.Length != 2) return;
+        initializing = true;
+        WidthInput.Text = parts[0];
+        HeightInput.Text = parts[1];
+        initializing = false;
+        viewportError = null;
+        UpdateSizePreview();
+        Refresh();
+    }
+
+    void SizeInputChanged(object sender, TextChangedEventArgs e)
+    {
+        if (initializing) return;
+        viewportError = null;
+        UpdateSizePreview();
+        Refresh();
+    }
+
+    bool TryReadTargetSize(out int width, out int height, out string? validationError)
+    {
+        height = 0;
+        if (!int.TryParse(WidthInput.Text.Trim(), out width) || !int.TryParse(HeightInput.Text.Trim(), out height))
+        {
+            validationError = Localization.T(
+                "Hãy nhập chiều rộng và chiều cao là số nguyên hợp lệ.",
+                "Enter valid integer width and height values.");
+            return false;
+        }
+        validationError = ViewportSession.ValidateSize(width, height);
+        return validationError == null;
+    }
+
+    void ApplyPresetLabels(int monitorWidth, int monitorHeight)
+    {
+        ptMonitorW = monitorWidth;
+        ptMonitorH = monitorHeight;
+        var p1 = ViewportSession.ComputePreset(monitorWidth, 64, 9);
+        var p2 = ViewportSession.ComputePreset(monitorWidth, 16, 3);
+        var p3 = ViewportSession.ComputePreset(monitorWidth, 32, 9);
+        SetPresetButton(Preset64x9, Preset64x9Label, p1.Width, p1.Height);
+        SetPresetButton(Preset16x3, Preset16x3Label, p2.Width, p2.Height);
+        SetPresetButton(Preset32x9, Preset32x9Label, p3.Width, p3.Height);
+        UpdateSizePreview();
+    }
+
+    static void SetPresetButton(Button button, TextBlock label, int width, int height)
+    {
+        button.Tag = $"{width}x{height}";
+        label.Text = $"{width}×{height}";
+    }
+
+    void UpdateSizePreview()
+    {
+        double monitorRatio = ptMonitorW > 0 && ptMonitorH > 0 ? (double)ptMonitorW / ptMonitorH : 16.0 / 9.0;
+        const double maxBoxW = 88.0, maxBoxH = 49.5;
+        double boxW, boxH;
+        if (monitorRatio >= maxBoxW / maxBoxH)
+        {
+            boxW = maxBoxW;
+            boxH = Math.Max(20.0, maxBoxW / monitorRatio);
+        }
+        else
+        {
+            boxH = maxBoxH;
+            boxW = Math.Max(32.0, maxBoxH * monitorRatio);
+        }
+        PtPreviewScreen.Width = boxW;
+        PtPreviewScreen.Height = boxH;
+
+        bool valid = TryReadTargetSize(out int width, out int height, out _);
+        if (valid)
+        {
+            int a = width, b = height;
+            while (b != 0) (a, b) = (b, a % b);
+            RatioText.Text = $"{width / a}:{height / a}";
+
+            double boxRatio = boxW / boxH;
+            double targetRatio = (double)width / height;
+            if (targetRatio >= boxRatio)
+            {
+                PtPreviewBand.Width = boxW;
+                PtPreviewBand.Height = Math.Max(4.0, boxW / targetRatio);
+            }
+            else
+            {
+                PtPreviewBand.Height = boxH;
+                PtPreviewBand.Width = Math.Max(8.0, boxH * targetRatio);
+            }
+            PtPreviewBand.Opacity = 1.0;
+            PtPreviewTitle.Text = Localization.T(
+                $"{width} × {height} · Tỷ lệ {RatioText.Text}",
+                $"{width} × {height} · Ratio {RatioText.Text}");
+        }
+        else
+        {
+            RatioText.Text = "--";
+            PtPreviewBand.Width = Math.Min(64.0, boxW);
+            PtPreviewBand.Height = Math.Min(18.0, boxH);
+            PtPreviewBand.Opacity = 0.35;
+            PtPreviewTitle.Text = Localization.T("Nhập kích thước hợp lệ", "Enter a valid size");
+        }
+
+        var presets = new (Button Btn, TextBlock Sub)[]
+        {
+            (Preset64x9, Preset64x9Sub),
+            (Preset16x3, Preset16x3Sub),
+            (Preset32x9, Preset32x9Sub)
+        };
+        foreach (var (preset, sub) in presets)
+        {
+            bool selected = valid && preset.Tag is string tag && tag == $"{width}x{height}";
+            preset.Background = selected ? PresetSelectedBg : PresetBg;
+            preset.BorderBrush = selected ? PresetSelectedBorder : PresetBorder;
+            sub.Foreground = selected ? PresetSubSelected : PresetSubMuted;
+        }
+    }
+
+    void ScanDisplay(bool applySavedSelection)
+    {
+        var prevMonitor = ValMonitorCombo.SelectedItem as MonitorComboItem;
+        var prevRes = ValResCombo.SelectedItem as ResComboItem;
+        var prevHz = ValHzCombo.SelectedItem as HzComboItem;
+        var scan = DisplayModeSession.ScanAllDisplays();
+        lastScan = scan;
+
+        if (!scan.Ok || scan.Monitors.Length == 0)
+        {
+            AppLogger.Warn($"Display scan failed: {scan.Error ?? "no active monitors"}");
+            if (displayChild == null) origValWidth = origValHeight = origValHz = 0;
+            ValMonitorInfo.Text = Localization.T("Không đọc được thông tin màn hình", "Unable to read display info");
+            ValMonitorCombo.Visibility = Visibility.Collapsed;
+            updatingCombos = true;
+            ValMonitorCombo.ItemsSource = Array.Empty<MonitorComboItem>();
+            ValMonitorCombo.SelectedItem = null;
+            ValResCombo.ItemsSource = Array.Empty<ResComboItem>();
+            ValHzCombo.ItemsSource = Array.Empty<HzComboItem>();
+            updatingCombos = false;
+            return;
+        }
+
+        var monitorItems = scan.Monitors.Select(BuildMonitorComboItem).ToList();
+
+        MonitorComboItem? selectedMonitorItem = null;
+        if (displayChild != null && !string.IsNullOrWhiteSpace(activeValDeviceName))
+            selectedMonitorItem = monitorItems.FirstOrDefault(i => string.Equals(i.Monitor.DeviceName, activeValDeviceName, StringComparison.OrdinalIgnoreCase));
+        if (selectedMonitorItem == null && !applySavedSelection && prevMonitor != null)
+            selectedMonitorItem = monitorItems.FirstOrDefault(i => string.Equals(i.Monitor.DeviceName, prevMonitor.Monitor.DeviceName, StringComparison.OrdinalIgnoreCase));
+        if (selectedMonitorItem == null && applySavedSelection && !string.IsNullOrWhiteSpace(savedValDeviceName))
+            selectedMonitorItem = monitorItems.FirstOrDefault(i => string.Equals(i.Monitor.DeviceName, savedValDeviceName, StringComparison.OrdinalIgnoreCase));
+        selectedMonitorItem ??= monitorItems.FirstOrDefault(i => i.Monitor.IsPrimary) ?? monitorItems[0];
+
+        updatingCombos = true;
+        ValMonitorCombo.Visibility = monitorItems.Count >= 2 ? Visibility.Visible : Visibility.Collapsed;
+        ValMonitorCombo.ItemsSource = monitorItems;
+        ValMonitorCombo.SelectedItem = selectedMonitorItem;
+        updatingCombos = false;
+
+        PopulateMonitorModes(selectedMonitorItem.Monitor, applySavedSelection, prevRes, prevHz);
+        AppLogger.Info($"Display scan ok: {monitorItems.Count} monitor(s), selected={selectedMonitorItem.Monitor.DeviceName} ({selectedMonitorItem.Monitor.CurrentWidth}x{selectedMonitorItem.Monitor.CurrentHeight}@{selectedMonitorItem.Monitor.CurrentHz}Hz)");
+    }
+
+    void PopulateMonitorModes(
+        DisplayModeSession.DisplayMonitorInfo monitor,
+        bool applySavedSelection,
+        ResComboItem? prevRes,
+        HzComboItem? prevHz)
+    {
+        if (displayChild == null)
+        {
+            origValWidth = monitor.CurrentWidth;
+            origValHeight = monitor.CurrentHeight;
+            origValHz = monitor.CurrentHz;
+        }
+        string monName = string.IsNullOrWhiteSpace(monitor.FriendlyName) ? monitor.DeviceName : monitor.FriendlyName;
+        ValMonitorInfo.Text = $"{monName} · {monitor.CurrentWidth}×{monitor.CurrentHeight} @ {monitor.CurrentHz} Hz";
+
+        var ordered = monitor.Modes
+            .OrderBy(o =>
+            {
+                bool isCurrent = o.Width == monitor.CurrentWidth && o.Height == monitor.CurrentHeight;
+                if (isCurrent) return 3;
+                if (o.AspectLabel is "4:3" or "5:4") return 0;
+                if (o.AspectLabel == "16:10") return 1;
+                return 2;
+            })
+            .ThenByDescending(o => o.Width)
+            .ThenByDescending(o => o.Height)
+            .Select(o =>
+            {
+                bool isCurrent = o.Width == monitor.CurrentWidth && o.Height == monitor.CurrentHeight;
+                string suffix = isCurrent ? Localization.T(" (Hiện tại)", " (Current)")
+                    : o.AspectLabel is "4:3" or "5:4" ? Localization.T(" (Gợi ý)", " (Recommended)")
+                    : "";
+                return new ResComboItem(o, $"{o.Width}×{o.Height} · {o.AspectLabel}{suffix}");
+            })
+            .ToList();
+
+        ResComboItem? selectedRes = null;
+        if (!applySavedSelection && prevRes != null)
+            selectedRes = ordered.FirstOrDefault(i => i.Option.Width == prevRes.Option.Width && i.Option.Height == prevRes.Option.Height);
+        if (selectedRes == null && applySavedSelection && savedValWidth > 0 && savedValHeight > 0)
+            selectedRes = ordered.FirstOrDefault(i => i.Option.Width == savedValWidth && i.Option.Height == savedValHeight);
+        selectedRes ??= ordered.FirstOrDefault(i => i.Option.Recommended) ?? ordered.FirstOrDefault();
+
+        int? preferredHz = null;
+        if (!applySavedSelection && prevHz != null && selectedRes != null && prevRes != null
+            && selectedRes.Option.Width == prevRes.Option.Width && selectedRes.Option.Height == prevRes.Option.Height)
+            preferredHz = prevHz.Hz;
+        else if (applySavedSelection && savedValHz > 0 && selectedRes != null
+            && selectedRes.Option.Width == savedValWidth && selectedRes.Option.Height == savedValHeight)
+            preferredHz = savedValHz;
+
+        updatingCombos = true;
+        ValResCombo.ItemsSource = ordered;
+        ValResCombo.SelectedItem = selectedRes;
+        PopulateHzCombo(selectedRes?.Option, preferredHz);
+        updatingCombos = false;
+    }
+
+    static MonitorComboItem BuildMonitorComboItem(DisplayModeSession.DisplayMonitorInfo m)
+    {
+        string monName = string.IsNullOrWhiteSpace(m.FriendlyName) ? m.DeviceName : m.FriendlyName;
+        string shortDev = m.DeviceName.Replace(@"\\.\", "", StringComparison.Ordinal);
+        string primaryTag = m.IsPrimary ? Localization.T(" · Chính", " · Primary") : "";
+        return new MonitorComboItem(m, $"{monName} ({shortDev}{primaryTag}) · {m.CurrentWidth}×{m.CurrentHeight}");
+    }
+
+    void RebuildDisplayComboLabels()
+    {
+        if (lastScan is not { Ok: true, Monitors.Length: > 0 }) return;
+        var prevMonitor = ValMonitorCombo.SelectedItem as MonitorComboItem;
+        var prevRes = ValResCombo.SelectedItem as ResComboItem;
+        var prevHz = ValHzCombo.SelectedItem as HzComboItem;
+
+        var monitorItems = lastScan.Monitors.Select(BuildMonitorComboItem).ToList();
+        var selectedMonitor = prevMonitor != null
+            ? monitorItems.FirstOrDefault(i => string.Equals(i.Monitor.DeviceName, prevMonitor.Monitor.DeviceName, StringComparison.OrdinalIgnoreCase))
+            : null;
+        selectedMonitor ??= monitorItems.FirstOrDefault(i => i.Monitor.IsPrimary) ?? monitorItems[0];
+
+        updatingCombos = true;
+        ValMonitorCombo.ItemsSource = monitorItems;
+        ValMonitorCombo.SelectedItem = selectedMonitor;
+        PopulateMonitorModes(selectedMonitor.Monitor, applySavedSelection: false, prevRes, prevHz);
+        updatingCombos = false;
+    }
+
+    void ValMonitorChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos || ValMonitorCombo.SelectedItem is not MonitorComboItem item) return;
+        PopulateMonitorModes(item.Monitor, applySavedSelection: false, prevRes: null, prevHz: null);
+        SaveCurrentSettings(valDeviceName: item.Monitor.DeviceName);
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        Refresh();
+    }
+
+    void PopulateHzCombo(DisplayModeSession.ResolutionOption? option, int? preferredHz)
+    {
+        if (option == null || option.RefreshRatesHz.Length == 0)
+        {
+            ValHzCombo.ItemsSource = Array.Empty<HzComboItem>();
+            ValHzCombo.SelectedItem = null;
+            return;
+        }
+        var items = option.RefreshRatesHz
+            .Select((hz, idx) => new HzComboItem(hz, idx == 0 ? Localization.T($"{hz} Hz (Cao nhất)", $"{hz} Hz (Max)") : $"{hz} Hz"))
+            .ToList();
+        ValHzCombo.ItemsSource = items;
+        ValHzCombo.SelectedItem = (preferredHz.HasValue ? items.FirstOrDefault(i => i.Hz == preferredHz.Value) : null) ?? items[0];
+    }
+
+    void ValResChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos) return;
+        updatingCombos = true;
+        PopulateHzCombo((ValResCombo.SelectedItem as ResComboItem)?.Option, preferredHz: null);
+        updatingCombos = false;
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        Refresh();
+    }
+
+    void ValHzChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (initializing || updatingCombos) return;
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        Refresh();
+    }
+
+    async Task ChangeViewport(bool restoreOnly)
+    {
+        if (viewportBusy)
+        {
+            viewportRestorePending |= restoreOnly;
+            return;
+        }
+        if (restoreOnly && viewportChild == null) return;
+        if (viewportChild == null && !canRestore) return;
+        if (viewportChild == null && (displayChild != null || displayBusy))
+        {
+            viewportError = Localization.T(
+                "Đang bật chế độ màn hình Valorant. Hãy khôi phục trước khi bật khung rộng.",
+                "Valorant display mode is active. Restore it before enabling wide view.");
+            Refresh();
+            return;
+        }
+        string command = "restore";
+        string? pendingPtLabel = null;
+        if (viewportChild == null)
+        {
+            if (!TryReadTargetSize(out int width, out int height, out string? validationError))
+            {
+                viewportError = validationError;
+                Refresh();
+                return;
+            }
+            SaveCurrentSettings();
+            command = $"apply {width} {height}";
+            pendingPtLabel = $"{width}×{height}";
+        }
+        viewportBusy = true;
+        viewportError = null;
+        Refresh();
+        try
+        {
+            viewportChild ??= ViewportSession.StartChild();
+            var reply = await ViewportSession.Request(viewportChild, command);
+            viewportError = Localization.TranslateKnownMessage(reply.Error);
+            if (reply.Active && pendingPtLabel != null)
+            {
+                appliedPtLabel = pendingPtLabel;
+                AppLogger.Info($"Play Together wide view applied: {pendingPtLabel}");
+            }
+            else if (!reply.Active && reply.Error == null)
+            {
+                AppLogger.Info("Play Together wide view restored");
+            }
+            else if (reply.Error != null)
+            {
+                AppLogger.Warn($"Play Together {command} error: {reply.Error}");
+            }
+            if (!reply.Active)
+            {
+                await viewportChild.WaitForExitAsync();
+                DropViewportChild();
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error($"Play Together {command} failed", ex);
+            viewportError = Localization.T(
+                $"Không xác minh được trạng thái cửa sổ: {ex.Message}",
+                $"Unable to verify window state: {ex.Message}");
+            if (viewportChild != null)
+            {
+                DropViewportChild();
+                viewportError += Localization.T(
+                    " Đã yêu cầu tiến trình khôi phục kiểm tra lại.",
+                    " Requested restore watchdog to re-check.");
+            }
+            closeAfterRestore = false;
+        }
+        finally
+        {
+            viewportBusy = false;
+            Refresh();
+        }
+        bool retryRestore = viewportRestorePending || closeAfterRestore && viewportError == null;
+        viewportRestorePending = false;
+        if (viewportChild != null && retryRestore)
+        {
+            await ChangeViewport(restoreOnly: true);
+            return;
+        }
+        TryFinishCloseAfterRestore(viewportError);
+    }
+
+    async Task ApplyDisplayMode()
+    {
+        if (displayBusy || displayChild != null || !canRestore) return;
+        if (viewportChild != null || viewportBusy)
+        {
+            displayError = Localization.T(
+                "Đang bật khung rộng Play Together. Hãy khôi phục trước khi đổi màn hình Valorant.",
+                "Play Together wide view is active. Restore it before switching Valorant display mode.");
+            Refresh();
+            return;
+        }
+        if (lastScan is not { Ok: true } || lastScan.Monitors.Length == 0)
+        {
+            ScanDisplay(applySavedSelection: false);
+            if (lastScan is not { Ok: true } || lastScan.Monitors.Length == 0)
+            {
+                displayError = Localization.TranslateKnownMessage(lastScan?.Error)
+                    ?? Localization.T("Không thể quét màn hình.", "Unable to scan displays.");
+                Refresh();
+                return;
+            }
+        }
+        if (ValResCombo.SelectedItem is not ResComboItem res || ValHzCombo.SelectedItem is not HzComboItem hz)
+        {
+            displayError = Localization.T(
+                "Hãy chọn độ phân giải và tần số quét hợp lệ.",
+                "Select a valid resolution and refresh rate.");
+            Refresh();
+            return;
+        }
+        var selectedMonitor = (ValMonitorCombo.SelectedItem as MonitorComboItem)?.Monitor
+            ?? lastScan.Monitors.FirstOrDefault(m => m.IsPrimary)
+            ?? lastScan.Monitors[0];
+
+        SaveCurrentSettings(res.Option.Width, res.Option.Height, hz.Hz, selectedMonitor.DeviceName);
+        activeValDeviceName = selectedMonitor.DeviceName;
+        displayBusy = true;
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        displayConfirmed = false;
+        displayConfirmDeadline = null;
+        ResetValorantWatch();
+        Refresh();
+        try
+        {
+            displayChild = DisplayModeSession.StartChild();
+            var reply = await DisplayModeSession.Request(displayChild, $"apply {res.Option.Width} {res.Option.Height} {hz.Hz} {selectedMonitor.DeviceName}");
+            if (reply.Active)
+            {
+                displayConfirmed = reply.Confirmed;
+                displayConfirmDeadline = Stopwatch.StartNew();
+                appliedValLabel = $"{res.Option.Width}×{res.Option.Height} @ {hz.Hz} Hz";
+                appliedValCompactLabel = $"{res.Option.Width}×{res.Option.Height} · {hz.Hz}Hz";
+                AppLogger.Info($"Valorant display applied (awaiting confirm): {selectedMonitor.DeviceName} {res.Option.Width}x{res.Option.Height}@{hz.Hz}Hz");
+                ScanDisplay(applySavedSelection: false);
+            }
+            else
+            {
+                AppLogger.Warn($"Valorant display apply rejected: {reply.Error}");
+                displayError = Localization.TranslateKnownMessage(reply.Error);
+                await displayChild.WaitForExitAsync();
+                DropDisplayChild();
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Valorant display apply failed", ex);
+            displayError = Localization.T(
+                $"Không thể áp dụng chế độ màn hình: {ex.Message}",
+                $"Unable to apply display mode: {ex.Message}");
+            DropDisplayChild();
+        }
+        finally
+        {
+            displayBusy = false;
+            Refresh();
+        }
+        bool shouldRestore = (displayRestorePending || closeAfterRestore) && displayChild != null;
+        displayRestorePending = false;
+        if (shouldRestore)
+        {
+            await RestoreDisplayMode();
+            return;
+        }
+        TryFinishCloseAfterRestore(displayError);
+    }
+
+    async Task ConfirmDisplayMode()
+    {
+        if (displayChild == null || displayConfirmed) return;
+        if (displayBusy) return;
+        displayBusy = true;
+        displayError = null;
+        Refresh();
+        try
+        {
+            var reply = await DisplayModeSession.Request(displayChild, "confirm");
+            if (reply.Active && reply.Confirmed)
+            {
+                displayConfirmed = true;
+                displayConfirmDeadline = null;
+                displayNotice = null;
+                displayNoticeTitle = null;
+                displayNoticeKind = DisplayNoticeKind.None;
+                ResetValorantWatch();
+                AppLogger.Info($"Valorant display confirmed: {appliedValLabel}");
+            }
+            else if (!reply.Active)
+            {
+                ApplyDisplayExitReply(reply, Localization.T(
+                    "Tiến trình khôi phục màn hình đã dừng bất ngờ.",
+                    "Display restore watchdog stopped unexpectedly."));
+                await displayChild.WaitForExitAsync();
+                DropDisplayChild();
+                ScanDisplay(applySavedSelection: false);
+            }
+            else
+            {
+                displayError = Localization.TranslateKnownMessage(reply.Error)
+                    ?? Localization.T("Không xác nhận được cấu hình màn hình.", "Unable to confirm display configuration.");
+                if (displayChild.HasExited)
+                {
+                    DropDisplayChild();
+                    ScanDisplay(applySavedSelection: false);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            if (TryConsumeExitedDisplayReply(out var exitedReply))
+            {
+                ApplyDisplayExitReply(exitedReply, Localization.T(
+                    $"Không xác nhận được cấu hình màn hình: {ex.Message}",
+                    $"Unable to confirm display configuration: {ex.Message}"));
+                DropDisplayChild();
+                ScanDisplay(applySavedSelection: false);
+            }
+            else
+            {
+                displayError = Localization.T(
+                    $"Không xác nhận được cấu hình màn hình: {ex.Message}",
+                    $"Unable to confirm display configuration: {ex.Message}");
+                DropDisplayChild();
+            }
+        }
+        finally
+        {
+            displayBusy = false;
+            Refresh();
+        }
+        bool shouldRestore = (displayRestorePending || closeAfterRestore) && displayChild != null;
+        displayRestorePending = false;
+        if (shouldRestore)
+        {
+            await RestoreDisplayMode();
+            return;
+        }
+        TryFinishCloseAfterRestore(displayError);
+    }
+
+    async Task RestoreDisplayMode(string? autoRestoreDetail = null)
+    {
+        if (displayBusy)
+        {
+            displayRestorePending = true;
+            return;
+        }
+        if (displayChild == null) return;
+        displayBusy = true;
+        displayError = null;
+        displayNotice = null;
+        displayNoticeTitle = null;
+        displayNoticeKind = DisplayNoticeKind.None;
+        Refresh();
+        try
+        {
+            var reply = await DisplayModeSession.Request(displayChild, "restore");
+            if (!reply.Active)
+            {
+                ApplyDisplayExitReply(reply, null);
+                if (displayError == null && displayNotice == null && autoRestoreDetail != null)
+                {
+                    displayNoticeKind = DisplayNoticeKind.AutoRestoreOnExit;
+                    displayNoticeTitle = Localization.T("Đã tự khôi phục sau khi Valorant thoát", "Auto-restored after Valorant exited");
+                    displayNotice = autoRestoreDetail;
+                    AppLogger.Info("Valorant display auto-restored after game exit");
+                }
+                else if (displayError != null)
+                {
+                    AppLogger.Warn($"Valorant display restore error: {displayError}");
+                }
+                else
+                {
+                    AppLogger.Info("Valorant display restored");
+                }
+                await displayChild.WaitForExitAsync();
+                DropDisplayChild();
+                ScanDisplay(applySavedSelection: false);
+            }
+            else
+            {
+                displayError = Localization.TranslateKnownMessage(reply.Error)
+                    ?? Localization.T("Chưa khôi phục được màn hình gốc.", "Original display mode has not been restored yet.");
+                if (displayChild.HasExited)
+                {
+                    DropDisplayChild();
+                    ScanDisplay(applySavedSelection: false);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            if (TryConsumeExitedDisplayReply(out var exitedReply))
+            {
+                ApplyDisplayExitReply(exitedReply, Localization.T(
+                    $"Không khôi phục được màn hình: {ex.Message}",
+                    $"Unable to restore display: {ex.Message}"));
+                if (displayError == null && displayNotice == null && autoRestoreDetail != null)
+                {
+                    displayNoticeKind = DisplayNoticeKind.AutoRestoreOnExit;
+                    displayNoticeTitle = Localization.T("Đã tự khôi phục sau khi Valorant thoát", "Auto-restored after Valorant exited");
+                    displayNotice = autoRestoreDetail;
+                }
+                DropDisplayChild();
+                ScanDisplay(applySavedSelection: false);
+            }
+            else
+            {
+                displayError = Localization.T(
+                    $"Không khôi phục được màn hình: {ex.Message}",
+                    $"Unable to restore display: {ex.Message}");
+                DropDisplayChild();
+            }
+        }
+        finally
+        {
+            displayBusy = false;
+            Refresh();
+        }
+        TryFinishCloseAfterRestore(displayError);
+    }
+
+    static bool IsAutoRevertNotice(string? message) =>
+        message != null && message.StartsWith("Hết thời gian xác nhận 15 giây", StringComparison.Ordinal);
+
+    void ApplyDisplayExitReply(DisplayModeSession.Reply? reply, string? fallbackError)
+    {
+        if (reply is { Active: false } && IsAutoRevertNotice(reply.Error))
+        {
+            displayNoticeKind = DisplayNoticeKind.AutoRevertTimeout;
+            displayNoticeTitle = null;
+            displayNotice = reply.Error;
+            displayError = null;
+            return;
+        }
+        displayNoticeKind = DisplayNoticeKind.None;
+        displayNoticeTitle = null;
+        displayNotice = null;
+        displayError = Localization.TranslateKnownMessage(reply?.Error) ?? fallbackError;
+    }
+
+    bool TryConsumeExitedDisplayReply(out DisplayModeSession.Reply? reply)
+    {
+        reply = null;
+        if (displayChild == null || !displayChild.HasExited) return false;
+        try
+        {
+            string? line = displayChild.StandardOutput.ReadLine();
+            if (!string.IsNullOrWhiteSpace(line))
+                reply = JsonSerializer.Deserialize<DisplayModeSession.Reply>(line);
+            return true;
+        }
+        catch { return true; }
+    }
+
+    void TryFinishCloseAfterRestore(string? latestError)
+    {
+        if (!closeAfterRestore)
+        {
+            if (latestError != null && !IsVisible) ShowFromTray();
+            return;
+        }
+        if (viewportBusy || displayBusy) return;
+        if (latestError != null || viewportChild != null || displayChild != null)
+        {
+            closeAfterRestore = false;
+            forceExit = false;
+            if (!IsVisible) ShowFromTray();
+            return;
+        }
+        closeAfterRestore = false;
+        allowClose = true;
+        Close();
+    }
+
+    void OnTimerTick()
+    {
+        tickCounter++;
+        bool oneSecondElapsed = timer.Interval.TotalMilliseconds >= 1000 || tickCounter % 4 == 0;
+        bool childStateChanged = false;
+        if (!viewportBusy && viewportChild?.HasExited == true)
+        {
+            DropViewportChild();
+            childStateChanged = true;
+            AppLogger.Error("Viewport restore watchdog exited unexpectedly");
+            viewportError = Localization.T(
+                "Tiến trình khôi phục đã dừng bất ngờ. Hãy kiểm tra cửa sổ game.",
+                "Viewport restore watchdog stopped unexpectedly. Check the game window.");
+        }
+        if (!displayBusy && displayChild?.HasExited == true)
+        {
+            childStateChanged = true;
+            bool hadReply = TryConsumeExitedDisplayReply(out var reply);
+            if (!displayConfirmed && hadReply && reply is { Active: false } && IsAutoRevertNotice(reply.Error))
+            {
+                AppLogger.Info("Valorant display auto-reverted after 15s confirmation timeout");
+                displayNoticeKind = DisplayNoticeKind.AutoRevertTimeout;
+                displayNoticeTitle = null;
+                displayNotice = reply.Error;
+                displayError = null;
+            }
+            else
+            {
+                displayNoticeKind = DisplayNoticeKind.None;
+                displayNoticeTitle = null;
+                displayNotice = null;
+                displayError = Localization.TranslateKnownMessage(reply?.Error)
+                    ?? Localization.T("Tiến trình khôi phục màn hình đã dừng bất ngờ.", "Display restore watchdog stopped unexpectedly.");
+                AppLogger.Error($"Display restore watchdog exited unexpectedly: {reply?.Error ?? "no reply"}");
+            }
+            DropDisplayChild();
+            ScanDisplay(applySavedSelection: false);
+            if (displayError != null)
+            {
+                closeAfterRestore = false;
+                forceExit = false;
+                if (!IsVisible) ShowFromTray();
+            }
+            else if (closeAfterRestore)
+            {
+                TryFinishCloseAfterRestore(null);
+            }
+        }
+        if (oneSecondElapsed)
+        {
+            if (displayChild != null && displayConfirmed && !displayBusy && ValAutoRestoreOnExit.IsChecked == true)
+            {
+                if (IsValorantRunning())
+                {
+                    valorantSeenRunning = true;
+                    valorantExitedTicks = 0;
+                }
+                else if (valorantSeenRunning && ++valorantExitedTicks >= 2)
+                {
+                    ResetValorantWatch();
+                    _ = RestoreDisplayMode(Localization.T("Màn hình đã trở về cấu hình gốc.", "Display returned to original configuration."));
+                }
+            }
+            else if (!displayBusy)
+            {
+                ResetValorantWatch();
+            }
+        }
+        if (!IsVisible && !childStateChanged)
+            return;
+        Refresh(pollTargetWindow: oneSecondElapsed && IsVisible && IsPlayTogetherTabActive());
+    }
+
+    void Refresh(bool pollTargetWindow = true)
+    {
+        bool shouldPollPt = pollTargetWindow && IsPlayTogetherTabActive() && (IsVisible || (!startInTray && !IsLoaded && hwnd != 0));
+        RefreshPlayTogether(shouldPollPt);
+        RefreshValorant();
+        RefreshHeaderPill();
+        RefreshHotkeyFooter();
+        RefreshTray();
+        UpdateTimerCadence();
+    }
+
+    void RefreshHeaderPill()
+    {
+        if (viewportChild != null)
+        {
+            HeaderSessionPill.Visibility = Visibility.Visible;
+            HeaderSessionPill.Background = PillActiveBg;
+            HeaderSessionPill.BorderBrush = PillActiveBorder;
+            HeaderSessionDot.Fill = DotActive;
+            HeaderSessionText.Foreground = PillActiveText;
+            HeaderSessionText.Text = $"PT · {appliedPtLabel ?? Localization.T("Đang bật", "Active")}";
+        }
+        else if (displayChild != null)
+        {
+            HeaderSessionPill.Visibility = Visibility.Visible;
+            if (!displayConfirmed)
+            {
+                HeaderSessionPill.Background = PillWarnBg;
+                HeaderSessionPill.BorderBrush = PillWarnBorder;
+                HeaderSessionDot.Fill = DotWarn;
+                HeaderSessionText.Foreground = PillWarnText;
+            }
+            else
+            {
+                HeaderSessionPill.Background = PillActiveBg;
+                HeaderSessionPill.BorderBrush = PillActiveBorder;
+                HeaderSessionDot.Fill = DotActive;
+                HeaderSessionText.Foreground = PillActiveText;
+            }
+            HeaderSessionText.Text = $"VAL · {appliedValCompactLabel ?? Localization.T("Đang bật", "Active")}";
+        }
+        else
+        {
+            HeaderSessionPill.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    void RefreshPlayTogether(bool pollTargetWindow)
+    {
+        string state = StateText.Text;
+        string detail = DetailText.Text;
+        Brush dot = StatusDot.Fill, cardBorder = StatusCard.BorderBrush;
+
+        if (viewportBusy)
+        {
+            (state, detail) = (
+                Localization.T("Đang xử lý…", "Working…"),
+                Localization.T("Đang kiểm tra và cập nhật cửa sổ game.", "Checking and updating the game window."));
+            (dot, cardBorder) = (DotWarn, CardBorder);
+        }
+        else if (viewportChild != null)
+        {
+            (state, detail) = (
+                Localization.T("Khung rộng đang bật", "Wide view active"),
+                Localization.T("Bấm Khôi phục để trở về khung lúc đầu.", "Click Restore to return to the original window."));
+            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+        }
+        else if (displayChild != null || displayBusy)
+        {
+            (state, detail) = (
+                Localization.T("Đang dùng chế độ Valorant", "Valorant display mode active"),
+                Localization.T("Hãy khôi phục màn hình ở tab Valorant trước khi bật khung rộng.", "Restore the display in the Valorant tab before enabling wide view."));
+            (dot, cardBorder) = (DotWarn, CardBorder);
+        }
+        else if (pollTargetWindow || string.IsNullOrEmpty(state))
+        {
+            (state, detail) = (
+                Localization.T("Chưa thấy game", "Game not found"),
+                Localization.T("Mở Play Together ở chế độ cửa sổ, rồi bật khung rộng.", "Open Play Together in windowed mode, then enable wide view."));
+            (dot, cardBorder) = (DotMuted, CardBorder);
+            try
+            {
+                nint target = ViewportSession.FindTarget().Hwnd;
+                if (target != 0)
+                {
+                    bool minimized = Native.IsIconic(target);
+                    (state, detail) = minimized
+                        ? (Localization.T("Game đang thu nhỏ", "Game is minimized"),
+                           Localization.T("Mở lại cửa sổ game trước khi bật khung rộng.", "Restore the game window before enabling wide view."))
+                        : (Localization.T("Khung bình thường", "Normal window"),
+                           Localization.T("Đã tìm thấy game. Có thể bật khung rộng.", "Game found. Ready to enable wide view."));
+                    dot = minimized ? DotWarn : DotReady;
+                }
+            }
+            catch (Exception ex) { detail = Localization.TranslateKnownMessage(ex.Message) ?? ex.Message; }
+        }
+
+        if (viewportError != null)
+        {
+            (state, detail) = (
+                viewportChild != null
+                    ? Localization.T("Cần khôi phục cửa sổ", "Window restore needed")
+                    : Localization.T("Cần kiểm tra", "Check required"),
+                Localization.TranslateKnownMessage(viewportError) ?? viewportError);
+            (dot, cardBorder) = (DotError, ErrorCardBorder);
+        }
+
+        bool changed = StateText.Text != state || DetailText.Text != detail;
+        StateText.Text = state;
+        DetailText.Text = detail;
+        DetailText.ToolTip = detail;
+        StatusDot.Fill = dot;
+        StatusCard.BorderBrush = cardBorder;
+        if (changed) UIElementAutomationPeer.CreatePeerForElement(DetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+
+        ToggleButton.Content = viewportChild == null
+            ? Localization.T("_Bật khung rộng", "_Enable wide view")
+            : Localization.T("_Tắt khung rộng", "_Disable wide view");
+        ToggleButton.Background = viewportChild == null ? PrimaryBg : ActiveBg;
+        ToggleButton.BorderBrush = viewportChild == null ? PrimaryBorder : ActiveBorder;
+        ToggleButton.IsEnabled = !viewportBusy && !displayBusy && displayChild == null && (viewportChild != null || canRestore);
+        RestoreButton.IsEnabled = !viewportBusy && viewportChild != null;
+
+        if (pollTargetWindow && viewportChild == null && !viewportBusy)
+        {
+            var (mw, mh) = ViewportSession.DetectMonitorSize(hwnd);
+            if (mw != ptMonitorW || mh != ptMonitorH)
+                ApplyPresetLabels(mw, mh);
+        }
+
+        bool canEditSize = !viewportBusy && viewportChild == null;
+        WidthInput.IsEnabled = canEditSize;
+        HeightInput.IsEnabled = canEditSize;
+        Preset64x9.IsEnabled = canEditSize;
+        Preset16x3.IsEnabled = canEditSize;
+        Preset32x9.IsEnabled = canEditSize;
+    }
+
+    void RefreshValorant()
+    {
+        bool showConfirm = displayChild != null && !displayConfirmed;
+        ValConfirmBanner.Visibility = showConfirm ? Visibility.Visible : Visibility.Collapsed;
+        if (showConfirm && displayConfirmDeadline != null)
+        {
+            int remaining = Math.Max(0, DisplayModeSession.ConfirmTimeoutSeconds - (int)displayConfirmDeadline.Elapsed.TotalSeconds);
+            ValCountdownText.Text = Localization.T(
+                $"Giữ cấu hình mới? Tự hoàn tác sau {remaining}s",
+                $"Keep new display mode? Reverting in {remaining}s");
+        }
+        ValConfirmButton.IsEnabled = showConfirm && !displayBusy;
+        ValRevertButton.IsEnabled = showConfirm && !displayBusy;
+
+        string state, detail;
+        Brush dot = DotMuted, cardBorder = CardBorder;
+        if (displayBusy)
+        {
+            (state, detail) = (
+                Localization.T("Đang xử lý…", "Working…"),
+                Localization.T("Đang chuyển đổi và xác minh chế độ màn hình.", "Switching and verifying display mode."));
+            dot = DotWarn;
+        }
+        else if (displayChild != null && !displayConfirmed)
+        {
+            (state, detail) = (
+                Localization.T($"Chờ xác nhận ({appliedValLabel})", $"Awaiting confirmation ({appliedValLabel})"),
+                Localization.T("Bấm Giữ cấu hình trong 15 giây, nếu không màn hình sẽ tự hoàn tác.", "Click Keep changes within 15 seconds, or the display will revert automatically."));
+            (dot, cardBorder) = (DotWarn, WarnCardBorder);
+        }
+        else if (displayChild != null)
+        {
+            (state, detail) = (
+                Localization.T($"Đang bật {appliedValLabel}", $"Active: {appliedValLabel}"),
+                Localization.T($"Bấm Khôi phục hoặc {restoreBinding.CanonicalText} để trở về màn hình gốc.", $"Click Restore or press {restoreBinding.CanonicalText} to return to the original display."));
+            (dot, cardBorder) = (DotActive, ActiveCardBorder);
+        }
+        else if (viewportChild != null || viewportBusy)
+        {
+            (state, detail) = (
+                Localization.T("Đang dùng Play Together", "Play Together active"),
+                Localization.T("Hãy khôi phục khung rộng Play Together trước khi đổi màn hình Valorant.", "Restore Play Together wide view before switching Valorant display mode."));
+            dot = DotWarn;
+        }
+        else if (lastScan is not { Ok: true })
+        {
+            (state, detail) = (
+                Localization.T("Không thể áp dụng", "Cannot apply"),
+                Localization.TranslateKnownMessage(lastScan?.Error) ?? Localization.T("Hãy bấm Quét màn hình để kiểm tra.", "Click Scan displays to check."));
+            (dot, cardBorder) = (DotError, ErrorCardBorder);
+        }
+        else if (displayNoticeKind == DisplayNoticeKind.AutoRevertTimeout)
+        {
+            (state, detail) = (
+                Localization.T("Đã tự hoàn tác về màn hình gốc", "Reverted to original display"),
+                Localization.T("Hết thời gian xác nhận 15 giây; màn hình đã tự hoàn tác về cấu hình gốc.", "15-second confirmation timed out; display reverted to original mode."));
+            dot = DotWarn;
+        }
+        else if (displayNoticeKind == DisplayNoticeKind.AutoRestoreOnExit)
+        {
+            (state, detail) = (
+                Localization.T("Đã tự khôi phục sau khi Valorant thoát", "Auto-restored after Valorant exited"),
+                Localization.T("Màn hình đã trở về cấu hình gốc.", "Display returned to original configuration."));
+            dot = DotReady;
+        }
+        else if (displayNotice != null)
+        {
+            (state, detail) = (
+                displayNoticeTitle ?? Localization.T("Đã tự hoàn tác về màn hình gốc", "Reverted to original display"),
+                Localization.TranslateKnownMessage(displayNotice) ?? displayNotice);
+            dot = displayNoticeTitle != null ? DotReady : DotWarn;
+        }
+        else
+        {
+            (state, detail) = (
+                Localization.T("Sẵn sàng", "Ready"),
+                Localization.T("Chọn độ phân giải 4:3 / 5:4 và Hz cao nhất rồi bấm Áp dụng.", "Pick a 4:3 / 5:4 resolution and highest Hz, then click Apply."));
+            dot = DotReady;
+        }
+
+        if (displayError != null)
+        {
+            (state, detail) = (
+                displayChild != null
+                    ? Localization.T("Cần khôi phục màn hình", "Display restore needed")
+                    : Localization.T("Cần kiểm tra", "Check required"),
+                Localization.TranslateKnownMessage(displayError) ?? displayError);
+            (dot, cardBorder) = (DotError, ErrorCardBorder);
+        }
+
+        bool changed = ValStateText.Text != state || ValDetailText.Text != detail;
+        ValStateText.Text = state;
+        ValDetailText.Text = detail;
+        ValDetailText.ToolTip = detail;
+        ValStatusDot.Fill = dot;
+        ValStatusCard.BorderBrush = cardBorder;
+        if (changed) UIElementAutomationPeer.CreatePeerForElement(ValDetailText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+
+        bool canSelect = !displayBusy && displayChild == null && lastScan is { Ok: true };
+        ScanDisplayButton.IsEnabled = !displayBusy && displayChild == null;
+        ValMonitorCombo.IsEnabled = canSelect && ValMonitorCombo.Items.Count >= 2;
+        ValResCombo.IsEnabled = canSelect && ValResCombo.Items.Count > 0;
+        ValHzCombo.IsEnabled = canSelect && ValHzCombo.Items.Count > 0;
+        ValApplyButton.IsEnabled = canSelect && !viewportBusy && viewportChild == null && canRestore
+            && ValResCombo.SelectedItem != null && ValHzCombo.SelectedItem != null;
+        ValRestoreButton.IsEnabled = !displayBusy && displayChild != null;
+
+        ValCompareOrigRun.Text = origValWidth > 0 ? $"{origValWidth}×{origValHeight} · {origValHz} Hz" : "--";
+        ValCompareTargetRun.Text = ValResCombo.SelectedItem is ResComboItem selRes && ValHzCombo.SelectedItem is HzComboItem selHz
+            ? $"{selRes.Option.Width}×{selRes.Option.Height} · {selHz.Hz} Hz ({selRes.Option.AspectLabel})"
+            : "--";
+    }
+
+    void RefreshHotkeyFooter()
+    {
+        RenderHotkeyButton(EditToggleHotkeyButton, ToggleHotkeyContent, toggleBinding,
+            recordingHotkey == HotkeyTarget.Toggle, canToggle, FooterToggleLabel.Text);
+        RenderHotkeyButton(EditRestoreHotkeyButton, RestoreHotkeyContent, restoreBinding,
+            recordingHotkey == HotkeyTarget.Restore, canRestore, FooterRestoreLabel.Text);
+
+        string? warning = hotkeyValidationWarning;
+        if (warning == null)
+        {
+            if (!canRestore && !canToggle)
+            {
+                warning = Localization.T(
+                    $"Phím tắt {toggleBinding.CanonicalText} và {restoreBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
+                    $"Shortcuts {toggleBinding.CanonicalText} and {restoreBinding.CanonicalText} are in use by another app. Click a shortcut above to change it.");
+            }
+            else if (!canRestore)
+            {
+                warning = Localization.T(
+                    $"Phím tắt khôi phục {restoreBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
+                    $"Restore shortcut {restoreBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
+            }
+            else if (!canToggle)
+            {
+                warning = Localization.T(
+                    $"Phím tắt {toggleBinding.CanonicalText} đang bị ứng dụng khác dùng. Bạn vẫn dùng được nút bấm, hoặc bấm vào phím tắt ở trên để đổi.",
+                    $"Shortcut {toggleBinding.CanonicalText} is in use by another app. UI buttons still work, or click the shortcut above to change it.");
+            }
+        }
+
+        if (warning != null)
+        {
+            HotkeyWarningText.Text = warning;
+            HotkeyWarningBanner.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            HotkeyWarningText.Text = "";
+            HotkeyWarningBanner.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    void RenderHotkeyButton(Button button, StackPanel container, HotkeyBinding binding, bool isRecording, bool isRegistered, string actionLabel)
+    {
+        container.Children.Clear();
+        if (isRecording)
+        {
+            string prompt = Localization.T("Nhấn tổ hợp phím... (Esc)", "Press shortcut... (Esc)");
+            container.Children.Add(new Border
+            {
+                Background = HotkeyRecordBg,
+                BorderBrush = HotkeyRecordBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(7, 2, 7, 2),
+                Child = new TextBlock
+                {
+                    Text = prompt,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = HotkeyRecordText
+                }
+            });
+            button.BorderBrush = HotkeyRecordBorder;
+            button.ToolTip = prompt;
+            AutomationProperties.SetName(button, prompt);
+            return;
+        }
+
+        var keycapStyle = (Style)FindResource("Keycap");
+        var keycapTextStyle = (Style)FindResource("KeycapText");
+        string[] keycaps = binding.Keycaps;
+        for (int i = 0; i < keycaps.Length; i++)
+        {
+            var border = new Border
+            {
+                Style = keycapStyle,
+                Child = new TextBlock { Style = keycapTextStyle, Text = keycaps[i] }
+            };
+            if (i == keycaps.Length - 1)
+                border.Margin = new Thickness(0);
+            if (!isRegistered)
+                border.BorderBrush = HotkeyWarnBorder;
+            container.Children.Add(border);
+        }
+
+        button.BorderBrush = isRegistered ? Brushes.Transparent : HotkeyWarnBorder;
+        button.ToolTip = Localization.T("Bấm để đổi phím tắt", "Click to change shortcut");
+        AutomationProperties.SetName(button, $"{binding.CanonicalText} — {actionLabel}");
+    }
+
+    void RefreshTray()
+    {
+        string toggleAction;
+        if (viewportChild != null)
+        {
+            toggleAction = Localization.T("Tắt khung rộng", "Disable wide view");
+            trayToggleItem.Enabled = !viewportBusy;
+            trayRestoreItem.Enabled = !viewportBusy;
+            trayIcon.Text = Localization.T("PT ViewScale · Khung rộng đang bật", "PT ViewScale · Wide view active");
+        }
+        else if (displayChild != null)
+        {
+            toggleAction = Localization.T("Khôi phục màn hình", "Restore display");
+            trayToggleItem.Enabled = !displayBusy;
+            trayRestoreItem.Enabled = !displayBusy;
+            trayIcon.Text = Localization.T("PT ViewScale · Màn hình Valorant đang bật", "PT ViewScale · Valorant display active");
+        }
+        else
+        {
+            bool onVal = ModeTabs.SelectedIndex == 1;
+            toggleAction = onVal
+                ? Localization.T("Áp dụng màn hình Valorant", "Apply Valorant display")
+                : Localization.T("Bật khung rộng", "Enable wide view");
+            trayToggleItem.Enabled = onVal ? ValApplyButton.IsEnabled : ToggleButton.IsEnabled;
+            trayRestoreItem.Enabled = false;
+            trayIcon.Text = "PT ViewScale";
+        }
+        trayToggleItem.Text = $"{toggleAction} ({toggleBinding.CanonicalText})";
+        trayRestoreItem.Text = $"{Localization.T("Khôi phục", "Restore")} ({restoreBinding.CanonicalText})";
+    }
+
+    void DropViewportChild()
+    {
+        if (viewportChild == null) return;
+        try { viewportChild.StandardInput.Close(); }
+        catch (IOException) { }
+        viewportChild.Dispose();
+        viewportChild = null;
+        appliedPtLabel = null;
+    }
+
+    void DropDisplayChild()
+    {
+        if (displayChild == null) return;
+        try { displayChild.StandardInput.Close(); }
+        catch (IOException) { }
+        displayChild.Dispose();
+        displayChild = null;
+        displayConfirmed = false;
+        displayConfirmDeadline = null;
+        activeValDeviceName = null;
+        appliedValLabel = null;
+        appliedValCompactLabel = null;
+        ResetValorantWatch();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (allowClose) return;
+        if (!forceExit && MinimizeToTrayCheck.IsChecked == true)
+        {
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+        if (!viewportBusy && viewportChild == null && !displayBusy && displayChild == null) return;
+        e.Cancel = true;
+        closeAfterRestore = true;
+        if (viewportBusy) viewportRestorePending = true;
+        else if (viewportChild != null) _ = ChangeViewport(restoreOnly: true);
+        if (displayBusy) displayRestorePending = true;
+        else if (displayChild != null) _ = RestoreDisplayMode();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        timer.Stop();
+        showWaitHandle?.Unregister(null);
+        trayIcon.Visible = false;
+        trayIcon.Dispose();
+        trayMenu.Dispose();
+        appIcon?.Dispose();
+        if (canRestore) Native.UnregisterHotKey(hwnd, RestoreHotkey);
+        if (canToggle) Native.UnregisterHotKey(hwnd, ToggleHotkey);
+        DropViewportChild();
+        DropDisplayChild();
+        AppLogger.Info("Exiting PT ViewScale");
+        base.OnClosed(e);
+    }
+}

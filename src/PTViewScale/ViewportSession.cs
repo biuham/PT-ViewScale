@@ -1,0 +1,497 @@
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Windows.Input;
+
+readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string CanonicalText)
+{
+    internal const uint ModAlt = 0x0001;
+    internal const uint ModControl = 0x0002;
+    internal const uint ModShift = 0x0004;
+    internal const uint ModNoRepeat = 0x4000;
+    internal const string DefaultToggleText = "Ctrl+Alt+Z";
+    internal const string DefaultRestoreText = "Ctrl+Alt+R";
+
+    internal static readonly HotkeyBinding DefaultToggle = new(ModControl | ModAlt, 'Z', DefaultToggleText);
+    internal static readonly HotkeyBinding DefaultRestore = new(ModControl | ModAlt, 'R', DefaultRestoreText);
+
+    internal uint RegisterModifiers => Modifiers | ModNoRepeat;
+
+    internal string[] Keycaps
+    {
+        get
+        {
+            var parts = new List<string>(4);
+            if ((Modifiers & ModControl) != 0) parts.Add("Ctrl");
+            if ((Modifiers & ModAlt) != 0) parts.Add("Alt");
+            if ((Modifiers & ModShift) != 0) parts.Add("Shift");
+            parts.Add(FormatKey(VirtualKey));
+            return [.. parts];
+        }
+    }
+
+    internal static bool TryParse(string? text, out HotkeyBinding binding)
+    {
+        binding = default;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var tokens = text.Split('+', StringSplitOptions.TrimEntries);
+        if (tokens.Length < 2 || tokens.Any(string.IsNullOrEmpty)) return false;
+
+        uint mods = 0;
+        uint vk = 0;
+        foreach (string token in tokens)
+        {
+            if (token.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) || token.Equals("Control", StringComparison.OrdinalIgnoreCase))
+            {
+                if ((mods & ModControl) != 0) return false;
+                mods |= ModControl;
+            }
+            else if (token.Equals("Alt", StringComparison.OrdinalIgnoreCase))
+            {
+                if ((mods & ModAlt) != 0) return false;
+                mods |= ModAlt;
+            }
+            else if (token.Equals("Shift", StringComparison.OrdinalIgnoreCase))
+            {
+                if ((mods & ModShift) != 0) return false;
+                mods |= ModShift;
+            }
+            else
+            {
+                if (vk != 0 || !TryParseKeyToken(token, out vk)) return false;
+            }
+        }
+
+        if (mods == 0 || vk == 0) return false;
+        binding = Create(mods, vk);
+        return true;
+    }
+
+    internal static bool IsModifierKey(Key key) =>
+        key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+            or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin or Key.System;
+
+    internal static bool TryFromWpfKey(Key key, ModifierKeys modifiers, out HotkeyBinding binding)
+    {
+        binding = default;
+        if ((modifiers & ModifierKeys.Windows) != 0) return false;
+
+        uint mods = 0;
+        if ((modifiers & ModifierKeys.Control) != 0) mods |= ModControl;
+        if ((modifiers & ModifierKeys.Alt) != 0) mods |= ModAlt;
+        if ((modifiers & ModifierKeys.Shift) != 0) mods |= ModShift;
+        if (mods == 0) return false;
+
+        uint vk = key switch
+        {
+            >= Key.A and <= Key.Z => (uint)('A' + (key - Key.A)),
+            >= Key.D0 and <= Key.D9 => (uint)('0' + (key - Key.D0)),
+            >= Key.F1 and <= Key.F12 => (uint)(0x70 + (key - Key.F1)),
+            _ => 0
+        };
+        if (vk == 0) return false;
+
+        binding = Create(mods, vk);
+        return true;
+    }
+
+    internal static (HotkeyBinding Toggle, HotkeyBinding Restore) NormalizePair(string? toggleText, string? restoreText)
+    {
+        var toggle = TryParse(toggleText, out var parsedToggle) ? parsedToggle : DefaultToggle;
+        var restore = TryParse(restoreText, out var parsedRestore) ? parsedRestore : DefaultRestore;
+        if (toggle.Modifiers == restore.Modifiers && toggle.VirtualKey == restore.VirtualKey)
+        {
+            if (toggle.CanonicalText == DefaultRestoreText)
+                toggle = DefaultToggle;
+            else
+                restore = DefaultRestore;
+        }
+        return (toggle, restore);
+    }
+
+    static HotkeyBinding Create(uint mods, uint vk)
+    {
+        var parts = new List<string>(4);
+        if ((mods & ModControl) != 0) parts.Add("Ctrl");
+        if ((mods & ModAlt) != 0) parts.Add("Alt");
+        if ((mods & ModShift) != 0) parts.Add("Shift");
+        parts.Add(FormatKey(vk));
+        return new HotkeyBinding(mods, vk, string.Join('+', parts));
+    }
+
+    static bool TryParseKeyToken(string token, out uint vk)
+    {
+        vk = 0;
+        if (token.Length == 1)
+        {
+            char c = char.ToUpperInvariant(token[0]);
+            if (c is >= 'A' and <= 'Z' or >= '0' and <= '9')
+            {
+                vk = c;
+                return true;
+            }
+            return false;
+        }
+        if ((token[0] == 'F' || token[0] == 'f') && int.TryParse(token[1..], out int fn) && fn is >= 1 and <= 12)
+        {
+            vk = (uint)(0x70 + fn - 1);
+            return true;
+        }
+        return false;
+    }
+
+    static string FormatKey(uint vk) => vk switch
+    {
+        >= 'A' and <= 'Z' => ((char)vk).ToString(),
+        >= '0' and <= '9' => ((char)vk).ToString(),
+        >= 0x70 and <= 0x7B => $"F{vk - 0x70 + 1}",
+        _ => "?"
+    };
+}
+
+static class ViewportSession
+{
+#if VIEWPORT_FIXTURE
+    const string TargetProcess = "PTViewScale.POC";
+    const string TargetClass = SelfResizeVerifier.FixtureClassName;
+    const string InstanceSuffix = ".Fixture";
+#else
+    const string TargetProcess = "PlayTogether";
+    const string TargetClass = "UnityWndClass";
+    const string InstanceSuffix = "";
+#endif
+
+    internal const string UiLock = @"Local\PTViewScale.UI" + InstanceSuffix;
+    internal const string ShowEventName = @"Local\PTViewScale.Show" + InstanceSuffix;
+    const string SessionLock = @"Local\PTViewScale.Viewport" + InstanceSuffix;
+    internal const string ChildArgument = "--viewport-watchdog";
+    internal const int DefaultWidth = 2560, DefaultHeight = 360, MinWidth = 640, MinHeight = 200;
+    internal static string MissingTarget => Localization.T("Chưa tìm thấy cửa sổ Play Together.", "Play Together window not found.");
+
+    internal sealed record Reply(bool Active, string? Error = null);
+    internal sealed record SavedSettings(
+        int Width = DefaultWidth,
+        int Height = DefaultHeight,
+        bool MinimizeToTray = true,
+        int ValWidth = 0,
+        int ValHeight = 0,
+        int ValHz = 0,
+        bool? ValAutoRestoreOnExit = true,
+        bool StartWithWindows = false,
+        string? ValDeviceName = null,
+        string? Language = null,
+        string? ToggleHotkey = null,
+        string? RestoreHotkey = null);
+
+    static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
+    static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
+
+    internal static (int Width, int Height) ComputePreset(int monitorWidth, int widthRatio, int heightRatio)
+    {
+        int w = Math.Clamp(monitorWidth, MinWidth, 7680);
+        int h = (int)Math.Round(w * (double)heightRatio / widthRatio / 2.0, MidpointRounding.AwayFromZero) * 2;
+        h = Math.Clamp(h, MinHeight, Math.Min(w, 4320));
+        if (h % 2 != 0) h = Math.Max(MinHeight, h - 1);
+        return (w, h);
+    }
+
+    internal static (int Width, int Height) DetectMonitorSize(nint fallbackHwnd = 0)
+    {
+        nint targetHwnd = 0;
+        try { targetHwnd = FindTarget().Hwnd; }
+        catch { }
+        nint queryHwnd = targetHwnd != 0 ? targetHwnd : fallbackHwnd;
+        nint monitor = Native.MonitorFromWindow(queryHwnd, queryHwnd != 0 ? 2u : 1u);
+        if (monitor != 0)
+        {
+            var info = new Native.MonitorInfo { cbSize = Marshal.SizeOf<Native.MonitorInfo>() };
+            if (Native.GetMonitorInfo(monitor, ref info))
+            {
+                int w = info.monitor.Right - info.monitor.Left;
+                int h = info.monitor.Bottom - info.monitor.Top;
+                if (w > 0 && h > 0) return (w, h);
+            }
+        }
+        var primary = System.Windows.Forms.Screen.PrimaryScreen?.Bounds;
+        return primary is { Width: > 0, Height: > 0 } ? (primary.Value.Width, primary.Value.Height) : (DefaultWidth, 1440);
+    }
+
+    internal static string? ValidateSize(int width, int height)
+    {
+        if (width < MinWidth || height < MinHeight)
+            return Localization.T($"Kích thước tối thiểu là {MinWidth} × {MinHeight}.", $"Minimum size is {MinWidth} × {MinHeight}.");
+        if (width < height)
+            return Localization.T("Chiều rộng phải lớn hơn hoặc bằng chiều cao.", "Width must be greater than or equal to height.");
+        if (width > 7680 || height > 4320)
+            return Localization.T("Kích thước vượt quá giới hạn hỗ trợ.", "Size exceeds supported limits.");
+        return null;
+    }
+
+    internal static SavedSettings LoadSettings(int defaultWidth = DefaultWidth, int defaultHeight = DefaultHeight)
+    {
+        try
+        {
+            if (File.Exists(SettingsPath))
+            {
+                var saved = JsonSerializer.Deserialize<SavedSettings>(File.ReadAllText(SettingsPath));
+                if (saved != null)
+                {
+                    bool valid = ValidateSize(saved.Width, saved.Height) == null;
+                    string lang = Localization.NormalizeLanguage(saved.Language);
+                    var (toggle, restore) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
+                    return saved with
+                    {
+                        Width = valid ? saved.Width : defaultWidth,
+                        Height = valid ? saved.Height : defaultHeight,
+                        Language = lang,
+                        ToggleHotkey = toggle.CanonicalText,
+                        RestoreHotkey = restore.CanonicalText
+                    };
+                }
+            }
+        }
+        catch { }
+        return new SavedSettings(
+            Width: defaultWidth,
+            Height: defaultHeight,
+            Language: Localization.DefaultLanguage,
+            ToggleHotkey: HotkeyBinding.DefaultToggleText,
+            RestoreHotkey: HotkeyBinding.DefaultRestoreText);
+    }
+
+    internal static void SaveSettings(SavedSettings settings)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppDataFolder);
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings));
+        }
+        catch { }
+    }
+
+    internal static (nint Hwnd, uint Pid) FindTarget()
+    {
+        var matches = new List<(nint, uint)>();
+        var processes = Process.GetProcessesByName(TargetProcess);
+        try
+        {
+            var ids = processes.Select(process => (uint)process.Id).ToHashSet();
+            if (!Native.EnumWindows((hwnd, _) =>
+            {
+                if (Native.IsWindowVisible(hwnd) && Native.GetWindowThreadProcessId(hwnd, out uint pid) != 0
+                    && ids.Contains(pid) && Native.GetWindowClassName(hwnd) == TargetClass)
+                    matches.Add((hwnd, pid));
+                return true;
+            }, 0)) throw Native.Failure("EnumWindows failed");
+        }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
+        }
+
+        return matches.Count switch
+        {
+            0 => (0, 0),
+            1 => matches[0],
+            _ => throw new InvalidOperationException(Localization.T(
+                "Tìm thấy nhiều cửa sổ Play Together. Hãy chỉ mở một cửa sổ.",
+                "Multiple Play Together windows found. Keep only one window open."))
+        };
+    }
+
+    internal static Process StartChild()
+    {
+        var start = new ProcessStartInfo(Environment.ProcessPath!)
+        {
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            CreateNoWindow = true
+        };
+        if (Path.GetFileName(start.FileName).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
+        start.ArgumentList.Add(ChildArgument);
+        return Process.Start(start) ?? throw new InvalidOperationException(Localization.T(
+            "Không khởi động được tiến trình khôi phục.",
+            "Unable to start restore watchdog process."));
+    }
+
+    internal static async Task<Reply> Request(Process child, string command)
+    {
+        await child.StandardInput.WriteLineAsync(command);
+        await child.StandardInput.FlushAsync();
+        string line = await child.StandardOutput.ReadLineAsync()
+            ?? throw new IOException(Localization.T("Tiến trình khôi phục đã dừng.", "Restore watchdog process stopped."));
+        return JsonSerializer.Deserialize<Reply>(line) ?? throw new IOException(Localization.T(
+            "Phản hồi khôi phục không hợp lệ.",
+            "Invalid restore watchdog response."));
+    }
+
+    internal static int RunChild()
+    {
+        if (!Console.IsInputRedirected || !Console.IsOutputRedirected) return 2;
+        Localization.SetLanguage(LoadSettings().Language);
+        string? line = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(line)) return 2;
+        int width = DefaultWidth, height = DefaultHeight;
+        var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts[0] != "apply") return 2;
+        if (parts.Length == 3)
+        {
+            if (!int.TryParse(parts[1], out width) || !int.TryParse(parts[2], out height)) return 2;
+        }
+        else if (parts.Length != 1) return 2;
+
+        Console.OutputEncoding = Encoding.UTF8;
+        using var sessionLock = new Mutex(true, SessionLock, out bool acquired);
+        if (!acquired)
+        {
+            Send(new Reply(false, Localization.T(
+                "Một phiên khung rộng đang chạy hoặc đang khôi phục.",
+                "Another wide-view session is running or restoring.")));
+            return 2;
+        }
+
+        try { return RunSession(width, height); }
+        finally { sessionLock.ReleaseMutex(); }
+    }
+
+    static int RunSession(int width, int height)
+    {
+        SelfResizeVerifier.WindowSnapshot? original = null;
+        SelfResizeVerifier.EnvironmentPreflight? environment = null;
+        nint hwnd = 0;
+        bool dirty = false;
+        try
+        {
+            Reply reply;
+            try
+            {
+                if (ValidateSize(width, height) is { } sizeError)
+                    throw new InvalidOperationException(sizeError);
+                (hwnd, uint pid) = FindTarget();
+                if (hwnd == 0) throw new InvalidOperationException(MissingTarget);
+                string start = Native.TryGetProcessStartTimeUtc(pid)
+                    ?? throw new InvalidOperationException(Localization.T(
+                        "Không xác minh được danh tính cửa sổ game.",
+                        "Unable to verify game window identity."));
+                environment = SelfResizeVerifier.CaptureAndValidatePreflight();
+                if (environment.CurrentMode.Width < width || environment.CurrentMode.Height < height)
+                    throw new InvalidOperationException(Localization.T(
+                        $"Màn hình hiện tại ({environment.CurrentMode.Width}×{environment.CurrentMode.Height}) nhỏ hơn khung {width}×{height}.",
+                        $"Current display ({environment.CurrentMode.Width}×{environment.CurrentMode.Height}) is smaller than {width}×{height}."));
+                original = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass);
+                if (original.Placement.ShowCmd != 1 || original.Client.Width == 0 || original.Client.Height == 0)
+                    throw new InvalidOperationException(Localization.T(
+                        "Hãy mở game ở chế độ cửa sổ bình thường rồi thử lại.",
+                        "Open the game in normal windowed mode and try again."));
+                EnsureResponsive(hwnd);
+                if (FindTarget() != (hwnd, pid) || SelfResizeVerifier.CaptureAndValidatePreflight() != environment
+                    || SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass) != original)
+                    throw new InvalidOperationException(Localization.T(
+                        "Cửa sổ hoặc màn hình đã thay đổi; hãy thử lại.",
+                        "Window or display changed; please try again."));
+
+                dirty = true;
+                GameProbeVerifier.ApplyCenteredBorderless(hwnd, original, width, height);
+                SelfResizeVerifier.FlushWindowMessages(hwnd);
+                var applied = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, start, environment, TargetClass);
+                if (applied.Client.Width != width || applied.Client.Height != height
+                    || applied.Style != (original.Style & ~SelfResizeVerifier.StripBorderlessStyle)
+                    || applied.ExStyle != (original.ExStyle & ~SelfResizeVerifier.StripBorderlessExStyle)
+                    || SelfResizeVerifier.CaptureAndValidatePreflight() != environment)
+                    throw new InvalidOperationException(Localization.T(
+                        $"Game hoặc màn hình không giữ được khung {width}×{height}.",
+                        $"Game or display did not keep {width}×{height}."));
+                reply = new Reply(true);
+            }
+            catch (Exception error)
+            {
+                string? rollback = TryRestore();
+                reply = new Reply(dirty, rollback == null ? error.Message : $"{error.Message}\n{rollback}");
+            }
+
+            Send(reply);
+            while (dirty && Console.ReadLine() == "restore")
+            {
+                string? error = TryRestore();
+                Send(new Reply(dirty, error));
+            }
+            return 0;
+        }
+        finally
+        {
+            // If the UI dies, its pipe closes. The writer owns the snapshot until rollback finishes.
+            if (dirty && TryRestore() is { } error)
+                LogRestoreError(error);
+        }
+
+        string? TryRestore()
+        {
+            if (!dirty) return null;
+            try
+            {
+                var baseline = original!;
+                if (!Native.IsWindow(hwnd) || Native.GetWindowThreadProcessId(hwnd, out uint pid) == 0
+                    || pid != baseline.Pid || Native.GetWindowClassName(hwnd) != baseline.ClassName)
+                {
+                    dirty = false;
+                    return null; // The original top-level window no longer exists.
+                }
+                string start = Native.TryGetProcessStartTimeUtc(pid)
+                    ?? throw new InvalidOperationException(Localization.T(
+                        "Không xác minh được tiến trình game để khôi phục.",
+                        "Unable to verify game process for restore."));
+                if (start != baseline.ProcessStartTimeUtc)
+                {
+                    dirty = false;
+                    return null;
+                }
+
+                var current = SelfResizeVerifier.CaptureAndValidatePreflight();
+                if (current != environment)
+                    throw new InvalidOperationException(Localization.T(
+                        "Cấu hình màn hình đã đổi. Hãy trả về cấu hình lúc bật rồi bấm Khôi phục.",
+                        "Display configuration changed. Return to the original display setup and click Restore."));
+                EnsureResponsive(hwnd);
+                GameProbeVerifier.RestoreWindowWithFallback(hwnd, baseline);
+                var restored = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, baseline.ProcessStartTimeUtc,
+                    current, baseline.ClassName);
+
+                // WPF_SETMINPOSITION is required for this field to affect placement.
+                if ((baseline.Placement.Flags & 1) == 0 && (restored.Placement.Flags & 1) == 0)
+                    restored = restored with { Placement = restored.Placement with { MinPosition = baseline.Placement.MinPosition } };
+                var differences = SelfResizeVerifier.CompareSnapshots(baseline, restored, current.CurrentMode,
+                    SelfResizeVerifier.ReadCurrentMode(current.AdapterDeviceName));
+                if (differences.Count != 0) throw new InvalidOperationException(string.Join("; ", differences));
+                dirty = false;
+                return null;
+            }
+            catch (Exception error)
+            {
+                return Localization.T($"Chưa khôi phục được cửa sổ: {error.Message}", $"Window not restored yet: {error.Message}");
+            }
+        }
+    }
+
+    static void EnsureResponsive(nint hwnd)
+    {
+        if (Native.SendMessageTimeoutW(hwnd, Native.WmNull, 0, 0, Native.SmtoAbortIfHung, 1000, out _) == 0)
+            throw new InvalidOperationException(Localization.T(
+                "Cửa sổ game không phản hồi; hãy thử lại khi game hoạt động.",
+                "Game window is not responding; try again when the game is active."));
+    }
+
+    static void Send(Reply reply) => Console.WriteLine(JsonSerializer.Serialize(reply));
+
+    static void LogRestoreError(string error)
+    {
+        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
+        Directory.CreateDirectory(folder);
+        File.AppendAllText(Path.Combine(folder, "recovery.log"), $"{DateTimeOffset.Now:O} {error}{Environment.NewLine}");
+    }
+}

@@ -1,0 +1,18 @@
+# Phase 00 — Đánh giá khả thi PT ViewScale
+
+**Gate A: PASS — nghiệm thu nghiên cứu và chốt phạm vi Console POC. Gate B: BLOCKED; hiệu quả viewport: UNTESTED.** Chưa có ảnh đối chứng chứng minh bản PC hiển thị thêm cảnh trên/dưới tại Plaza hoặc mê cung. Resize thường và Alt+Enter đã không đạt mục tiêu theo chủ dự án; chưa có số đo để phân biệt game khóa client, khóa viewport hay đổi projection.
+
+## Bằng chứng đã kiểm
+
+- [Nghiên cứu Win32 và rendering](RENDERING_RESEARCH.md): Microsoft Learn xác nhận có thể đọc/đổi mode và đo/sửa kích thước client bên ngoài bằng API Windows. Hotsampling chỉ giúp nếu game tự thích ứng với client mới. Game vẫn quyết định active viewport, projection và cảnh được vẽ.
+- [Audit repo](REPOSITORY_RESEARCH.md): tại các SHA đã ghi, SRWE, WindowSizer, DisplayProfileManager upstream và QuickRes có tệp MIT. `fake-fullscreen` chỉ ghi MIT trong README, không có tệp giấy phép ở cây commit đã kiểm. QuickRes ghi thêm “Do not sell” trong README; fork `exytral/DisplayProfileManager` có Commons Clause ở commit `e9e276337a05b0f478980cfe4a480ed5eff390bb`. Không chọn repo nền: mỗi repo đem thêm phụ thuộc, khoảng trống rollback hoặc điều kiện giấy phép không cần cho POC.
+- Trên máy Orca local, manifest `appmanifest_3198850.acf` ghi bản Steam AppID `3198850`, build `26807139`, `StateFlags=4`; thư mục cài tồn tại. [Steam EULA của Play Together](https://store.steampowered.com/eula/3198850_eula_0) §1 dẫn tới điều khoản dịch vụ riêng, §2(a) hạn chế sửa ứng dụng, §10(g) đề cập công cụ không được duyệt can thiệp hoạt động bình thường. [Chính sách HAEGIN](https://help-playtogether.haegin.kr/hc/en-us/articles/30710188672409-Management-Policy) có hạn chế liên quan. Với kênh VNG, [VNG/ToU/110926](https://policies.vnggames.vn/dieukhoanvngcorp.html) §VII.1(c)(v) hiện hành tại ngày rà soát 2026-11-26; bản [VNG/ToU/1226](https://policies.vnggames.com/dieukhoanvngcorp.html) hiệu lực từ 2026-12-07. **Test trong game: BLOCKED** vì chưa làm rõ điều khoản áp dụng thế nào cho phép đo dự kiến trong minigame.
+- Windows máy Orca hiện báo desktop `2560×1600 @ 75 Hz`; baseline chủ dự án yêu cầu là màn `2560×1440`. Kết quả mode/rollback của màn mục tiêu: **UNTESTED**. Chỉ đánh `UNSUPPORTED` cho ca thực sự không có mode được liệt kê/validate hoặc client bị từ chối/kẹp xuống kích thước khác. `dotnet --info` chỉ thấy runtime, chưa có SDK để build POC trên máy này.
+
+## POC đã chốt sau Gate A
+
+1. Console C# x64, đo read-only trên display/monitor và HWND do người vận hành xác định. Ghi current mode, mode do driver liệt kê, DPI, client/window rect và placement. Đối chiếu kích cỡ thực tế; chỉ thêm mức hỗ trợ nhiều màn hình nếu cần để phân biệt biến nhiễu.
+2. Trên app Win32 thử nghiệm, đo lần lượt client resize, borderless cùng kích thước client và thay đổi mode tạm được Windows xác nhận hỗ trợ. Kiểm chứng snapshot và restore bằng phép đo lại sau từng ca; nhánh ghi phải được kiểm cả timeout và thoát bất thường trước khi dùng trong game. Display mode là phương án sau khi thử cửa sổ có đo hoặc xác nhận client bị khóa.
+3. Khi điều kiện runtime và policy rõ, thu ảnh PNG A1/B/A2 cùng vị trí, hướng, zoom và camera collision; ghi active viewport và mốc tĩnh. Chấm riêng kết quả Plaza và mê cung. PASS chỉ khi ảnh B cho thấy vùng thế giới mới hữu ích đi qua mép trên/dưới, sau khi loại kéo giãn, crop/viền, HUD hoặc camera lệch; HUD/input vẫn dùng được, trạng thái A được phục hồi. Nếu chỉ Plaza đạt, kết quả mục tiêu mê cung vẫn chưa đạt.
+
+[Test plan](TEST_PLAN.md) tách Gate A, preflight/rollback Phase 0 và Gate B. Review chéo đã được xử lý trong ba tài liệu nguồn; Gate A PASS dựa trên audit ở commit cố định, tài liệu Win32 chính thức và phép thử có tiêu chí bác bỏ. Chưa có kiểm chứng runtime cho POC hoặc rollback.
