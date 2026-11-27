@@ -19,7 +19,7 @@
 
   <Border Margin="16" Background="#15191F" BorderBrush="#2B333E" BorderThickness="1" CornerRadius="14" Padding="24">
     <StackPanel>
-      <Border Background="#253649" BorderBrush="#7594B7" BorderThickness="1" CornerRadius="99" Padding="10,3" HorizontalAlignment="Center" Margin="0,0,0,12">
+      <Border Background="#253649" BorderBrush="#7594B7" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center" Margin="0,0,0,12">
         <TextBlock x:Name="BadgeText" Text="SAFETY ROLLBACK · 15S" FontSize="10.5" FontWeight="SemiBold" Foreground="#A8C5E5" />
       </Border>
 
@@ -35,7 +35,7 @@
       </Grid>
 
       <Border Background="#101318" BorderBrush="#242B35" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
-        <TextBlock x:Name="Summary" TextAlignment="Center" TextWrapping="Wrap" FontSize="13.5" FontFamily="Cascadia Mono, Consolas" Foreground="#E6ECF4" />
+        <TextBlock x:Name="Summary" TextAlignment="Center" TextWrapping="Wrap" FontSize="12.5" FontFamily="Cascadia Mono, Consolas" Foreground="#E6ECF4" />
       </Border>
 
       <TextBlock x:Name="Notice" Margin="0,0,0,20" Foreground="#A0AABA" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap" />
