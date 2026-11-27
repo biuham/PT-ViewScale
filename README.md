@@ -1,6 +1,23 @@
-# PT ViewScale
-
-[Tiếng Việt](#tiếng-việt) · [English](#english)
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="PT ViewScale Logo" width="88" height="88" />
+  <h1>PT ViewScale</h1>
+  <p><strong>Khung nhìn siêu rộng &amp; Màn hình béo cho Windows · Ultrawide Borderless &amp; True Stretched Utility</strong></p>
+  <p>
+    <a href="https://github.com/biuham/PT-ViewScale/releases/latest">
+      <img src="https://img.shields.io/github/v/release/biuham/PT-ViewScale?label=Release&amp;color=0284C7&amp;style=flat-square" alt="Latest Release" />
+    </a>
+    <img src="https://img.shields.io/badge/Platform-Windows%20x64-0E1B2B?style=flat-square" alt="Windows x64" />
+    <img src="https://img.shields.io/badge/.NET-10%20Portable-0E1B2B?style=flat-square" alt=".NET 10 Portable" />
+    <a href="LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-0E1B2B?style=flat-square" alt="MIT License" />
+    </a>
+  </p>
+  <p>
+    <a href="https://github.com/biuham/PT-ViewScale/releases/latest"><strong>Tải bản mới nhất / Download Latest</strong></a>
+    · <a href="#tiếng-việt">Tiếng Việt</a>
+    · <a href="#english">English</a>
+  </p>
+</div>
 
 Tiện ích Windows x64 gọn nhẹ giúp bật khung nhìn siêu rộng không viền cho **Play Together**, chuyển độ phân giải **True Stretched (4:3 / 5:4)** cho **Valorant**, và tùy chỉnh khung/màn hình cho **Game khác** bằng Win32 API chuẩn, kèm tiến trình watchdog tự khôi phục an toàn.
 
