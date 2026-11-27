@@ -98,18 +98,18 @@ static class Localization
         internal static string SettingsTooltip => T("Cài đặt", "Settings");
         internal static string SettingsTitle => T("Cài đặt", "Settings");
         internal static string SettingsBack => T("← Quay lại", "← Back");
-        internal static string SettingsGeneralHeader => T("CHUNG & HÀNH VI", "GENERAL & BEHAVIOR");
+        internal static string SettingsGeneralHeader => T("Chung", "General");
         internal static string SettingsTrayHint => T("Giữ ứng dụng chạy nền để dùng phím tắt nhanh", "Keep running in background for global hotkeys");
         internal static string SettingsStartupHint => T("Tự mở ở khay hệ thống khi đăng nhập Windows", "Launch minimized to tray on Windows sign-in");
         internal static string AnimationsToggle => T("Bật hiệu ứng chuyển cảnh mượt", "Enable smooth UI transitions");
         internal static string SettingsAnimHint => T("Hiệu ứng chuyển đổi mượt trong giao diện", "Smooth transitions across panels and previews");
         internal static string SettingsLanguageLabel => T("Ngôn ngữ hiển thị", "Display language");
         internal static string SettingsLanguageHint => T("Áp dụng ngay cho toàn bộ giao diện", "Applies immediately across the app");
-        internal static string SettingsHotkeysHeader => T("PHÍM TẮT TOÀN CỤC", "GLOBAL HOTKEYS");
+        internal static string SettingsHotkeysHeader => T("Phím tắt", "Keyboard Shortcuts");
         internal static string SettingsToolsHeader => T("CẬP NHẬT & CHẨN ĐOÁN", "UPDATES & DIAGNOSTICS");
-        internal static string SettingsUpdatesHeader => T("CẬP NHẬT PHẦN MỀM", "SOFTWARE UPDATES");
+        internal static string SettingsUpdatesHeader => T("Cập nhật", "Updates");
         internal static string SettingsUpdatesDesc => T("Kiểm tra bản phát hành mới nhất từ GitHub Releases.", "Check GitHub Releases for the latest version.");
-        internal static string SettingsDiagHeader => T("CHẨN ĐOÁN & NHẬT KÝ", "DIAGNOSTICS & LOGS");
+        internal static string SettingsDiagHeader => T("Chẩn đoán", "Diagnostics");
         internal static string SettingsDiagDesc => T("Xuất thông tin màn hình, GPU và nhật ký hoạt động để hỗ trợ xử lý lỗi.", "Export display, GPU, and runtime logs for troubleshooting.");
         internal static string SettingsCurrentVersionLabel => T("Phiên bản hiện tại", "Current version");
         internal static string OpenLogsButton => T("Mở thư mục log", "Open logs folder");
@@ -151,7 +151,7 @@ static class Localization
 
         internal static string ValCardTitle => "Valorant True Stretched";
         internal static string ValCardSubtitle => T("Đổi độ phân giải & tần số quét", "Display resolution & refresh rate");
-        internal static string ValGpuReadyPill => T("Sẵn sàng", "Ready");
+        internal static string ValGpuReadyPill => T("Hướng dẫn", "Setup guide");
         internal static string ValPreviewHeader => T("SO SÁNH HIỂN THỊ", "DISPLAY COMPARISON");
         internal static string ValStageNative => T("Màn hình gốc", "Native display");
         internal static string ValStageTarget => T("Độ phân giải mới", "Target resolution");

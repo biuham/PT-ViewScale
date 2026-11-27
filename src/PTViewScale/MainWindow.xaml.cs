@@ -950,10 +950,12 @@ public partial class MainWindow : Window
 
             PtPreviewBand.Width = layout.ViewportWidth;
             PtPreviewBand.Height = layout.ViewportHeight;
-            PtVisualLabel.VerticalAlignment = layout.LabelFitsInside ? VerticalAlignment.Center : VerticalAlignment.Top;
-            PtVisualRatioText.FontSize = layout.LabelFitsInside ? 20 : 14;
-            PtVisualSizeText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
-            PtVisualSubText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
+            bool fullStackFits = layout.ViewportHeight >= 60.0;
+            bool compactFits = layout.ViewportHeight >= 32.0;
+            PtVisualLabel.VerticalAlignment = VerticalAlignment.Center;
+            PtVisualRatioText.FontSize = fullStackFits ? 20 : (compactFits ? 14 : 11);
+            PtVisualSizeText.Visibility = compactFits ? Visibility.Visible : Visibility.Collapsed;
+            PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
             PtPreviewBand.Opacity = 1.0;
             PtVisualRatioText.Text = ratio;
             PtVisualSizeText.Text = $"{width} × {height}";

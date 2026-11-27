@@ -1248,9 +1248,9 @@
                                                   Stroke="#A8C5E5" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                   Fill="Transparent" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" />
                                             <TextBlock x:Name="ValGuideHeader" Grid.Column="1" Text="Trợ lý GPU Scaling" TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
-                                            <Border x:Name="ValGpuReadyPill" Grid.Column="2" Background="#102A27" BorderBrush="#2A6F68" BorderThickness="1"
+                                            <Border x:Name="ValGpuReadyPill" Grid.Column="2" Background="#1C150A" BorderBrush="#7A5522" BorderThickness="1"
                                                     CornerRadius="9" Padding="7,1.5" Margin="8,0,6,0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="ValGpuReadyPillText" Text="Sẵn sàng" FontSize="10" FontWeight="SemiBold" Foreground="#5EEAD4" />
+                                                <TextBlock x:Name="ValGpuReadyPillText" Text="Hướng dẫn" FontSize="10" FontWeight="SemiBold" Foreground="#F5B971" />
                                             </Border>
                                         </Grid>
                                     </Expander.Header>
