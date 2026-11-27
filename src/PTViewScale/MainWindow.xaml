@@ -1311,7 +1311,7 @@
                                                         <Grid>
                                                             <Viewbox Stretch="UniformToFill" Opacity="0.85">
                                                                 <Canvas Width="160" Height="90">
-                                                                    <Ellipse Canvas.Left="118" Canvas.Top="12" Width="14" Height="14" Fill="#E8DFC5" Opacity="0.85" />
+                                                                    <Ellipse Canvas.Left="64" Canvas.Top="29" Width="32" Height="32" Stroke="#A8C5E5" StrokeThickness="2" Opacity="0.55" />
                                                                     <Polygon Points="0,90 32,44 66,68 102,34 136,62 160,42 160,90" Fill="#1E293B" />
                                                                     <Polygon Points="0,90 44,64 92,78 132,56 160,70 160,90" Fill="#141E2B" />
                                                                 </Canvas>
@@ -1339,7 +1339,7 @@
                                                         <Grid>
                                                             <Viewbox Stretch="UniformToFill" Opacity="0.85">
                                                                 <Canvas Width="120" Height="90">
-                                                                    <Ellipse Canvas.Left="86" Canvas.Top="12" Width="14" Height="14" Fill="#E8DFC5" Opacity="0.85" />
+                                                                    <Ellipse Canvas.Left="44" Canvas.Top="29" Width="32" Height="32" Stroke="#A8C5E5" StrokeThickness="2" Opacity="0.65" />
                                                                     <Polygon Points="0,90 24,44 52,68 78,34 104,62 120,42 120,90" Fill="#1E293B" />
                                                                     <Polygon Points="0,90 34,64 70,78 100,56 120,70 120,90" Fill="#141E2B" />
                                                                 </Canvas>
@@ -1370,19 +1370,19 @@
                                                         <Grid>
                                                             <Viewbox Stretch="Fill" Opacity="0.9">
                                                                 <Canvas Width="120" Height="90">
-                                                                    <Ellipse Canvas.Left="86" Canvas.Top="12" Width="14" Height="14" Fill="#E8DFC5" Opacity="0.88" />
+                                                                    <Ellipse Canvas.Left="44" Canvas.Top="29" Width="32" Height="32" Stroke="#5EEAD4" StrokeThickness="2.2" Opacity="0.78" />
                                                                     <Polygon Points="0,90 24,44 52,68 78,34 104,62 120,42 120,90" Fill="#243447" />
                                                                     <Polygon Points="0,90 34,64 70,78 100,56 120,70 120,90" Fill="#182433" />
                                                                 </Canvas>
                                                             </Viewbox>
-                                                            <TextBlock Text="↔" FontSize="16" FontWeight="Bold" Foreground="#F4F4F5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            <TextBlock Text="↔" FontSize="15" FontWeight="Bold" Foreground="#F4F4F5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         </Grid>
                                                     </Border>
                                                 </Border>
                                                 <Rectangle Width="14" Height="4" Fill="#7594B7" HorizontalAlignment="Center" />
                                                 <Rectangle Width="34" Height="2.5" RadiusX="1" RadiusY="1" Fill="#7594B7" HorizontalAlignment="Center" />
                                             </StackPanel>
-                                            <TextBlock x:Name="ValStage3Sub" Text="Full Panel" FontFamily="Consolas" FontSize="10.5" Foreground="#5EEAD4" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="ValStage3Sub" Text="Full Panel" FontFamily="Consolas" FontSize="10.5" Foreground="#5EEAD4" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -1394,7 +1394,7 @@
                                               Stroke="#A8C5E5" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                               Fill="Transparent" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <TextBlock x:Name="ValPreviewBannerText" Text="2560×1440 @ 144Hz → 1280×960 @ 144Hz"
-                                                   FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#A8C5E5" VerticalAlignment="Center" />
+                                                   FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#A8C5E5" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                                     </StackPanel>
                                 </Border>
 
@@ -1841,69 +1841,73 @@
                     </Border>
 
                     <!-- Right Content Area -->
-                    <StackPanel Grid.Column="2">
+                    <StackPanel Grid.Column="2" Margin="6,2,0,0">
                         <!-- Section 0: General -->
-                        <Border x:Name="SettingsSectionGeneral" Style="{StaticResource CardPanel}" Margin="0,0,0,10">
+                        <Border x:Name="SettingsSectionGeneral" Padding="4,2,4,12">
                             <StackPanel>
-                                <TextBlock x:Name="SettingsGeneralHeader" Style="{StaticResource SectionLabel}" Text="CHUNG &amp; HÀNH VI" Margin="0,0,0,12" />
+                                <TextBlock x:Name="SettingsGeneralHeader" Text="Chung" FontSize="22" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,14" />
 
-                                <Border Style="{StaticResource ElevatedTile}" Margin="0,0,0,8" Padding="12,10">
+                                <TextBlock Style="{StaticResource SectionLabel}" Text="KHỞI ĐỘNG &amp; HOẠT ĐỘNG" Margin="0,0,0,6" />
+
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock x:Name="SettingsTrayLabel" Text="Chạy ngầm dưới khay hệ thống khi bấm X" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock x:Name="SettingsTrayHint" Text="Giữ ứng dụng chạy nền để dùng phím tắt nhanh" FontSize="11" Foreground="#949CAD" Margin="0,2,0,0" />
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock x:Name="SettingsTrayLabel" Text="Chạy ngầm dưới khay hệ thống khi bấm X" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SettingsTrayHint" Text="Giữ ứng dụng chạy nền để dùng phím tắt nhanh" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <CheckBox x:Name="MinimizeToTrayCheck" Style="{StaticResource ObsidianToggleSwitch}"
-                                                  HorizontalAlignment="Right"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   AutomationProperties.AutomationId="MinimizeToTray"
                                                   Content="Chạy ngầm dưới khay hệ thống khi bấm X"
                                                   Checked="TrayOptionChanged" Unchecked="TrayOptionChanged" />
                                     </Grid>
                                 </Border>
 
-                                <Border Style="{StaticResource ElevatedTile}" Margin="0,0,0,8" Padding="12,10">
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock x:Name="SettingsStartupLabel" Text="Khởi động cùng Windows" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock x:Name="SettingsStartupHint" Text="Tự mở ở khay hệ thống khi đăng nhập Windows" FontSize="11" Foreground="#949CAD" Margin="0,2,0,0" />
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock x:Name="SettingsStartupLabel" Text="Khởi động cùng Windows" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SettingsStartupHint" Text="Tự mở ở khay hệ thống khi đăng nhập Windows" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <CheckBox x:Name="StartWithWindows" Style="{StaticResource ObsidianToggleSwitch}"
-                                                  HorizontalAlignment="Right"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   AutomationProperties.AutomationId="StartWithWindows"
                                                   Content="Khởi động cùng Windows"
                                                   Checked="StartWithWindowsChanged" Unchecked="StartWithWindowsChanged" />
                                     </Grid>
                                 </Border>
 
-                                <Border Style="{StaticResource ElevatedTile}" Margin="0,0,0,8" Padding="12,10">
+                                <TextBlock Style="{StaticResource SectionLabel}" Text="GIAO DIỆN" Margin="0,18,0,6" />
+
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock x:Name="SettingsAnimLabel" Text="Bật hiệu ứng chuyển cảnh mượt" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock x:Name="SettingsAnimHint" Text="Hiệu ứng chuyển đổi mượt trong giao diện" FontSize="11" Foreground="#949CAD" Margin="0,2,0,0" />
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock x:Name="SettingsAnimLabel" Text="Bật hiệu ứng chuyển cảnh mượt" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SettingsAnimHint" Text="Hiệu ứng chuyển đổi mượt trong giao diện" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <CheckBox x:Name="AnimationToggleCheck" Style="{StaticResource ObsidianToggleSwitch}"
-                                                  HorizontalAlignment="Right"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   AutomationProperties.AutomationId="AnimationToggle"
                                                   Content="Bật hiệu ứng chuyển cảnh mượt"
                                                   IsChecked="True" Checked="AnimationOptionChanged" Unchecked="AnimationOptionChanged" />
                                     </Grid>
                                 </Border>
 
-                                <Border Style="{StaticResource ElevatedTile}" Padding="12,10">
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock x:Name="SettingsLanguageLabel" Text="Ngôn ngữ hiển thị" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                            <TextBlock x:Name="SettingsLanguageHint" Text="Áp dụng ngay cho toàn bộ giao diện" FontSize="11" Foreground="#949CAD" Margin="0,2,0,0" />
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock x:Name="SettingsLanguageLabel" Text="Ngôn ngữ hiển thị" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                            <TextBlock x:Name="SettingsLanguageHint" Text="Áp dụng ngay cho toàn bộ giao diện" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" />
                                         </StackPanel>
                                         <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#101318" BorderBrush="#242B35" BorderThickness="1" CornerRadius="7" Padding="2">
                                             <StackPanel Orientation="Horizontal">
                                                 <Button x:Name="SettingsLangViBtn" Style="{StaticResource CompactButton}"
-                                                        MinHeight="26" Padding="10,3" FontSize="11.5"
+                                                        MinHeight="28" Padding="11,3" FontSize="12"
                                                         Background="#1F2D3D" BorderBrush="#7594B7" Foreground="#F4F4F5"
                                                         AutomationProperties.AutomationId="SettingsLangVi"
                                                         Content="Tiếng Việt" Click="SettingsLangViClick" />
                                                 <Button x:Name="SettingsLangEnBtn" Style="{StaticResource CompactButton}"
-                                                        MinHeight="26" Padding="10,3" FontSize="11.5" Margin="2,0,0,0"
+                                                        MinHeight="28" Padding="11,3" FontSize="12" Margin="2,0,0,0"
                                                         Background="Transparent" BorderBrush="Transparent" Foreground="#949CAD"
                                                         AutomationProperties.AutomationId="SettingsLangEn"
                                                         Content="English" Click="SettingsLangEnClick" />
@@ -1915,12 +1919,12 @@
                         </Border>
 
                         <!-- Section 1: Keyboard Shortcuts -->
-                        <Border x:Name="SettingsSectionHotkeys" Style="{StaticResource CardPanel}" Visibility="Collapsed" Margin="0,0,0,10">
+                        <Border x:Name="SettingsSectionHotkeys" Visibility="Collapsed" Padding="4,2,4,12">
                             <StackPanel>
-                                <TextBlock x:Name="SettingsHotkeysHeader" Style="{StaticResource SectionLabel}" Text="PHÍM TẮT TOÀN CỤC" Margin="0,0,0,12" />
-                                <Border Style="{StaticResource ElevatedTile}" Margin="0,0,0,8" Padding="12,10">
+                                <TextBlock x:Name="SettingsHotkeysHeader" Text="Phím tắt toàn cục" FontSize="22" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,14" />
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,13">
                                     <Grid>
-                                        <TextBlock x:Name="FooterToggleLabel" Text="Bật/Tắt theo tab" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="FooterToggleLabel" Text="Bật/Tắt theo tab" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                         <Button x:Name="EditToggleHotkeyButton" Style="{StaticResource HotkeyButton}" HorizontalAlignment="Right"
                                                 AutomationProperties.AutomationId="EditToggleHotkey"
                                                 Click="EditToggleHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus">
@@ -1928,9 +1932,9 @@
                                         </Button>
                                     </Grid>
                                 </Border>
-                                <Border Style="{StaticResource ElevatedTile}" Padding="12,10">
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,13">
                                     <Grid>
-                                        <TextBlock x:Name="FooterRestoreLabel" Text="Khôi phục ngay" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="FooterRestoreLabel" Text="Khôi phục ngay" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                         <Button x:Name="EditRestoreHotkeyButton" Style="{StaticResource HotkeyButton}" HorizontalAlignment="Right"
                                                 AutomationProperties.AutomationId="EditRestoreHotkey"
                                                 Click="EditRestoreHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus">
@@ -1940,24 +1944,24 @@
                                 </Border>
                                 <Border x:Name="HotkeyWarningBanner" Visibility="Collapsed"
                                         Background="#1C150A" BorderBrush="#F5B971" BorderThickness="1"
-                                        CornerRadius="6" Padding="8,5" Margin="0,10,0,0">
+                                        CornerRadius="6" Padding="10,7" Margin="0,12,0,0">
                                     <TextBlock x:Name="HotkeyWarningText"
                                                AutomationProperties.AutomationId="HotkeyWarningText"
-                                               FontSize="11.5" Foreground="#FDE68A"
+                                               FontSize="12" Foreground="#FDE68A"
                                                TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
                                 </Border>
                             </StackPanel>
                         </Border>
 
                         <!-- Section 2: Updates -->
-                        <Border x:Name="SettingsSectionUpdates" Style="{StaticResource CardPanel}" Visibility="Collapsed" Margin="0,0,0,10">
+                        <Border x:Name="SettingsSectionUpdates" Visibility="Collapsed" Padding="4,2,4,12">
                             <StackPanel>
-                                <TextBlock x:Name="SettingsUpdatesHeader" Style="{StaticResource SectionLabel}" Text="CẬP NHẬT PHẦN MỀM" Margin="0,0,0,12" />
-                                <Border Style="{StaticResource ElevatedTile}" Margin="0,0,0,10" Padding="12,10">
+                                <TextBlock x:Name="SettingsUpdatesHeader" Text="Cập nhật phần mềm" FontSize="22" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,14" />
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
                                     <Grid>
-                                        <StackPanel VerticalAlignment="Center">
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                                             <TextBlock x:Name="SettingsCurrentVersionLabel" Text="Phiên bản hiện tại" FontSize="12" Foreground="#949CAD" />
-                                            <TextBlock x:Name="SettingsUpdatesVersionVal" Text="v1.1.0 · Obsidian Edition" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,2,0,0" />
+                                            <TextBlock x:Name="SettingsUpdatesVersionVal" Text="v1.1.0 · Obsidian Edition" FontSize="14.5" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,3,0,0" />
                                         </StackPanel>
                                         <Button x:Name="CheckUpdateButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -1966,34 +1970,45 @@
                                     </Grid>
                                 </Border>
                                 <TextBlock x:Name="SettingsUpdatesDesc" Text="Kiểm tra bản phát hành mới nhất từ GitHub Releases."
-                                           FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" />
-                                <Button x:Name="UtilityStatusButton" Visibility="Collapsed" Margin="2,2,0,0" HorizontalAlignment="Left" Cursor="Arrow" Click="UtilityStatusClick">
-                                    <Button.Template><ControlTemplate TargetType="Button"><ContentPresenter Margin="2,1" /></ControlTemplate></Button.Template>
-                                    <TextBlock x:Name="UtilityStatusText" FontSize="11.5" Foreground="#949CAD" AutomationProperties.AutomationId="UtilityStatusText" TextWrapping="Wrap" />
+                                           FontSize="12.5" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,12,0,0" />
+                                <Button x:Name="UtilityStatusButton" Visibility="Collapsed" Margin="0,8,0,0" HorizontalAlignment="Left" Cursor="Arrow" Click="UtilityStatusClick">
+                                    <Button.Template><ControlTemplate TargetType="Button"><ContentPresenter Margin="0,2" /></ControlTemplate></Button.Template>
+                                    <TextBlock x:Name="UtilityStatusText" FontSize="12" Foreground="#949CAD" AutomationProperties.AutomationId="UtilityStatusText" TextWrapping="Wrap" />
                                 </Button>
                             </StackPanel>
                         </Border>
 
                         <!-- Section 3: Diagnostics -->
-                        <Border x:Name="SettingsSectionDiag" Style="{StaticResource CardPanel}" Visibility="Collapsed" Margin="0,0,0,10">
+                        <Border x:Name="SettingsSectionDiag" Visibility="Collapsed" Padding="4,2,4,12">
                             <StackPanel>
-                                <TextBlock x:Name="SettingsDiagHeader" Style="{StaticResource SectionLabel}" Text="CHẨN ĐOÁN &amp; NHẬT KÝ" Margin="0,0,0,12" />
+                                <TextBlock x:Name="SettingsDiagHeader" Text="Chẩn đoán &amp; Nhật ký" FontSize="22" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,8" />
                                 <TextBlock x:Name="SettingsDiagDesc" Text="Xuất thông tin màn hình, GPU và nhật ký hoạt động để hỗ trợ xử lý lỗi."
-                                           FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,0,0,12" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition Width="10" />
-                                        <ColumnDefinition />
-                                    </Grid.ColumnDefinitions>
-                                    <Button x:Name="ExportDiagnosticsButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="36"
-                                            AutomationProperties.AutomationId="ExportDiagnosticsButton"
-                                            Content="Xuất báo cáo chẩn đoán" Click="ExportDiagnosticsClick" />
-                                    <Button x:Name="OpenLogsButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}" MinHeight="36"
-                                            AutomationProperties.AutomationId="OpenLogsButton"
-                                            Content="Mở thư mục log" Click="OpenLogsClick" />
-                                </Grid>
-                                <TextBlock x:Name="DiagnosticStatusText" FontSize="11.5" Foreground="#949CAD" TextWrapping="Wrap" />
+                                           FontSize="12.5" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,0,0,16" />
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
+                                    <Grid>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Báo cáo hệ thống" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                            <TextBlock Text="Lưu tệp văn bản chứa thông số màn hình, GPU và trạng thái gần nhất" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button x:Name="ExportDiagnosticsButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="ExportDiagnosticsButton"
+                                                Content="Xuất báo cáo chẩn đoán" Click="ExportDiagnosticsClick" />
+                                    </Grid>
+                                </Border>
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,12">
+                                    <Grid>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Thư mục nhật ký" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                            <TextBlock Text="Mở thư mục chứa nhật ký cục bộ trong File Explorer" FontSize="11.5" Foreground="#949CAD" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button x:Name="OpenLogsButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="OpenLogsButton"
+                                                Content="Mở thư mục log" Click="OpenLogsClick" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock x:Name="DiagnosticStatusText" FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,10,0,0" />
                             </StackPanel>
                         </Border>
 
