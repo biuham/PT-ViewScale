@@ -137,6 +137,8 @@ public partial class MainWindow : Window
         MinHeight = Math.Min(MinHeight, workArea.Height);
         Width = Math.Min(Width, workArea.Width);
         Height = Math.Min(Height, workArea.Height);
+        SizeChanged += (_, _) => UpdateResponsiveLayout();
+        UpdateResponsiveLayout();
         HeaderVersionText.Text = $"v{AppLogger.AppVersion}";
         (ptMonitorW, ptMonitorH) = ViewportSession.DetectMonitorSize();
         var defaultPreset = ViewportSession.ComputePreset(ptMonitorW, 64, 9);
@@ -213,6 +215,19 @@ public partial class MainWindow : Window
         InitializeV11();
         ApplyLanguage(refreshDisplayCombos: false);
         timer.Tick += (_, _) => OnTimerTick();
+    }
+
+    void UpdateResponsiveLayout()
+    {
+        bool narrow = ActualWidth > 0 && ActualWidth < 760;
+        foreach (var (grid, preview) in new[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
+        {
+            grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 45, GridUnitType.Star);
+            grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 55, GridUnitType.Star);
+            Grid.SetColumn(preview, narrow ? 0 : 1);
+            Grid.SetRow(preview, narrow ? 1 : 0);
+            preview.Margin = new Thickness(narrow ? 0 : 10, 0, 0, 10);
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
