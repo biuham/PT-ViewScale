@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using PTViewScale.UI;
@@ -147,7 +148,7 @@ public partial class MainWindow : Window
         Height = Math.Min(Height, workArea.Height);
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         UpdateResponsiveLayout();
-        HeaderVersionText.Text = $"v{AppLogger.AppVersion}";
+        HeaderVersionText.Text = $"v{AppLogger.AppVersion} · MIT License";
         (ptMonitorW, ptMonitorH) = ViewportSession.DetectMonitorSize();
         var defaultPreset = ViewportSession.ComputePreset(ptMonitorW, 64, 9);
         var saved = ViewportSession.LoadSettings(defaultPreset.Width, defaultPreset.Height);
@@ -228,14 +229,14 @@ public partial class MainWindow : Window
 
     void UpdateResponsiveLayout()
     {
-        bool narrow = ActualWidth > 0 && ActualWidth < 760;
+        bool narrow = ActualWidth > 0 && ActualWidth < 720;
         foreach (var (grid, preview) in new[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
         {
-            grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 45, GridUnitType.Star);
-            grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 55, GridUnitType.Star);
+            grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 42, GridUnitType.Star);
+            grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 58, GridUnitType.Star);
             Grid.SetColumn(preview, narrow ? 0 : 1);
             Grid.SetRow(preview, narrow ? 1 : 0);
-            preview.Margin = new Thickness(narrow ? 0 : 10, 0, 0, 10);
+            preview.Margin = new Thickness(narrow ? 0 : 16, 0, 0, 10);
         }
     }
 
@@ -269,9 +270,23 @@ public partial class MainWindow : Window
         settingsOpen = open;
         MainWorkspacePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         SettingsViewPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSettingsFooter();
         SettingsButton.Background = open ? SegActiveBg : Brush("#1E242E");
         SettingsButton.BorderBrush = open ? SegActiveBorder : Brush("#303945");
+        FadeIn(open ? SettingsViewPanel : MainWorkspacePanel);
         if (open) SelectSettingsSection(settingsSectionIndex);
+    }
+
+    void SettingsEmergencyRestoreClick(object sender, RoutedEventArgs e) => HandleRestoreAll();
+
+    void UpdateSettingsFooter()
+    {
+        bool active = viewportChild != null || displayChild != null;
+        GameActionBar.Visibility = settingsOpen ? Visibility.Collapsed : Visibility.Visible;
+        SettingsFooter.Visibility = settingsOpen ? Visibility.Visible : Visibility.Collapsed;
+        SettingsEmergencyRestore.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        SettingsEmergencyRestore.Content = Localization.T("Khôi phục ngay", "Restore now");
+        SettingsFooterStatus.Text = active ? Localization.T("Phiên đang hoạt động", "Session active") : "PT ViewScale · Obsidian Edition";
     }
 
     void SettingsNavClick(object sender, RoutedEventArgs e)
@@ -306,9 +321,17 @@ public partial class MainWindow : Window
             navButtons[i].Background = active ? SegActiveBg : Brushes.Transparent;
             navButtons[i].BorderBrush = active ? SegActiveBorder : Brushes.Transparent;
         }
-        UtilityStatusButton.Visibility = (settingsSectionIndex is 2 or 3) && !string.IsNullOrEmpty(UtilityStatusText.Text)
+        FadeIn(sections[settingsSectionIndex]);
+        UtilityStatusButton.Visibility = settingsSectionIndex == 2 && !string.IsNullOrEmpty(UtilityStatusText.Text)
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    void FadeIn(UIElement element)
+    {
+        element.BeginAnimation(OpacityProperty, animationsEnabled
+            ? new DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(150)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } }
+            : null);
     }
 
     void SettingsLangViClick(object sender, RoutedEventArgs e)
@@ -367,8 +390,8 @@ public partial class MainWindow : Window
         SettingsButton.ToolTip = Localization.Obsidian.SettingsTooltip;
         SettingsButtonText.Text = Localization.Obsidian.SettingsTooltip;
 
-        PtCardTitleText.Text = Localization.Obsidian.PtCardTitle;
-        PtCardSubtitleText.Text = Localization.Obsidian.PtCardSubtitle;
+        PtCardTitleText.Text = Localization.T("Tùy chỉnh khung hình", "Customize viewport");
+        PtCardSubtitleText.Text = Localization.T("Giữ nguyên độ phân giải màn hình.", "Keep your display resolution unchanged.");
         PtTargetHeader.Text = Localization.T("KHUNG MỤC TIÊU (RỘNG × CAO)", "TARGET FRAME (WIDTH × HEIGHT)");
         AutomationProperties.SetName(WidthInput, Localization.T("Chiều rộng", "Width"));
         AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
@@ -641,6 +664,7 @@ public partial class MainWindow : Window
     void ModeTabsChanged(object sender, SelectionChangedEventArgs e)
     {
         if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
+        if (ModeTabs.SelectedContent is UIElement content) FadeIn(content);
         Refresh();
     }
 
@@ -892,7 +916,7 @@ public partial class MainWindow : Window
         PtPreviewScreen.Width = boxW;
         PtPreviewScreen.Height = boxH;
         PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
-        PtSummaryText.Text = Localization.Obsidian.PtSummary(ptMonitorW, ptMonitorH);
+        PtSummaryText.Text = Localization.T($"Màn hình gốc: {ptMonitorW} × {ptMonitorH}", $"Native display: {ptMonitorW} × {ptMonitorH}");
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
 
         if (valid)
@@ -1810,6 +1834,7 @@ public partial class MainWindow : Window
 
     void Refresh(bool pollTargetWindow = true)
     {
+        UpdateSettingsFooter();
         bool shouldPollPt = pollTargetWindow && IsPlayTogetherTabActive() && (IsVisible || (!startInTray && !IsLoaded && hwnd != 0));
         RefreshPlayTogether(shouldPollPt);
         RefreshValorant();

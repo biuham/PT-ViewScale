@@ -32,7 +32,7 @@ public partial class MainWindow
         TabCustomLabel.Text = Localization.CustomGame.TabTitle;
         AutomationProperties.SetName(TabCustomGame, Localization.CustomGame.TabTitle);
 
-        PtSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
+        PtSaveProfileButton.Content = Localization.T("+ Lưu preset", "+ Save preset");
         ValSaveProfileButton.Content = Localization.T("+ Lưu", "+ Save");
         PtProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
         ValProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
