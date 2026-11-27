@@ -1007,12 +1007,12 @@
 
                                                     <Grid Height="172">
                                                         <!-- Visual Mode -->
-                                                        <Grid x:Name="PtVisualStage">
-                                                            <Border x:Name="PtPreviewScreen" Width="264" Height="148"
+                                                        <Grid x:Name="PtVisualStage" SizeChanged="PtVisualStageSizeChanged">
+                                                            <Border x:Name="PtPreviewScreen"
                                                                     Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1.5"
                                                                     CornerRadius="5" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
                                                                 <Grid>
-                                                                    <Border x:Name="PtPreviewBand" Width="264" Height="74" MinHeight="74"
+                                                                    <Border x:Name="PtPreviewBand"
                                                                             Background="#131D29" BorderBrush="#A8C5E5" BorderThickness="1.5"
                                                                             CornerRadius="3" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
                                                                         <Grid>
@@ -1034,7 +1034,7 @@
                                                                 </Grid>
                                                             </Border>
                                                             <!-- Centered Ratio + Pixel Overlay (never clipped) -->
-                                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                                            <StackPanel x:Name="PtVisualLabel" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
                                                                 <TextBlock x:Name="PtVisualRatioText" Text="64:9" FontSize="36" FontWeight="Bold"
                                                                            Foreground="#F4F4F5" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" LineHeight="38" />
                                                                 <TextBlock x:Name="PtVisualSizeText" Text="2560 × 360" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold"
@@ -1973,6 +1973,10 @@
                                 </Border>
                                 <TextBlock x:Name="SettingsUpdatesDesc" Text="Kiểm tra bản phát hành mới nhất từ GitHub Releases."
                                            FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" />
+                                <Button x:Name="UtilityStatusButton" Visibility="Collapsed" Margin="2,2,0,0" HorizontalAlignment="Left" Cursor="Arrow" Click="UtilityStatusClick">
+                                    <Button.Template><ControlTemplate TargetType="Button"><ContentPresenter Margin="2,1" /></ControlTemplate></Button.Template>
+                                    <TextBlock x:Name="UtilityStatusText" FontSize="11.5" Foreground="#949CAD" AutomationProperties.AutomationId="UtilityStatusText" TextWrapping="Wrap" />
+                                </Button>
                             </StackPanel>
                         </Border>
 
@@ -1995,6 +1999,7 @@
                                             AutomationProperties.AutomationId="OpenLogsButton"
                                             Content="Mở thư mục log" Click="OpenLogsClick" />
                                 </Grid>
+                                <TextBlock x:Name="DiagnosticStatusText" FontSize="11.5" Foreground="#949CAD" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 
@@ -2012,18 +2017,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Shared Utility Status Output (Updates / Diagnostics) -->
-                        <Button x:Name="UtilityStatusButton" Visibility="Collapsed" Margin="2,2,0,0"
-                                HorizontalAlignment="Left" Cursor="Arrow" Click="UtilityStatusClick">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <ContentPresenter Margin="2,1" />
-                                </ControlTemplate>
-                            </Button.Template>
-                            <TextBlock x:Name="UtilityStatusText" FontSize="11.5" Foreground="#949CAD"
-                                       AutomationProperties.AutomationId="UtilityStatusText"
-                                       TextWrapping="Wrap" />
-                        </Button>
                     </StackPanel>
                 </Grid>
             </Grid>

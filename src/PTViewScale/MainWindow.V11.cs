@@ -853,11 +853,10 @@ public partial class MainWindow
 
     void ExportDiagnostics()
     {
-        pendingReleaseUrl = null;
         try
         {
             string path = GpuDiagnostics.ExportDiagnosticReport(AppLogger.AppVersion, lastScan?.Monitors);
-            ShowUtilityStatus(Localization.Diagnostics.ExportedAt(path), isLink: false);
+            DiagnosticStatusText.Text = Localization.Diagnostics.ExportedAt(path);
             if (Environment.GetEnvironmentVariable("PTVIEWSCALE_NO_EXPLORER") != "1")
             {
                 try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); }
@@ -866,7 +865,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ShowUtilityStatus(Localization.Diagnostics.ExportFailed(ex.Message), isLink: false);
+            DiagnosticStatusText.Text = Localization.Diagnostics.ExportFailed(ex.Message);
         }
     }
 

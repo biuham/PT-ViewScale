@@ -14,6 +14,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using PTViewScale.UI;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
@@ -380,8 +381,8 @@ public partial class MainWindow : Window
         PtTechOffsetLabel.Text = Localization.Obsidian.TechOffsetLabel;
         PtTechFovLabel.Text = Localization.Obsidian.TechFovLabel;
         PtTechApiLabel.Text = Localization.Obsidian.TechApiLabel;
-        PtMetricResLabel.Text = Localization.Obsidian.MetricTargetRes;
-        PtMetricAspectLabel.Text = Localization.Obsidian.MetricAspectFov;
+        PtMetricResLabel.Text = Localization.T("KHUNG MỤC TIÊU", "TARGET FRAME");
+        PtMetricAspectLabel.Text = Localization.T("CHIỀU CAO", "HEIGHT");
         PtMetricModeLabel.Text = Localization.Obsidian.MetricMode;
         PtMetricModeVal.Text = Localization.Obsidian.MetricModeBorderless;
         RestoreButton.Content = Localization.T("_Khôi phục", "_Restore");
@@ -879,28 +880,21 @@ public partial class MainWindow : Window
         sizeSub.Text = $"{width}×{height}";
     }
 
+    void PtVisualStageSizeChanged(object sender, SizeChangedEventArgs e) => UpdateSizePreview();
+
     void UpdateSizePreview()
     {
-        double monitorRatio = ptMonitorW > 0 && ptMonitorH > 0 ? (double)ptMonitorW / ptMonitorH : 16.0 / 9.0;
-        const double maxBoxW = 264.0, maxBoxH = 148.0;
-        double boxW, boxH;
-        if (monitorRatio >= maxBoxW / maxBoxH)
-        {
-            boxW = maxBoxW;
-            boxH = Math.Max(48.0, maxBoxW / monitorRatio);
-        }
-        else
-        {
-            boxH = maxBoxH;
-            boxW = Math.Max(72.0, maxBoxH * monitorRatio);
-        }
+        if (PtVisualStage is null || PtPreviewScreen is null || PtVisualStage.ActualWidth <= 0 || PtVisualStage.ActualHeight <= 0) return;
+        bool valid = TryReadTargetSize(out int width, out int height, out _);
+        var layout = ViewportGeometry.Compute(PtVisualStage.ActualWidth, PtVisualStage.ActualHeight,
+            ptMonitorW, ptMonitorH, valid ? width : ptMonitorW, valid ? height : ptMonitorH);
+        double boxW = layout.DisplayWidth, boxH = layout.DisplayHeight;
         PtPreviewScreen.Width = boxW;
         PtPreviewScreen.Height = boxH;
         PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
         PtSummaryText.Text = Localization.Obsidian.PtSummary(ptMonitorW, ptMonitorH);
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
 
-        bool valid = TryReadTargetSize(out int width, out int height, out _);
         if (valid)
         {
             int a = width, b = height;
@@ -908,30 +902,24 @@ public partial class MainWindow : Window
             string ratio = $"{width / a}:{height / a}";
             RatioText.Text = ratio;
 
-            double boxRatio = boxW / boxH;
-            double targetRatio = (double)width / height;
-            if (targetRatio >= boxRatio)
-            {
-                PtPreviewBand.Width = boxW;
-                PtPreviewBand.Height = Math.Max(18.0, boxW / targetRatio);
-            }
-            else
-            {
-                PtPreviewBand.Height = boxH;
-                PtPreviewBand.Width = Math.Max(36.0, boxH * targetRatio);
-            }
+            PtPreviewBand.Width = layout.ViewportWidth;
+            PtPreviewBand.Height = layout.ViewportHeight;
+            PtVisualLabel.VerticalAlignment = layout.LabelFitsInside ? VerticalAlignment.Center : VerticalAlignment.Top;
+            PtVisualRatioText.FontSize = layout.LabelFitsInside ? 20 : 14;
+            PtVisualSizeText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
+            PtVisualSubText.Visibility = layout.LabelFitsInside ? Visibility.Visible : Visibility.Collapsed;
             PtPreviewBand.Opacity = 1.0;
             PtVisualRatioText.Text = ratio;
             PtVisualSizeText.Text = $"{width} × {height}";
 
-            double fovGain = targetRatio / (16.0 / 9.0);
+            double fovGain = layout.RatioVs169;
             int offX = Math.Max(0, (ptMonitorW - width) / 2);
             int offY = Math.Max(0, (ptMonitorH - height) / 2);
             PtTechTargetVal.Text = $"{width} × {height}";
             PtTechOffsetVal.Text = $"X={offX}, Y={offY}";
             PtTechFovVal.Text = $"{fovGain:0.00}× vs 16:9";
             PtMetricResVal.Text = $"{width} × {height}";
-            PtMetricAspectVal.Text = $"{ratio} · {fovGain:0.00}×";
+            PtMetricAspectVal.Text = $"{layout.HeightPercentOfNative:0.#}%";
         }
         else
         {
