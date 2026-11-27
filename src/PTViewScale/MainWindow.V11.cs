@@ -57,7 +57,7 @@ public partial class MainWindow
         };
 
         CustomWindowHeader.Text = Localization.CustomGame.WindowHeader;
-        ScanWindowsButton.Content = Localization.CustomGame.RescanButton;
+        ScanWindowsButton.Content = "↻";
         AutomationProperties.SetName(CustomWindowCombo, Localization.CustomGame.SelectPlaceholder);
         CustomAdminWarningText.Text = Localization.CustomGame.AdminWarning;
         CustomModeHeader.Text = Localization.CustomGame.ModeHeader;
@@ -78,8 +78,8 @@ public partial class MainWindow
         CustomRestoreButton.Content = Localization.Obsidian.BottomRestore;
         CustomPreviewHeading.Text = Localization.Obsidian.CustomPreviewHeader;
         CustomEmptyTitle.Text = Localization.Obsidian.CustomEmptyTitle;
-        CustomEmptySubtitle.Text = Localization.Obsidian.CustomEmptySubtitle;
-        CustomEmptyRescanButton.Content = Localization.CustomGame.RescanButton;
+        CustomEmptySubtitle.Text = Localization.T("Mở game hoặc ứng dụng rồi quét lại", "Open a game or app and scan again");
+        CustomEmptyRescanButton.Content = Localization.T("Quét cửa sổ", "Scan windows");
         CustomMetricProcLabel.Text = Localization.Obsidian.CustomMetricProcess;
         CustomMetricCurrLabel.Text = Localization.Obsidian.CustomMetricCurrent;
         CustomMetricTargetLabel.Text = Localization.Obsidian.CustomMetricTarget;
@@ -156,6 +156,7 @@ public partial class MainWindow
         RenderPtProfiles();
         RebuildTrayProfilesMenu();
         Refresh();
+        ShowToast(Localization.T("Đã lưu preset", "Preset saved"));
     }
 
     void RenderPtProfiles()
@@ -176,6 +177,7 @@ public partial class MainWindow
                     SaveCurrentSettings();
                     RenderPtProfiles();
                     RebuildTrayProfilesMenu();
+                    ShowToast(Localization.T("Đã xóa preset", "Preset deleted"));
                 }));
         }
         PtSaveProfileButton.IsEnabled = ptProfiles.Count < ViewportSession.MaxCustomProfiles;
@@ -257,6 +259,7 @@ public partial class MainWindow
         RenderValProfiles();
         RebuildTrayProfilesMenu();
         Refresh();
+        ShowToast(Localization.T("Đã lưu preset", "Preset saved"));
     }
 
     void RenderValProfiles()
@@ -277,6 +280,7 @@ public partial class MainWindow
                     SaveCurrentSettings();
                     RenderValProfiles();
                     RebuildTrayProfilesMenu();
+                    ShowToast(Localization.T("Đã xóa preset", "Preset deleted"));
                 }));
         }
         ValSaveProfileButton.IsEnabled = valProfiles.Count < ViewportSession.MaxCustomProfiles;
@@ -414,6 +418,7 @@ public partial class MainWindow
         customError = null;
         ScanCustomWindows(applySavedSelection: false);
         Refresh();
+        ShowToast(Localization.T("Đã quét cửa sổ", "Window scan complete"));
     }
 
     void ScanCustomWindows(bool applySavedSelection)
@@ -785,8 +790,8 @@ public partial class MainWindow
                 string targetStr = $"{cRes.Option.Width}×{cRes.Option.Height} @ {cHz.Hz}Hz";
                 CustomPreviewTargetText.Text = targetStr;
                 CustomMetricTargetVal.Text = targetStr;
-                CustomPreviewBand.Width = 176;
-                CustomPreviewBand.Height = 86;
+                CustomPreviewBand.Width = 221;
+                CustomPreviewBand.Height = 119;
             }
             else if (!customDisplayMode && TryReadCustomSize(out int cw, out int ch, out _))
             {
@@ -829,6 +834,7 @@ public partial class MainWindow
         ShowUtilityStatus(Localization.Updates.Checking, isLink: false);
         var result = await UpdateService.CheckForUpdatesAsync(AppLogger.AppVersion);
         CheckUpdateButton.IsEnabled = true;
+        ShowToast(result.Success ? Localization.T("Đã kiểm tra cập nhật", "Update check complete") : Localization.T("Không thể kiểm tra cập nhật", "Update check failed"));
 
         if (!result.Success)
         {
@@ -857,6 +863,7 @@ public partial class MainWindow
         {
             string path = GpuDiagnostics.ExportDiagnosticReport(AppLogger.AppVersion, lastScan?.Monitors);
             DiagnosticStatusText.Text = Localization.Diagnostics.ExportedAt(path);
+            ShowToast(Localization.T("Đã xuất báo cáo chẩn đoán", "Diagnostic report exported"));
             if (Environment.GetEnvironmentVariable("PTVIEWSCALE_NO_EXPLORER") != "1")
             {
                 try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); }
@@ -866,6 +873,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             DiagnosticStatusText.Text = Localization.Diagnostics.ExportFailed(ex.Message);
+            ShowToast(Localization.T("Không thể xuất báo cáo", "Diagnostic export failed"));
         }
     }
 

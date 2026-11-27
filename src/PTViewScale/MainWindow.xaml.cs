@@ -86,6 +86,23 @@ public partial class MainWindow : Window
     List<CandidateWindow> customWindows = [];
     bool customDisplayMode, customProcessSeenRunning;
     bool animationsEnabled = true, ptTechPreviewMode, settingsOpen;
+    readonly DispatcherTimer toastTimer = new() { Interval = TimeSpan.FromSeconds(2.6) };
+
+    void ShowToast(string message)
+    {
+        if (!IsVisible) return;
+        ToastText.Text = message;
+        ToastBanner.Visibility = Visibility.Visible;
+        toastTimer.Stop();
+        toastTimer.Start();
+    }
+
+    void AboutLinkClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string url }) return;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch { ShowToast(Localization.T("Không thể mở liên kết", "Could not open link")); }
+    }
     int settingsSectionIndex;
     string? savedCustomProcessName, activeCustomProcessName, appliedCustomLabel, customError, customNotice, customNoticeTitle, pendingReleaseUrl;
     nint activeCustomHwnd;
@@ -140,6 +157,7 @@ public partial class MainWindow : Window
     MainWindow(EventWaitHandle? showEvent, bool startInTray = false)
     {
         InitializeComponent();
+        toastTimer.Tick += (_, _) => { toastTimer.Stop(); ToastBanner.Visibility = Visibility.Collapsed; };
         // ponytail: clamp the initial shell to the work area; add per-monitor placement when restoring saved positions.
         var workArea = SystemParameters.WorkArea;
         MinWidth = Math.Min(MinWidth, workArea.Width);
@@ -494,8 +512,8 @@ public partial class MainWindow : Window
         SettingsDiagDesc.Text = Localization.Obsidian.SettingsDiagDesc;
         OpenLogsButton.Content = Localization.Obsidian.OpenLogsButton;
         SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
-        SettingsAboutVersionText.Text = Localization.Obsidian.SettingsAboutVersion(AppLogger.AppVersion);
-        SettingsAboutSafetyText.Text = Localization.Obsidian.SettingsAboutSafety;
+        SettingsAboutVersionText.Text = $"Version {AppLogger.AppVersion} · Open Source · MIT License";
+        SettingsAboutSafetyText.Text = Localization.T("Không can thiệp bộ nhớ hoặc chỉnh sửa tệp game.", "No game memory or game files are modified.");
 
         trayShowItem.Text = Localization.T("Mở PT ViewScale", "Open PT ViewScale");
         trayProfilesItem.Text = Localization.Profiles.TrayMenuHeader;
@@ -620,6 +638,7 @@ public partial class MainWindow : Window
         else
             AppLogger.Warn($"RegisterHotKey failed for updated {(id == ToggleHotkey ? "toggle" : "restore")} shortcut {candidate.CanonicalText}");
         SaveCurrentSettings();
+        ShowToast(registered ? Localization.T("Đã lưu phím tắt", "Shortcut saved") : Localization.T("Không thể đăng ký phím tắt", "Could not register shortcut"));
         Refresh();
     }
 
@@ -678,6 +697,7 @@ public partial class MainWindow : Window
         displayNoticeKind = DisplayNoticeKind.None;
         ScanDisplay(applySavedSelection: false);
         Refresh();
+        ShowToast(Localization.T("Đã quét màn hình", "Display scan complete"));
     }
     void ValApplyClick(object sender, RoutedEventArgs e) => _ = ApplyDisplayMode();
     void ValConfirmClick(object sender, RoutedEventArgs e) => _ = ConfirmDisplayMode();
@@ -827,6 +847,8 @@ public partial class MainWindow : Window
 
     void HideToTray()
     {
+        toastTimer.Stop();
+        ToastBanner.Visibility = Visibility.Collapsed;
         ShowInTaskbar = false;
         Hide();
         UpdateTimerCadence();
@@ -2355,6 +2377,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        toastTimer.Stop();
         UI.WindowPlacementHelper.Save(this);
         timer.Stop();
         showWaitHandle?.Unregister(null);

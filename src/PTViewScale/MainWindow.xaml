@@ -1160,7 +1160,7 @@
                                 <TextBlock x:Name="ValMonitorInfo" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5"
                                            Typography.NumeralAlignment="Tabular"
                                            AutomationProperties.AutomationId="ValMonitorInfo"
-                                           TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
+                                           TextWrapping="Wrap" Margin="0,0,0,10" />
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -1188,7 +1188,7 @@
 
                                 <Border Background="#101318" BorderBrush="#242B35" BorderThickness="1" CornerRadius="7"
                                         Padding="10,7" Margin="0,10,0,0">
-                                    <TextBlock FontSize="11.5" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis">
+                                    <TextBlock FontSize="11.5" Typography.NumeralAlignment="Tabular" TextWrapping="Wrap">
                                         <Run x:Name="ValCompareOrigPrefix" Text="Gốc: " Foreground="#949CAD" />
                                         <Run x:Name="ValCompareOrigRun" Text="--" Foreground="#F4F4F5" />
                                         <Run Text="  →  " Foreground="#64748B" />
@@ -1247,7 +1247,7 @@
                                             <Path Data="M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,1 L 6,4 M 10,1 L 10,4 M 6,12 L 6,15 M 10,12 L 10,15 M 1,6 L 4,6 M 1,10 L 4,10 M 12,6 L 15,6 M 12,10 L 15,10"
                                                   Stroke="#A8C5E5" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                   Fill="Transparent" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                            <TextBlock x:Name="ValGuideHeader" Grid.Column="1" Text="Trợ lý GPU Scaling (3 bước)" FontSize="12" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="ValGuideHeader" Grid.Column="1" Text="Trợ lý GPU Scaling" TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                             <Border x:Name="ValGpuReadyPill" Grid.Column="2" Background="#102A27" BorderBrush="#2A6F68" BorderThickness="1"
                                                     CornerRadius="9" Padding="7,1.5" Margin="8,0,6,0" VerticalAlignment="Center">
                                                 <TextBlock x:Name="ValGpuReadyPillText" Text="Sẵn sàng" FontSize="10" FontWeight="SemiBold" Foreground="#5EEAD4" />
@@ -1255,6 +1255,7 @@
                                         </Grid>
                                     </Expander.Header>
                                     <StackPanel>
+                                        <TextBlock Text="Cần bật Full Panel trong trình điều khiển; chưa xác minh tự động." TextWrapping="Wrap" Foreground="#A8C5E5" Margin="0,0,0,6" />
                                         <TextBlock x:Name="ValGuideStep1" Text="1. Chọn độ phân giải (4:3 / 5:4) + Hz cao nhất → bấm Áp dụng và xác nhận trong 15 giây."
                                                    FontSize="11.5" Foreground="#949CAD" TextWrapping="Wrap" />
                                         <TextBlock x:Name="ValGuideStep2" Text="2. Nếu còn viền đen 2 bên: bật Full Panel / Full-screen scaling trong AMD Software / NVIDIA Control Panel."
@@ -1513,7 +1514,7 @@
                                     <Button x:Name="ScanWindowsButton" Style="{StaticResource SecondaryOutlineButton}"
                                             HorizontalAlignment="Right"
                                             AutomationProperties.AutomationId="ScanWindowsButton"
-                                            Content="Quét lại" Click="ScanWindowsClick" />
+                                            Content="↻" ToolTip="Quét cửa sổ" Click="ScanWindowsClick" />
                                 </Grid>
                                 <ComboBox x:Name="CustomWindowCombo" Style="{StaticResource DarkComboBox}"
                                           DisplayMemberPath="Label"
@@ -1630,10 +1631,10 @@
                                         </Border>
                                         <TextBlock x:Name="CustomEmptyTitle" Text="Chưa tìm thấy game" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="#F4F4F5" HorizontalAlignment="Center" />
-                                        <TextBlock x:Name="CustomEmptySubtitle" Text="Mở game rồi bấm Quét lại" FontSize="12"
+                                        <TextBlock x:Name="CustomEmptySubtitle" Text="Mở game hoặc ứng dụng rồi quét lại" FontSize="12"
                                                    Foreground="#949CAD" HorizontalAlignment="Center" Margin="0,4,0,12" />
-                                        <Button x:Name="CustomEmptyRescanButton" Style="{StaticResource SecondaryOutlineButton}"
-                                                HorizontalAlignment="Center" Content="Quét lại" Click="ScanWindowsClick" />
+                                        <Button x:Name="CustomEmptyRescanButton" Style="{StaticResource PrimaryCtaButton}"
+                                                HorizontalAlignment="Center" Content="Quét cửa sổ" Click="ScanWindowsClick" />
                                     </StackPanel>
                                 </Border>
 
@@ -1997,16 +1998,28 @@
                         </Border>
 
                         <!-- Section 4: About -->
-                        <Border x:Name="SettingsSectionAbout" Style="{StaticResource CardPanel}" Visibility="Collapsed" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock x:Name="SettingsAboutHeader" Style="{StaticResource SectionLabel}" Text="THÔNG TIN &amp; AN TOÀN" Margin="0,0,0,10" />
-                                <Border Style="{StaticResource ElevatedTile}" Padding="12,10">
-                                    <StackPanel>
-                                        <TextBlock x:Name="SettingsAboutVersionText" Text="PT ViewScale v1.1.0 · Obsidian Edition" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                        <TextBlock x:Name="SettingsAboutSafetyText" Text="Chỉ dùng Windows API chuẩn (SetWindowPos / ChangeDisplaySettingsEx). Không can thiệp file game, không ghi đè registry màn hình, tự hoàn tác sau 15 giây nếu chưa xác nhận."
-                                                   FontSize="12" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,6,0,0" />
-                                    </StackPanel>
-                                </Border>
+                        <Border x:Name="SettingsSectionAbout" Visibility="Collapsed" Margin="0,0,0,10">
+                            <StackPanel HorizontalAlignment="Center" Margin="0,12">
+                                <TextBlock x:Name="SettingsAboutHeader" Visibility="Collapsed" />
+                                <Grid Width="100" Height="90" HorizontalAlignment="Center">
+                                    <Border Width="82" Height="58" BorderBrush="#18A8C5E5" BorderThickness="1" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><RotateTransform Angle="-12" /></Border.RenderTransform></Border>
+                                    <Border Width="82" Height="58" BorderBrush="#18A8C5E5" BorderThickness="1" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><RotateTransform Angle="12" /></Border.RenderTransform></Border>
+                                    <Border Width="68" Height="68" CornerRadius="16" Background="#0E1B2B" BorderBrush="#A8C5E5" BorderThickness="1"><TextBlock Text="‹ ● ›" FontSize="24" Foreground="#A8C5E5" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                </Grid>
+                                <TextBlock Text="視野を広げる。" FontSize="11.5" Foreground="#788596" HorizontalAlignment="Center" />
+                                <TextBlock Text="PT ViewScale" FontSize="28" FontWeight="Bold" Foreground="#F4F4F5" HorizontalAlignment="Center" />
+                                <TextBlock Text="Obsidian Edition" FontFamily="Georgia" FontStyle="Italic" FontSize="20" Foreground="#A8C5E5" HorizontalAlignment="Center" />
+                                <TextBlock Text="Your screen. Your rules." FontSize="13.5" Foreground="#A0AABA" HorizontalAlignment="Center" Margin="0,4" />
+                                <TextBlock x:Name="SettingsAboutVersionText" FontSize="12" Foreground="#788596" HorizontalAlignment="Center" />
+                                <WrapPanel HorizontalAlignment="Center" Margin="0,14">
+                                    <Button Content="Website ↗" Tag="https://pt-viewscale.vercel.app/" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
+                                    <Button Content="GitHub ↗" Tag="https://github.com/biuham/PT-ViewScale" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
+                                    <Button Content="Releases ↗" Tag="https://github.com/biuham/PT-ViewScale/releases" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
+                                    <Button Content="Báo lỗi ↗" Tag="https://github.com/biuham/PT-ViewScale/issues" Click="AboutLinkClick" Style="{StaticResource CompactButton}" Margin="3" />
+                                </WrapPanel>
+                                <Border Height="1" Background="#222933" Margin="0,0,0,12" />
+                                <TextBlock Text="Native Windows API · Automatic Recovery" FontSize="12.5" Foreground="#A8C5E5" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="SettingsAboutSafetyText" FontSize="11.5" Foreground="#788596" TextWrapping="Wrap" TextAlignment="Center" Margin="0,5,0,0" />
                             </StackPanel>
                         </Border>
 
@@ -2116,6 +2129,9 @@
                     <Button x:Name="SettingsEmergencyRestore" Visibility="Collapsed" Margin="12,0,0,0" Style="{StaticResource SecondaryCtaButton}" Content="Khôi phục ngay" Click="SettingsEmergencyRestoreClick" />
                 </StackPanel>
             </Grid>
+        </Border>
+        <Border x:Name="ToastBanner" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" Padding="14,9" Background="#233345" BorderBrush="#7594B7" BorderThickness="1" CornerRadius="7" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" Foreground="#F4F4F5" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
         </Border>
     </Grid>
 </Window>
