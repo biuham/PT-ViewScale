@@ -1012,7 +1012,7 @@
                                                                     Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1.5"
                                                                     CornerRadius="5" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
                                                                 <Grid>
-                                                                    <Border x:Name="PtPreviewBand" Width="264" Height="37"
+                                                                    <Border x:Name="PtPreviewBand" Width="264" Height="74" MinHeight="74"
                                                                             Background="#131D29" BorderBrush="#A8C5E5" BorderThickness="1.5"
                                                                             CornerRadius="3" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
                                                                         <Grid>

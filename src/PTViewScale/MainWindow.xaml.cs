@@ -113,7 +113,7 @@ public partial class MainWindow : Window
         if (args is ["--preview-confirm"])
         {
             var previewApp = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
-            previewApp.Run(new UI.ObsidianConfirmDialog("2560×1440 @ 144 Hz  →  1440×1080 @ 144 Hz", vietnamese: true, timeoutSeconds: 15));
+            previewApp.Run(new UI.ObsidianConfirmDialog("2560×1440 @ 144 Hz  →  1600×1200 @ 200 Hz | True Stretched", vietnamese: true, timeoutSeconds: 15));
             return 0;
         }
         bool startInTray = args.Any(a => string.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase));
@@ -1415,7 +1415,8 @@ public partial class MainWindow : Window
         }
         if (displayChild != null && !displayConfirmed && !closeAfterRestore && IsVisible)
         {
-            string summary = $"{origValWidth}×{origValHeight} @ {origValHz} Hz  →  {appliedValLabel}";
+            string modeTag = isCustom ? "Display Mode" : "True Stretched";
+            string summary = $"{origValWidth}×{origValHeight} @ {origValHz} Hz  →  {appliedValLabel} | {modeTag}";
             bool keep = UI.ObsidianConfirmDialog.Confirm(this, summary, !Localization.IsEnglish, 15);
             if (keep && displayChild != null && !displayConfirmed)
                 await ConfirmDisplayMode();
