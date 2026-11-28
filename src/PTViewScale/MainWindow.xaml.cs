@@ -1254,6 +1254,14 @@ public partial class MainWindow : Window
                     Refresh();
                     return;
                 }
+                if (selectedWin.Window.IsElevated && !CustomWindowScanner.IsCurrentProcessElevated())
+                {
+                    customError = Localization.T(
+                        "Không đủ quyền chỉnh cửa sổ game (game đang chạy quyền Admin). Hãy chạy PT ViewScale bằng Run as administrator.",
+                        "Insufficient permissions to modify the game window (game is running as Administrator). Run PT ViewScale as administrator.");
+                    Refresh();
+                    return;
+                }
                 if (!TryReadCustomSize(out int cw, out int ch, out string? cErr))
                 {
                     customError = cErr;
@@ -1346,7 +1354,6 @@ public partial class MainWindow : Window
             }
             if (isCustom) customError = err;
             else viewportError = err;
-            closeAfterRestore = false;
         }
         finally
         {
@@ -1773,6 +1780,15 @@ public partial class MainWindow : Window
             closeAfterRestore = false;
             forceExit = false;
             if (!IsVisible) ShowFromTray();
+            if (System.Windows.MessageBox.Show(this,
+                Localization.T($"Không khôi phục được tự động:\n{latestError ?? ""}\n\nBạn có muốn thoát PT ViewScale luôn không?",
+                    $"Automatic restore failed:\n{latestError ?? ""}\n\nExit PT ViewScale anyway?"),
+                Localization.T("Không thể khôi phục trước khi thoát", "Could not restore before exiting"),
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+            {
+                allowClose = true;
+                Close();
+            }
             return;
         }
         closeAfterRestore = false;

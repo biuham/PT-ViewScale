@@ -590,6 +590,17 @@ static class ViewportSession
                         "Cấu hình màn hình đã đổi. Hãy trả về cấu hình lúc bật rồi bấm Khôi phục.",
                         "Display configuration changed. Return to the original display setup and click Restore."));
                 EnsureResponsive(hwnd);
+                var beforeRestore = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, baseline.ProcessStartTimeUtc,
+                    current, baseline.ClassName);
+                if ((baseline.Placement.Flags & 1) == 0 && (beforeRestore.Placement.Flags & 1) == 0)
+                    beforeRestore = beforeRestore with { Placement = beforeRestore.Placement with { MinPosition = baseline.Placement.MinPosition } };
+                var beforeDifferences = SelfResizeVerifier.CompareSnapshots(baseline, beforeRestore, current.CurrentMode,
+                    SelfResizeVerifier.ReadCurrentMode(current.AdapterDeviceName));
+                if (beforeDifferences.Count == 0)
+                {
+                    dirty = false;
+                    return null;
+                }
                 GameProbeVerifier.RestoreWindowWithFallback(hwnd, baseline);
                 var restored = SelfResizeVerifier.CaptureWindowSnapshot(hwnd, pid, baseline.ProcessStartTimeUtc,
                     current, baseline.ClassName);

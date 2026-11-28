@@ -40,6 +40,18 @@ internal static class CustomWindowScanner
         finally { CloseHandle(process); }
     }
 
+    public static bool IsCurrentProcessElevated()
+    {
+        try
+        {
+            using var process = Process.GetCurrentProcess();
+            if (!OpenProcessToken(process.Handle, TokenQuery, out nint token)) return false;
+            try { return GetTokenInformation(token, 20, out int elevated, sizeof(int), out _) && elevated != 0; }
+            finally { CloseHandle(token); }
+        }
+        catch { return false; }
+    }
+
     public static List<CandidateWindow> ListCandidateWindows()
     {
         var windows = new List<CandidateWindow>();
