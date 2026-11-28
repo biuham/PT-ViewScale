@@ -217,16 +217,22 @@
       </div>
     </section>
 
-    <!-- Apple-style Fanned 3-Window Real App Showcase -->
+    <!-- Apple-style Interactive Spotlight 3-Window Real App Showcase -->
     <section id="showcase" class="section reveal">
+      <div class="showcase-tabs" role="tablist" aria-label="PT ViewScale tabs">
+        <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="0">Play Together</button>
+        <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="1">Valorant</button>
+        <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="2" data-i18n="showcase.custom">Game khác</button>
+      </div>
+
       <div class="fanned-stage" id="fanned-stage">
-        <button type="button" class="fan-card fan-left" data-fan="0" aria-label="Focus Play Together tab">
+        <button type="button" class="fan-card is-prev" data-fan="0" aria-label="Focus Play Together tab">
           <img src="./assets/app-playtogether.png" alt="PT ViewScale Obsidian Edition — Play Together tab" width="880" height="680" loading="lazy" />
         </button>
-        <button type="button" class="fan-card fan-center is-focused" data-fan="1" aria-label="Focus Valorant tab">
+        <button type="button" class="fan-card is-focused" data-fan="1" aria-label="Focus Valorant tab">
           <img src="./assets/app-valorant.png" alt="PT ViewScale Obsidian Edition — Valorant tab" width="880" height="680" loading="lazy" />
         </button>
-        <button type="button" class="fan-card fan-right" data-fan="2" aria-label="Focus Custom Game tab">
+        <button type="button" class="fan-card is-next" data-fan="2" aria-label="Focus Custom Game tab">
           <img src="./assets/app-custom.png" alt="PT ViewScale Obsidian Edition — Custom Game tab" width="880" height="680" loading="lazy" />
         </button>
       </div>

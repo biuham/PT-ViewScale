@@ -25,6 +25,7 @@
       "hero.downloadsSuffix": "lượt tải",
       "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
       "showcase.title": "One tool. Three possibilities.",
+      "showcase.custom": "Game khác",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.restore": "Khôi phục gốc",
       "spec.ultra": "Ultrawide Borderless",
@@ -62,6 +63,7 @@
       "hero.downloadsSuffix": "downloads",
       "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
       "showcase.title": "One tool. Three possibilities.",
+      "showcase.custom": "Custom Game",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.restore": "Instant restore",
       "spec.ultra": "Ultrawide Borderless",
@@ -223,11 +225,26 @@
 
   function wireFannedShowcase() {
     const cards = [...document.querySelectorAll(".fan-card")];
-    cards.forEach((card) => {
-      card.addEventListener("click", () => {
-        cards.forEach((c) => c.classList.toggle("is-focused", c === card));
+    const tabs = [...document.querySelectorAll(".showcase-tab")];
+    if (!cards.length) return;
+    const setActive = (idx) => {
+      const n = cards.length;
+      const prev = (idx - 1 + n) % n;
+      const next = (idx + 1) % n;
+      cards.forEach((c, i) => {
+        c.classList.toggle("is-focused", i === idx);
+        c.classList.toggle("is-prev", i === prev);
+        c.classList.toggle("is-next", i === next);
       });
-    });
+      tabs.forEach((t, i) => {
+        const active = i === idx;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+    };
+    cards.forEach((card, i) => card.addEventListener("click", () => setActive(i)));
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => setActive(i)));
+    setActive(1);
   }
 
   function wireFloatingBar() {
