@@ -13,7 +13,7 @@ $zipPath = Join-Path $releaseRoot "$packageName.zip"
 $sumsPath = Join-Path $releaseRoot 'SHA256SUMS.txt'
 $desktopDir = Join-Path $root '.scratch\PTViewScale-win-x64'
 
-function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000) {
+function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000, [int]$CleanupTimeoutMs = 2000) {
     $cases = @(
         @{ Arg = '--viewport-watchdog'; Cmd = 'apply 100 100 __ptv_release_verify__'; ExpectedExit = 0 },
         @{ Arg = '--display-watchdog'; Cmd = 'apply 0 0 0'; ExpectedExit = 1 }
@@ -34,18 +34,27 @@ function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000) {
             $proc.StandardInput.Flush()
             $readTask = $proc.StandardOutput.ReadLineAsync()
 
-            $remainingRead = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
-            if (!$readTask.Wait($remainingRead)) {
-                throw "Watchdog $arg timed out waiting for JSON reply after ${TimeoutMs}ms"
+            $remainingRead = $TimeoutMs - [int]$sw.ElapsedMilliseconds
+            if ($remainingRead -le 0 -or !$readTask.Wait($remainingRead)) {
+                throw "Watchdog $arg timed out waiting for JSON reply (verification deadline ${TimeoutMs}ms exceeded)"
             }
             $line = $readTask.Result
 
-            $remainingExit = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
-            if (!$proc.WaitForExit($remainingExit)) {
-                throw "Watchdog $arg did not exit within ${TimeoutMs}ms total deadline"
+            $remainingExit = $TimeoutMs - [int]$sw.ElapsedMilliseconds
+            if ($remainingExit -le 0 -or !$proc.WaitForExit($remainingExit)) {
+                throw "Watchdog $arg did not exit within verification deadline (${TimeoutMs}ms)"
             }
-            $remainingErr = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
-            $errText = if ($errTask.Wait($remainingErr)) { $errTask.Result } else { '' }
+
+            $remainingErr = $TimeoutMs - [int]$sw.ElapsedMilliseconds
+            if ($errTask.IsCompleted) {
+                $errText = $errTask.Result
+            }
+            elseif ($remainingErr -gt 0 -and $errTask.Wait($remainingErr)) {
+                $errText = $errTask.Result
+            }
+            else {
+                throw "Watchdog $arg stderr stream did not complete within verification deadline (${TimeoutMs}ms)"
+            }
 
             if ($proc.ExitCode -ne $case.ExpectedExit) {
                 throw "Watchdog $arg exited with $($proc.ExitCode) (expected $($case.ExpectedExit), err='$errText')"
@@ -54,16 +63,119 @@ function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000) {
                 throw "Watchdog $arg produced no JSON reply (exit=$($proc.ExitCode), err='$errText')"
             }
             $parsed = $line | ConvertFrom-Json
-            if ($null -eq $parsed.Active -or $parsed.Active -ne $false) {
-                throw "Watchdog $arg returned unexpected JSON: $line (exit=$($proc.ExitCode))"
+            if ($null -eq $parsed.Active -or $parsed.Active -isnot [bool] -or $parsed.Active -ne $false) {
+                throw "Watchdog $arg returned unexpected JSON (Active must be boolean false): $line (exit=$($proc.ExitCode))"
             }
         }
         finally {
-            # Clean up only this spawned verification child process; never touch user watchdogs.
-            if (!$proc.HasExited) {
-                try { $proc.Kill(); $null = $proc.WaitForExit(2000) } catch {}
+            # Cleanup grace window is separate from verification deadline and scoped strictly to this test child.
+            if ($null -ne $proc) {
+                if (!$proc.HasExited) {
+                    try {
+                        $proc.Kill()
+                        if (!$proc.WaitForExit($CleanupTimeoutMs)) {
+                            Write-Warning "Cleanup warning: verification child for $arg (PID $($proc.Id)) did not exit within ${CleanupTimeoutMs}ms after Kill()."
+                        }
+                    }
+                    catch {
+                        Write-Warning "Cleanup warning: failed to terminate verification child for $arg (PID $($proc.Id)): $($_.Exception.Message)"
+                    }
+                }
+                $proc.Dispose()
             }
-            $proc.Dispose()
+        }
+    }
+}
+
+function Copy-VerifiedDirectory(
+    [string]$SourceDir,
+    [string]$TargetDir,
+    [string[]]$ExcludeRootNames = @('README.md', 'LICENSE')
+) {
+    $resolvedTarget = [System.IO.Path]::GetFullPath($TargetDir).TrimEnd('\')
+    if (Test-Path -LiteralPath $resolvedTarget) {
+        $targetPrefix = $resolvedTarget + '\'
+        $running = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.ExecutablePath -and $_.ExecutablePath.StartsWith($targetPrefix, [System.StringComparison]::OrdinalIgnoreCase)
+        }
+        if ($running) {
+            $pids = ($running | ForEach-Object { "$($_.Name) (PID $($_.ProcessId))" }) -join ', '
+            throw "Cannot safely replace '$resolvedTarget': active process(es) running from target directory: $pids. Close them first; existing build preserved."
+        }
+    }
+
+    $parentDir = Split-Path -Parent $resolvedTarget
+    New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
+    $stagingDir = "$resolvedTarget.staging.$PID"
+    $backupDir = "$resolvedTarget.backup.$PID"
+    $swappedToBackup = $false
+
+    try {
+        if (Test-Path -LiteralPath $stagingDir) {
+            Remove-Item -LiteralPath $stagingDir -Recurse -Force
+        }
+        if (Test-Path -LiteralPath $backupDir) {
+            Remove-Item -LiteralPath $backupDir -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
+
+        Get-ChildItem -LiteralPath $SourceDir -Force | Where-Object { $_.Name -notin $ExcludeRootNames } | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $stagingDir $_.Name) -Recurse -Force
+        }
+
+        $srcFiles = @(Get-ChildItem -LiteralPath $SourceDir -Recurse -File | Where-Object {
+            $rel = $_.FullName.Substring($SourceDir.Length).TrimStart('\')
+            $rel -notin $ExcludeRootNames
+        })
+        $stgFiles = @(Get-ChildItem -LiteralPath $stagingDir -Recurse -File)
+        if ($srcFiles.Count -ne $stgFiles.Count) {
+            throw "Staging file-count mismatch: source=$($srcFiles.Count) vs staging=$($stgFiles.Count)"
+        }
+        foreach ($srcFile in $srcFiles) {
+            $rel = $srcFile.FullName.Substring($SourceDir.Length).TrimStart('\')
+            $stgFile = Join-Path $stagingDir $rel
+            if (!(Test-Path -LiteralPath $stgFile)) {
+                throw "Missing staged artifact file: $rel"
+            }
+            $srcHash = (Get-FileHash -LiteralPath $srcFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $stgHash = (Get-FileHash -LiteralPath $stgFile -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($srcHash -ne $stgHash) {
+                throw "Staging SHA-256 mismatch for '$rel': source=$srcHash vs staging=$stgHash"
+            }
+        }
+
+        if (Test-Path -LiteralPath $resolvedTarget) {
+            [System.IO.Directory]::Move($resolvedTarget, $backupDir)
+            $swappedToBackup = $true
+        }
+        [System.IO.Directory]::Move($stagingDir, $resolvedTarget)
+    }
+    catch {
+        if ($swappedToBackup -and !(Test-Path -LiteralPath $resolvedTarget) -and (Test-Path -LiteralPath $backupDir)) {
+            try {
+                [System.IO.Directory]::Move($backupDir, $resolvedTarget)
+                $swappedToBackup = $false
+            }
+            catch {
+                Write-Warning "Rollback warning: failed to restore '$backupDir' to '$resolvedTarget': $($_.Exception.Message)"
+            }
+        }
+        elseif (!$swappedToBackup -and (Test-Path -LiteralPath $backupDir)) {
+            try { Remove-Item -LiteralPath $backupDir -Recurse -Force } catch {
+                Write-Warning "Cleanup warning: failed to remove unused backup '$backupDir': $($_.Exception.Message)"
+            }
+        }
+        if (Test-Path -LiteralPath $stagingDir) {
+            try { Remove-Item -LiteralPath $stagingDir -Recurse -Force } catch {
+                Write-Warning "Cleanup warning: failed to remove staging '$stagingDir': $($_.Exception.Message)"
+            }
+        }
+        throw
+    }
+
+    if ($swappedToBackup -and (Test-Path -LiteralPath $backupDir)) {
+        try { Remove-Item -LiteralPath $backupDir -Recurse -Force } catch {
+            Write-Warning "Cleanup warning: replacement succeeded, but failed to remove backup '$backupDir': $($_.Exception.Message)"
         }
     }
 }
@@ -130,34 +242,8 @@ foreach ($doc in @('README.md', 'LICENSE')) {
     }
 }
 
-# Copy the exact verified release payload to .scratch/PTViewScale-win-x64 and verify SHA-256 of every file (single-file & portable-folder)
-if (Test-Path -LiteralPath $desktopDir) {
-    Remove-Item -LiteralPath $desktopDir -Recurse -Force
-}
-New-Item -ItemType Directory -Path $desktopDir -Force | Out-Null
-Get-ChildItem -LiteralPath $releaseDir -Force | Where-Object { $_.Name -notin @('README.md', 'LICENSE') } | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $desktopDir $_.Name) -Recurse -Force
-}
-$srcFiles = Get-ChildItem -LiteralPath $releaseDir -Recurse -File | Where-Object {
-    $rel = $_.FullName.Substring($releaseDir.Length).TrimStart('\')
-    $rel -notin @('README.md', 'LICENSE')
-}
-$dstFiles = Get-ChildItem -LiteralPath $desktopDir -Recurse -File
-if ($srcFiles.Count -ne $dstFiles.Count) {
-    throw "Artifact file-count mismatch between releaseDir ($($srcFiles.Count)) and desktopDir ($($dstFiles.Count))"
-}
-foreach ($srcFile in $srcFiles) {
-    $rel = $srcFile.FullName.Substring($releaseDir.Length).TrimStart('\')
-    $dstFile = Join-Path $desktopDir $rel
-    if (!(Test-Path -LiteralPath $dstFile)) {
-        throw "Missing copied artifact file in desktopDir: $rel"
-    }
-    $srcHash = (Get-FileHash -LiteralPath $srcFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-    $dstHash = (Get-FileHash -LiteralPath $dstFile -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($srcHash -ne $dstHash) {
-        throw "Artifact integrity mismatch for '$rel': releaseDir=$srcHash vs desktopDir=$dstHash"
-    }
-}
+# Safely stage, verify full-tree SHA-256, and atomically swap into .scratch/PTViewScale-win-x64 with rollback on failure
+Copy-VerifiedDirectory -SourceDir $releaseDir -TargetDir $desktopDir -ExcludeRootNames @('README.md', 'LICENSE')
 
 if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force

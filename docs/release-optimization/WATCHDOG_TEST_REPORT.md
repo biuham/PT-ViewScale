@@ -22,11 +22,12 @@ Executed via `tests/app-viewport-smoke.ps1` and `tests/app-valorant-smoke.ps1` o
 - **Live game / physical multi-monitor recovery**: `UNVERIFIED`.
 
 ## 3. `tools/build-release.ps1` Audit & Surgical Fixes (Sections 15–16)
-Two verified defects in `tools/build-release.ps1` were fixed without changing `EnableCompressionInSingleFile` (remains off) or removing the portable-folder fallback:
-1. **Timeout, stderr deadlock & cleanup (`Test-WatchdogExe`)**:
-   - *Before*: synchronous `StandardOutput.ReadLine()` ran before `WaitForExit(5000)`, `StandardError` was unread (pipe deadlock risk), and `finally` only called `Dispose()` without killing a hung test child.
-   - *Fix*: switched to `ReadLineAsync()` + `StandardError.ReadToEndAsync()` bounded by a single shared `Stopwatch` deadline (`5000ms`), with guaranteed `Kill()` + `WaitForExit(2000)` in `finally` scoped strictly to the spawned verification `$proc` (never touches user production watchdogs).
-2. **Single verified artifact integrity**:
-   - *Before*: `Publish-Target` ran a second time into `.scratch/PTViewScale-win-x64`, risking hash divergence from the ZIP's verified binary.
-   - *Fix*: copies the exact verified `$releaseDir` payload into `$desktopDir` and asserts `SHA-256` equality.
-3. **Verification**: `tools/build-release.ps1` parsed with `0` errors and `Test-WatchdogExe` returned **PASS** against Build A (`PTViewScale.exe`).
+Verified defects in `tools/build-release.ps1` were fixed without changing `EnableCompressionInSingleFile` (explicitly `false`) or removing the portable-folder fallback:
+1. **Deadline, stderr handling, strict JSON/exit-code validation & cleanup (`Test-WatchdogExe`)**:
+   - *Before*: synchronous `StandardOutput.ReadLine()` ran before `WaitForExit(5000)`, `StandardError` was unread (pipe deadlock risk), exit codes were unchecked, and `finally` only called `Dispose()` without killing a hung test child.
+   - *Fix*: switched to `ReadLineAsync()` + `StandardError.ReadToEndAsync()` with remaining time checked strictly (`<= 0` fails immediately) before every wait step against the `5000ms` verification deadline; validates `ExpectedExit` (`0` for viewport, `1` for display), requires stderr completion within the deadline, and checks `$parsed.Active -is [bool] -and $parsed.Active -eq $false`. Cleanup uses a separate `2000ms` grace window in `finally` scoped strictly to the spawned verification `$proc` (never touches production watchdogs) and emits `Write-Warning` if termination fails.
+   - *Synchronous boundary note*: `Process.Start()` and the short (`< 64 B`) stdin `WriteLine()`/`Flush()` into a fresh redirected pipe remain synchronous in .NET, so the `5000ms` budget is a verification wait deadline rather than an absolute OS-level wall-clock cap on process creation.
+2. **Safe artifact replacement (`Copy-VerifiedDirectory`)**:
+   - *Before*: `Publish-Target` ran a second time into `.scratch/PTViewScale-win-x64` (risking hash divergence) and deleted `$desktopDir` before copying.
+   - *Fix*: refuses replacement if any active process runs from `$desktopDir` (without killing it), stages the exact verified `$releaseDir` payload into `$desktopDir.staging.$PID`, verifies file count, relative paths, and per-file `SHA-256` across the full tree, atomically swaps via `[System.IO.Directory]::Move` with `.backup.$PID` rollback on failure, and cleans staging/backup afterward.
+3. **Verification**: AST parsed with `0` errors; normal verification (`PASS`), timeout/cleanup (`TimeoutMs=1`, 0 leaked PIDs, `PASS`), staging copy (`PASS`), active-process guard without kill (`PASS`), locked-file preservation (`PASS`), hash-mismatch abort (`PASS`), and isolated portable-folder fallback (`PASS`).

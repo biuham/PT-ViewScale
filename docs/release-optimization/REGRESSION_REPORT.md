@@ -27,14 +27,16 @@ Verified on commit `e2ba795` using `<DOTNET_ROOT>\dotnet.exe` (`.NET SDK 10.0.40
 | Startup & Idle Benchmark | **FAIL (Perf/Benefit Gate)** | Warm `1542.0 ms` (+17.5%), Main Private `170.2 MiB` (+83.2%), ZIP `66.62 MiB` (+0.41 MiB) |
 | Vietnamese + space path ZIP extract & launch | **PASS** | Launched (`1759.3 ms`), rejected on Performance & Benefit gates |
 
-## 4. Patched `tools/build-release.ps1` Artifact (`.scratch/release/`)
+## 4. Patched `tools/build-release.ps1` Artifact (`.scratch/release/`) & Harness Checks
 
 | Check | Result | Measured Evidence |
 |---|---|---|
 | PowerShell AST syntax validation | **PASS** | `0` parse errors |
-| End-to-end `tools/build-release.ps1` (`single-file`, `EnableCompressionInSingleFile=false`) | **PASS** | `PTViewScale-v1.1.0-win-x64.zip` (`66.21 MiB`, SHA-256 `672424ff5b9516f8acae365fa0f05f48b454685a57947f9cccdb1b29cb9ad119`) |
-| Hardened `Test-WatchdogExe` (5000ms total deadline, async stdout/stderr, exit codes `0`/`1`, JSON check) | **PASS** | Executed on `PTViewScale.exe` (SHA-256 `88177613d304bc05f21424374898a5dc2e7fd6e3cd5493acc1aecfc640719925`) |
-| Full-tree SHA-256 copy verification (`releaseDir` → `desktopDir`) | **PASS** | File count and per-file SHA-256 matched; user `<Desktop>\PTViewScale.exe` untouched |
+| `Test-WatchdogExe` normal + timeout/cleanup (`TimeoutMs=1`) | **PASS** | Normal `PASS`; forced timeout threw deadline error and left `0` leaked child PIDs |
+| `Copy-VerifiedDirectory` staging, active-process guard, lock & hash-mismatch | **PASS** | Active process blocked without kill; locked file & hash mismatch preserved target with `0` leftover staging/backup dirs |
+| Isolated portable-folder fallback (`PublishSingleFile=false`) | **PASS** | `478` files published/ZIP-extracted, `476` copied via `Copy-VerifiedDirectory`, Watchdog + UI launch verified in isolated `LOCALAPPDATA` |
+| End-to-end `tools/build-release.ps1` (`single-file`, `EnableCompressionInSingleFile=false`) | **PASS** | `PTViewScale-v1.1.0-win-x64.zip` (`66.21 MB`, SHA-256 `cf8ce1fd6e4f9fd98587cdbc43518028a03b247f9042d46cf1cb02d117584ab3`) |
+| Final ZIP extract & `SHA256SUMS.txt` match | **PASS** | Extracted `PTViewScale.exe` SHA-256 `9c67650847903352dfff296759d576b11dd8896e08c2fa03bee5bdaede75a00e`, `README.md`, `LICENSE` verified; `<Desktop>\PTViewScale.exe` untouched (`1d21dde974dcfd6e4ac6754ddd4f3a057fb9f7f696a02a2bd50d599b58d7b787`) |
 
 ## 5. Remaining `UNVERIFIED` / `BLOCKED` Items
 

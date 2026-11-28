@@ -31,5 +31,6 @@
 | **Vietnamese + space path launch** | **PASS** (`1985.8 ms`) | **PASS** (`1759.3 ms`) | — | **PASS** |
 | **Regression & Watchdog Crash Recovery** | **PASS** (31/31 automated checks) | Not promoted (failed Perf/Benefit gates) | — | **PASS (Build A)** |
 
-## Root Cause of Build B Regression
-In `.NET` single-file bundles, **uncompressed assemblies (Build A)** are memory-mapped directly from disk as shared read-only OS pages across the Main process and spawned Watchdog processes. Enabling `EnableCompressionInSingleFile=true` **(Build B)** forces the runtime to decompress managed assemblies into **private committed memory per process**, adding **+77.3 MiB (+83.2%)** to Main and **+44.8 MiB (+419%–443%)** to each Watchdog process, slowing Warm Start by **+17.5%** and Watchdog startup by **+82%–105%**, while making the downloadable ZIP **+0.41 MiB larger** due to double-compression overhead.
+## Technical Explanation of Build B Regression
+- **Documented `.NET` mechanism**: In `.NET` single-file bundles, uncompressed assemblies can be loaded via OS memory-mapped I/O, while `EnableCompressionInSingleFile=true` requires runtime decompression into memory and reduces the effectiveness of outer ZIP Deflate compression.
+- **Hypothesis for observed numbers (no ETW/heap profiling performed)**: Per-process decompression into private committed memory is the likely driver behind the observed **+77.3 MiB (+83.2%)** Main Private Memory, **+44.8 MiB (+419%–443%)** Watchdog Private Memory, **+17.5%** Warm Start, **+82%–105%** Watchdog startup latency, and **+0.41 MiB** ZIP overhead. Exact allocator breakdown was not profiled.

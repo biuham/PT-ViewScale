@@ -9,7 +9,7 @@ Enabling single-file compression (Build B) **failed both the Benefit Gate and Pe
 - **Main Private Memory jumped +83.2%**: `92.9 MiB` → `170.2 MiB` (exceeds `+10%` gate).
 - **Watchdog Private Memory jumped +419%–443%** (`10.7 → 55.5 MiB` viewport; `10.1 → 54.8 MiB` display) and **Watchdog launch slowed +82%–105%** (`120.4 → 218.9 ms` / `99.5 → 203.6 ms`).
 
-Keeping Build A preserves the **smallest ZIP download (`66.21 MiB`)**, **lowest RAM (`92.9 MiB` main, `~10 MiB` watchdog)**, **fastest startup & watchdog response**, and **0 risk to WPF/WinForms stability**.
+Keeping Build A preserves the **smallest ZIP download (`66.21 MiB`)**, **lowest RAM (`92.9 MiB` main, `~10 MiB` watchdog)**, and **fastest startup & watchdog response**, with **no additional WPF/WinForms regressions observed within the tested scope**.
 
 ## 2. Baseline vs Candidate Artifacts (`.scratch/optimization/`, commit `e2ba795`)
 - **Build A (Selected)**:
@@ -21,11 +21,13 @@ Keeping Build A preserves the **smallest ZIP download (`66.21 MiB`)**, **lowest 
 
 ## 3. Root Causes
 - **Why EXE is ~165.5 MiB**: Self-contained `.NET 10.0.15` + `Microsoft.WindowsDesktop.App.Runtime.win-x64` (`WPF` + `WinForms` required for `NotifyIcon`/`ContextMenuStrip`/`Screen`), plus 221 satellite resource DLLs (`17.02 MiB`). App code itself (`PTViewScale.dll` + `PTViewScale.POC.dll`) is only `~560 KB`.
-- **Why compression (Build B) hurt RAM, startup, and ZIP**: Single-file compression disables OS memory-mapped shared pages for bundled assemblies, forcing per-process heap decompression (+77 MiB Main, +45 MiB per Watchdog) and reducing outer ZIP Deflate efficiency (+0.41 MiB).
+- **Why compression (Build B) hurt RAM, startup, and ZIP**:
+  - *Documented `.NET` mechanism*: In `.NET` single-file bundles, uncompressed assemblies can be loaded via OS memory mapping, whereas `EnableCompressionInSingleFile=true` compresses bundled assemblies and requires runtime decompression into memory; additionally, pre-compressed data typically compresses poorly when wrapped in an outer Deflate ZIP.
+  - *Working hypothesis for measured deltas (not ETW/heap-profiled)*: Per-process decompression into private committed memory is the most plausible explanation for the observed `+77.3 MiB` Main Private Memory, `+44.8 MiB` per Watchdog, `+17.5%` Warm Start, and `+0.41 MiB` ZIP increase; no memory or CPU profiler trace was captured to isolate exact allocations.
 - **Disqualified high-risk options**: `PublishTrimmed` and `PublishAot` are unsupported for WPF/WinForms; UPX increases AV false positives; `InvariantGlobalization` breaks VI/EN/JP globalization.
 
 ## 4. Files Changed in This Audit
-- `tools/build-release.ps1`: hardened `Test-WatchdogExe` (shared deadline, async stdout/stderr, guaranteed child cleanup) and replaced double-publish with verified SHA-256 copy from `$releaseDir` to `$desktopDir` (portable-folder fallback preserved).
+- `tools/build-release.ps1`: hardened `Test-WatchdogExe` (pre-wait remaining-time checks on a `5000ms` verification deadline, separate `2000ms` cleanup grace window with warning on failure, strict boolean `Active` check, explicit exit codes `0`/`1`) and replaced double-publish with `Copy-VerifiedDirectory` (active-process guard without killing running apps, independent staging, full-tree SHA-256 verification, atomic directory swap with backup/rollback, and portable-folder fallback verified in isolation).
 - `docs/release-optimization/*.md`: 9 audit & decision reports (`BINARY_AUDIT.md`, `DEPENDENCY_AUDIT.md`, `BUILD_COMPARISON.md`, `BENCHMARK_REPORT.md`, `WATCHDOG_TEST_REPORT.md`, `REGRESSION_REPORT.md`, `SECURITY_REVIEW.md`, `RELEASE_CHECKLIST.md`, `RELEASE_DECISION.md`).
 - **Untouched**: `src/`, `tests/`, `web/`, user Desktop EXE (`<Desktop>\PTViewScale.exe`), Git tags/releases, Vercel deployment.
 

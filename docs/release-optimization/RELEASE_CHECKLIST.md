@@ -27,8 +27,8 @@
 | 19 | `PublishTrimmed` not enabled | `STATIC REVIEW` | Verified off in csproj & `tools/build-release.ps1` |
 | 20 | `PublishAot` not enabled | `STATIC REVIEW` | Verified off |
 | 21 | No manual DLL deletion / UPX / packers | `STATIC REVIEW` | Verified clean |
-| 22 | Portable-folder fallback preserved | `PASS` | Preserved in `tools/build-release.ps1` with full-tree SHA-256 copy check |
-| 23 | SHA-256 matches final verified artifact | `PASS` | Verified on `.scratch/release/` ZIP & EXE |
+| 22 | Portable-folder fallback preserved | `PASS` | Verified in isolation (`478` files publish/ZIP/extract, `Copy-VerifiedDirectory`, watchdog + UI launch) |
+| 23 | SHA-256 matches final verified artifact | `PASS` | Verified on `.scratch/release/` ZIP (`cf8ce1fd...`) & extracted EXE (`9c676508...`) against `SHA256SUMS.txt` |
 | 24 | Before/After benchmark report delivered | `PASS` | `BENCHMARK_REPORT.md` |
 | 25 | `BLOCKED` and `UNVERIFIED` list documented | `PASS` | `REGRESSION_REPORT.md` & Section 3 below |
 | 26 | Data-backed build decision delivered | `PASS` | `RELEASE_DECISION.md` (**KEEP BUILD A**) |
