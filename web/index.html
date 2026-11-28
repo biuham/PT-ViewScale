@@ -8,17 +8,41 @@
   <meta property="og:title" content="PT ViewScale — Your screen. Your rules." />
   <meta property="og:description" content="Portable Windows utility for Play Together ultrawide viewports, Valorant True Stretched, and custom game aspect ratios." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://pt-viewscale.vercel.app" />
-  <meta property="og:image" content="https://pt-viewscale.vercel.app/assets/app-playtogether.png" />
+  <meta property="og:url" content="https://pt-viewscale.vercel.app/" />
+  <meta property="og:image" content="https://pt-viewscale.vercel.app/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://pt-viewscale.vercel.app/assets/og-image.png" />
   <meta name="theme-color" content="#0C0E11" />
+  <link rel="canonical" href="https://pt-viewscale.vercel.app/" />
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "PT ViewScale",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "1.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://pt-viewscale.vercel.app/",
+      "downloadUrl": "https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/PTViewScale-v1.1.0-win-x64.zip",
+      "screenshot": "https://pt-viewscale.vercel.app/assets/og-image.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#top" data-i18n="nav.skip">Bỏ qua tới nội dung</a>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <!-- Floating Navbar -->
@@ -105,6 +129,8 @@
           <span data-release-version>v1.1.0</span>
           <span class="sep" aria-hidden="true">·</span>
           <span>Open source · Portable · Windows 10/11 x64</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer">Changelog ↗</a>
           <span class="sep" aria-hidden="true" id="downloads-sep" hidden>·</span>
           <span id="release-downloads" hidden></span>
         </div>
@@ -227,19 +253,29 @@
 
       <div class="fanned-stage" id="fanned-stage">
         <button type="button" class="fan-card is-prev" data-fan="0" aria-label="Focus Play Together tab">
-          <img src="./assets/app-playtogether.png" alt="PT ViewScale Obsidian Edition — Play Together tab" width="880" height="680" loading="lazy" />
+          <picture>
+            <source srcset="./assets/app-playtogether.webp" type="image/webp" />
+            <img src="./assets/app-playtogether.png" alt="PT ViewScale Obsidian Edition — Play Together tab" width="880" height="680" loading="lazy" />
+          </picture>
         </button>
         <button type="button" class="fan-card is-focused" data-fan="1" aria-label="Focus Valorant tab">
-          <img src="./assets/app-valorant.png" alt="PT ViewScale Obsidian Edition — Valorant tab" width="880" height="680" loading="lazy" />
+          <picture>
+            <source srcset="./assets/app-valorant.webp" type="image/webp" />
+            <img src="./assets/app-valorant.png" alt="PT ViewScale Obsidian Edition — Valorant tab" width="880" height="680" loading="lazy" />
+          </picture>
         </button>
         <button type="button" class="fan-card is-next" data-fan="2" aria-label="Focus Custom Game tab">
-          <img src="./assets/app-custom.png" alt="PT ViewScale Obsidian Edition — Custom Game tab" width="880" height="680" loading="lazy" />
+          <picture>
+            <source srcset="./assets/app-custom.webp" type="image/webp" />
+            <img src="./assets/app-custom.png" alt="PT ViewScale Obsidian Edition — Custom Game tab" width="880" height="680" loading="lazy" />
+          </picture>
         </button>
       </div>
 
       <div class="showcase-footer">
         <h2 class="showcase-headline" data-i18n="showcase.title">One tool. Three possibilities.</h2>
         <p class="showcase-sub">Play Together · Valorant · Custom Game</p>
+        <p class="showcase-hint mono" data-i18n="showcase.hint">Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab</p>
         <div class="hotkey-strip">
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> <em data-i18n="hotkeys.toggle">Bật/Tắt nhanh</em></span>
           <span class="sep" aria-hidden="true">·</span>
@@ -323,6 +359,10 @@
             <code class="mono" id="sha256-value">775ae9e0d4ca762ce6e80111d85e1a9801ead1336219498b734f27b9b4cfd710</code>
             <button type="button" class="copy-btn" data-copy-target="sha256-value" data-i18n="verify.copy">Sao chép</button>
           </div>
+
+          <p class="trust-strip" data-i18n="verify.trust">
+            Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs" target="_blank" rel="noopener noreferrer">ViewportSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeService.cs" target="_blank" rel="noopener noreferrer">DisplayModeService.cs</a>
+          </p>
         </div>
 
         <div class="card">
@@ -357,6 +397,29 @@
       </div>
     </section>
   </main>
+
+  <!-- Full-resolution App Preview Lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="App screenshot preview">
+    <div class="lightbox-bar">
+      <span class="lightbox-title mono" id="lightbox-title">Valorant</span>
+      <div class="lightbox-actions">
+        <button type="button" class="lightbox-btn" id="lightbox-prev" aria-label="Previous preview">←</button>
+        <button type="button" class="lightbox-btn" id="lightbox-next" aria-label="Next preview">→</button>
+        <button type="button" class="lightbox-btn" id="lightbox-close" aria-label="Close preview">✕</button>
+      </div>
+    </div>
+    <img id="lightbox-img" src="" alt="" />
+  </dialog>
+
+  <!-- Post-download SmartScreen Guidance Toast -->
+  <div class="dl-toast" id="dl-toast" role="status" aria-live="polite" hidden>
+    <span class="dl-toast-text">
+      <span data-i18n="toast.smartscreen">Nếu Windows SmartScreen hiện lên → chọn <strong>More info</strong> → <strong>Run anyway</strong></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="#verify" id="dl-toast-verify" data-i18n="toast.verify">Xác minh SHA-256</a>
+    </span>
+    <button type="button" class="dl-toast-close" id="dl-toast-close" aria-label="Dismiss">✕</button>
+  </div>
 
   <!-- Floating Bottom Download Bar (appears when scrolled past Hero) -->
   <div class="float-bar" id="float-bar" aria-hidden="true" inert>

@@ -15,6 +15,7 @@
 
   const I18N = {
     vi: {
+      "nav.skip": "Bỏ qua tới nội dung",
       "nav.compare": "So sánh",
       "nav.app": "Giao diện",
       "nav.specs": "Thông số",
@@ -26,6 +27,7 @@
       "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
       "showcase.title": "One tool. Three possibilities.",
       "showcase.custom": "Game khác",
+      "showcase.hint": "Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.restore": "Khôi phục gốc",
       "spec.ultra": "Ultrawide Borderless",
@@ -37,6 +39,7 @@
       "verify.shaTitle": "Xác minh SHA-256 trên trình duyệt",
       "verify.dropTitle": "Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra",
       "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.",
+      "verify.trust": "Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeService.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeService.cs</a>",
       "verify.copy": "Sao chép",
       "verify.copied": "Đã chép",
       "verify.hashing": "Đang tính mã băm SHA-256 cục bộ...",
@@ -44,6 +47,8 @@
       "verify.mismatch": "✕ Mã băm không khớp với bản phát hành mới nhất",
       "verify.noRef": "Đã tính SHA-256 cục bộ — hãy đối chiếu thủ công với SHA256SUMS.txt",
       "verify.unavailable": "Trình duyệt không hỗ trợ Web Crypto API trong ngữ cảnh này.",
+      "toast.smartscreen": "Nếu Windows SmartScreen hiện lên → chọn <strong>More info</strong> → <strong>Run anyway</strong>",
+      "toast.verify": "Xác minh SHA-256",
       "faq.title": "Hướng dẫn nhanh & FAQ",
       "faq.q0": "Cách dùng trong 3 bước?",
       "faq.a0": "<strong>1.</strong> Tải và giải nén ZIP · <strong>2.</strong> Mở game &amp; chạy <code>PTViewScale.exe</code> · <strong>3.</strong> Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.",
@@ -53,6 +58,7 @@
       "faq.a2": "Chỉ dùng Windows API chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc bộ nhớ hay sửa tệp game. Quyết định kiểm duyệt vẫn thuộc về nhà phát hành từng game."
     },
     en: {
+      "nav.skip": "Skip to main content",
       "nav.compare": "Compare",
       "nav.app": "Interface",
       "nav.specs": "Specs",
@@ -64,6 +70,7 @@
       "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
       "showcase.title": "One tool. Three possibilities.",
       "showcase.custom": "Custom Game",
+      "showcase.hint": "Click center preview to zoom · Press ← → to switch tabs",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.restore": "Instant restore",
       "spec.ultra": "Ultrawide Borderless",
@@ -75,6 +82,7 @@
       "verify.shaTitle": "In-browser SHA-256 verifier",
       "verify.dropTitle": "Click or drop your downloaded ZIP file here",
       "verify.dropSub": "Computed locally via Web Crypto API — never uploaded. SHA-256 only verifies integrity against the reference hash, not software safety.",
+      "verify.trust": "Official download sources only: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Inspect Win32 code: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeService.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeService.cs</a>",
       "verify.copy": "Copy",
       "verify.copied": "Copied",
       "verify.hashing": "Computing SHA-256 locally...",
@@ -82,6 +90,8 @@
       "verify.mismatch": "✕ Checksum does not match latest release",
       "verify.noRef": "Computed local SHA-256 — compare manually against SHA256SUMS.txt",
       "verify.unavailable": "Web Crypto API is unavailable in this browser context.",
+      "toast.smartscreen": "If Windows SmartScreen appears → click <strong>More info</strong> → <strong>Run anyway</strong>",
+      "toast.verify": "Verify SHA-256",
       "faq.title": "Quick Start & FAQ",
       "faq.q0": "How to use in 3 steps?",
       "faq.a0": "<strong>1.</strong> Download &amp; extract the ZIP · <strong>2.</strong> Open your game &amp; run <code>PTViewScale.exe</code> · <strong>3.</strong> Pick a ratio or press <code>Ctrl+Alt+Z</code>.",
@@ -224,27 +234,105 @@
   }
 
   function wireFannedShowcase() {
+    const section = document.getElementById("showcase");
+    const stage = document.getElementById("fanned-stage");
     const cards = [...document.querySelectorAll(".fan-card")];
     const tabs = [...document.querySelectorAll(".showcase-tab")];
+    const dialog = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbTitle = document.getElementById("lightbox-title");
     if (!cards.length) return;
+
+    let activeIdx = 1;
+    const syncLightbox = () => {
+      if (!dialog || !lbImg) return;
+      const img = cards[activeIdx].querySelector("img");
+      if (!img) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      if (lbTitle && tabs[activeIdx]) lbTitle.textContent = tabs[activeIdx].textContent.trim();
+    };
+
     const setActive = (idx) => {
       const n = cards.length;
-      const prev = (idx - 1 + n) % n;
-      const next = (idx + 1) % n;
+      activeIdx = ((idx % n) + n) % n;
+      const prev = (activeIdx - 1 + n) % n;
+      const next = (activeIdx + 1) % n;
       cards.forEach((c, i) => {
-        c.classList.toggle("is-focused", i === idx);
+        c.classList.toggle("is-focused", i === activeIdx);
         c.classList.toggle("is-prev", i === prev);
         c.classList.toggle("is-next", i === next);
       });
       tabs.forEach((t, i) => {
-        const active = i === idx;
+        const active = i === activeIdx;
         t.classList.toggle("is-active", active);
         t.setAttribute("aria-selected", String(active));
       });
+      if (dialog && dialog.open) syncLightbox();
     };
-    cards.forEach((card, i) => card.addEventListener("click", () => setActive(i)));
+
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => {
+        if (i === activeIdx && dialog && typeof dialog.showModal === "function") {
+          syncLightbox();
+          dialog.showModal();
+        } else {
+          setActive(i);
+        }
+      });
+    });
     tabs.forEach((tab, i) => tab.addEventListener("click", () => setActive(i)));
+
+    // Keyboard navigation (← / →) inside showcase or open lightbox
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const inShowcase = section && section.contains(document.activeElement);
+      const inDialog = dialog && dialog.open;
+      if (!inShowcase && !inDialog) return;
+      e.preventDefault();
+      setActive(activeIdx + (e.key === "ArrowRight" ? 1 : -1));
+    });
+
+    // Touch swipe on mobile
+    if (stage) {
+      let startX = 0;
+      stage.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) setActive(activeIdx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+
+    // Lightbox controls & backdrop close
+    if (dialog) {
+      document.getElementById("lightbox-prev")?.addEventListener("click", () => setActive(activeIdx - 1));
+      document.getElementById("lightbox-next")?.addEventListener("click", () => setActive(activeIdx + 1));
+      document.getElementById("lightbox-close")?.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    }
+
     setActive(1);
+  }
+
+  function wireDownloadToast() {
+    const toast = document.getElementById("dl-toast");
+    const closeBtn = document.getElementById("dl-toast-close");
+    const verifyLink = document.getElementById("dl-toast-verify");
+    if (!toast) return;
+    let timer = null;
+    const hide = () => {
+      toast.hidden = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+    document.querySelectorAll("[data-download-link]").forEach((link) => {
+      link.addEventListener("click", () => {
+        toast.hidden = false;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(hide, 12000);
+      });
+    });
+    closeBtn?.addEventListener("click", hide);
+    verifyLink?.addEventListener("click", hide);
   }
 
   function wireFloatingBar() {
@@ -363,6 +451,7 @@
 
   wireCompareSlider();
   wireFannedShowcase();
+  wireDownloadToast();
   wireFloatingBar();
   wireHashDropzone();
   wireCopyButtons();
