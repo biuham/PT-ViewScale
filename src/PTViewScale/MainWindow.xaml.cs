@@ -1780,11 +1780,14 @@ public partial class MainWindow : Window
             closeAfterRestore = false;
             forceExit = false;
             if (!IsVisible) ShowFromTray();
-            if (System.Windows.MessageBox.Show(this,
-                Localization.T($"Không khôi phục được tự động:\n{latestError ?? ""}\n\nBạn có muốn thoát PT ViewScale luôn không?",
-                    $"Automatic restore failed:\n{latestError ?? ""}\n\nExit PT ViewScale anyway?"),
+            if (UI.ObsidianConfirmDialog.ConfirmAction(
+                this,
                 Localization.T("Không thể khôi phục trước khi thoát", "Could not restore before exiting"),
-                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+                Localization.T("Không khôi phục được tự động. Bạn có muốn thoát PT ViewScale luôn không?",
+                    "Automatic restore failed. Exit PT ViewScale anyway?"),
+                latestError ?? "",
+                Localization.T("Thoát luôn", "Exit anyway"),
+                Localization.T("Ở lại", "Stay")))
             {
                 allowClose = true;
                 Close();

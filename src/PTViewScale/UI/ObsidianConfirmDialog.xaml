@@ -19,7 +19,7 @@
           <TextBlock x:Name="Subtitle" FontSize="12" Foreground="#A0AABA" Margin="0,4,0,0" TextWrapping="Wrap"/>
         </StackPanel>
       </Grid>
-      <Grid Margin="0,18,0,16">
+      <Grid x:Name="CountdownBody" Margin="0,18,0,16">
         <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Grid Width="120" Height="120" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Ellipse Stroke="#252D38" StrokeThickness="7" />
@@ -47,7 +47,7 @@
           </Grid>
         </StackPanel>
       </Grid>
-      <Grid Margin="0,0,0,18">
+      <Grid x:Name="NoticeRow" Margin="0,0,0,18">
         <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <TextBlock Text="ⓘ" Foreground="#788596" FontSize="16"/>
         <TextBlock x:Name="Notice" Grid.Column="1" Foreground="#A0AABA" FontSize="12" TextWrapping="Wrap" />

@@ -29,7 +29,7 @@ Assert-Contains $mainWindow 'selectedWin\.Window\.IsElevated\s*&&\s*!CustomWindo
     'MainWindow.ChangeViewport must fast-fail when custom target is elevated and PT ViewScale is not elevated'
 
 # 4. TryFinishCloseAfterRestore offers force-exit confirmation so closing is never trapped
-Assert-Contains $mainWindow 'void\s+TryFinishCloseAfterRestore[\s\S]{0,1200}MessageBox\.Show[\s\S]{0,800}allowClose\s*=\s*true;\s*Close\(\);' `
+Assert-Contains $mainWindow 'void\s+TryFinishCloseAfterRestore[\s\S]{0,1200}ObsidianConfirmDialog\.ConfirmAction[\s\S]{0,800}allowClose\s*=\s*true;\s*Close\(\);' `
     'MainWindow.TryFinishCloseAfterRestore must offer exit-anyway confirmation on restore failure'
 
 # 5. Runtime check: ViewportSession child exits cleanly (Active=false, exitCode=0) on missing window

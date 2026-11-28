@@ -12,9 +12,11 @@ public partial class ObsidianConfirmDialog : Window
     private readonly Stopwatch clock = new();
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly int totalSeconds;
+    private readonly bool hasCountdown;
 
     public ObsidianConfirmDialog(string summary, bool vietnamese = false, int timeoutSeconds = 15)
     {
+        hasCountdown = true;
         totalSeconds = Math.Max(3, timeoutSeconds);
         CheckParsing();
         InitializeComponent();
@@ -42,8 +44,29 @@ public partial class ObsidianConfirmDialog : Window
         Closed += (_, _) => timer.Stop();
     }
 
+    private ObsidianConfirmDialog(string heading, string subtitle, string notice, string confirmLabel, string cancelLabel)
+    {
+        InitializeComponent();
+        Title = $"PT ViewScale — {heading}";
+        Heading.Text = heading;
+        Subtitle.Text = subtitle;
+        CountdownBody.Visibility = Visibility.Collapsed;
+        NoticeRow.Margin = new Thickness(0, 14, 0, 18);
+        Notice.Text = notice;
+        Keep.Content = confirmLabel;
+        Revert.Content = cancelLabel;
+        Keep.IsDefault = false;
+        Revert.IsDefault = true;
+        AutomationProperties.SetName(Keep, confirmLabel);
+        AutomationProperties.SetName(Revert, cancelLabel);
+        SourceInitialized += (_, _) => WindowPlacementHelper.ApplyDarkTitleBar(this);
+    }
+
     public static bool Confirm(Window owner, string summary, bool vietnamese = false, int timeoutSeconds = 15)
         => new ObsidianConfirmDialog(summary, vietnamese, timeoutSeconds) { Owner = owner }.ShowDialog() == true;
+
+    public static bool ConfirmAction(Window owner, string heading, string subtitle, string notice, string confirmLabel, string cancelLabel)
+        => new ObsidianConfirmDialog(heading, subtitle, notice, confirmLabel, cancelLabel) { Owner = owner }.ShowDialog() == true;
 
     private static (string resolution, string refresh, string mode) ParseSummary(string summary)
     {
@@ -97,6 +120,6 @@ public partial class ObsidianConfirmDialog : Window
         }
     }
 
-    private void Keep_Click(object sender, RoutedEventArgs e) => DialogResult = clock.Elapsed.TotalSeconds < totalSeconds;
+    private void Keep_Click(object sender, RoutedEventArgs e) => DialogResult = !hasCountdown || clock.Elapsed.TotalSeconds < totalSeconds;
     private void Revert_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }
