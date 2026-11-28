@@ -13,10 +13,10 @@ $zipPath = Join-Path $releaseRoot "$packageName.zip"
 $sumsPath = Join-Path $releaseRoot 'SHA256SUMS.txt'
 $desktopDir = Join-Path $root '.scratch\PTViewScale-win-x64'
 
-function Test-WatchdogExe([string]$ExePath) {
+function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000) {
     $cases = @(
-        @{ Arg = '--viewport-watchdog'; Cmd = 'apply 100 100' },
-        @{ Arg = '--display-watchdog'; Cmd = 'apply 0 0 0' }
+        @{ Arg = '--viewport-watchdog'; Cmd = 'apply 100 100 __ptv_release_verify__'; ExpectedExit = 0 },
+        @{ Arg = '--display-watchdog'; Cmd = 'apply 0 0 0'; ExpectedExit = 1 }
     )
     foreach ($case in $cases) {
         $arg = $case.Arg
@@ -26,25 +26,43 @@ function Test-WatchdogExe([string]$ExePath) {
         $psi.RedirectStandardOutput = $true
         $psi.RedirectStandardError = $true
         $psi.CreateNoWindow = $true
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
         $proc = [System.Diagnostics.Process]::Start($psi)
         try {
+            $errTask = $proc.StandardError.ReadToEndAsync()
             $proc.StandardInput.WriteLine($case.Cmd)
             $proc.StandardInput.Flush()
-            $line = $proc.StandardOutput.ReadLine()
-            if (!$proc.WaitForExit(5000)) {
-                $proc.Kill()
-                throw "Watchdog $arg timed out"
+            $readTask = $proc.StandardOutput.ReadLineAsync()
+
+            $remainingRead = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
+            if (!$readTask.Wait($remainingRead)) {
+                throw "Watchdog $arg timed out waiting for JSON reply after ${TimeoutMs}ms"
+            }
+            $line = $readTask.Result
+
+            $remainingExit = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
+            if (!$proc.WaitForExit($remainingExit)) {
+                throw "Watchdog $arg did not exit within ${TimeoutMs}ms total deadline"
+            }
+            $remainingErr = [Math]::Max(1, $TimeoutMs - [int]$sw.ElapsedMilliseconds)
+            $errText = if ($errTask.Wait($remainingErr)) { $errTask.Result } else { '' }
+
+            if ($proc.ExitCode -ne $case.ExpectedExit) {
+                throw "Watchdog $arg exited with $($proc.ExitCode) (expected $($case.ExpectedExit), err='$errText')"
             }
             if ([string]::IsNullOrWhiteSpace($line)) {
-                $err = $proc.StandardError.ReadToEnd()
-                throw "Watchdog $arg produced no JSON reply (exit=$($proc.ExitCode), err='$err')"
+                throw "Watchdog $arg produced no JSON reply (exit=$($proc.ExitCode), err='$errText')"
             }
             $parsed = $line | ConvertFrom-Json
             if ($null -eq $parsed.Active -or $parsed.Active -ne $false) {
-                throw "Watchdog $arg returned unexpected JSON: $line"
+                throw "Watchdog $arg returned unexpected JSON: $line (exit=$($proc.ExitCode))"
             }
         }
         finally {
+            # Clean up only this spawned verification child process; never touch user watchdogs.
+            if (!$proc.HasExited) {
+                try { $proc.Kill(); $null = $proc.WaitForExit(2000) } catch {}
+            }
             $proc.Dispose()
         }
     }
@@ -70,7 +88,11 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile) {
         '--nologo'
     )
     if ($SingleFile) {
-        $args += @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true')
+        $args += @(
+            '-p:PublishSingleFile=true',
+            '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '-p:EnableCompressionInSingleFile=false'
+        )
     }
     else {
         $args += @('-p:PublishSingleFile=false')
@@ -108,9 +130,34 @@ foreach ($doc in @('README.md', 'LICENSE')) {
     }
 }
 
-# Keep .scratch/PTViewScale-win-x64 updated for the owner's Desktop shortcut
-Publish-Target -OutDir $desktopDir -SingleFile ($mode -eq 'single-file')
-Test-WatchdogExe -ExePath (Join-Path $desktopDir 'PTViewScale.exe')
+# Copy the exact verified release payload to .scratch/PTViewScale-win-x64 and verify SHA-256 of every file (single-file & portable-folder)
+if (Test-Path -LiteralPath $desktopDir) {
+    Remove-Item -LiteralPath $desktopDir -Recurse -Force
+}
+New-Item -ItemType Directory -Path $desktopDir -Force | Out-Null
+Get-ChildItem -LiteralPath $releaseDir -Force | Where-Object { $_.Name -notin @('README.md', 'LICENSE') } | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $desktopDir $_.Name) -Recurse -Force
+}
+$srcFiles = Get-ChildItem -LiteralPath $releaseDir -Recurse -File | Where-Object {
+    $rel = $_.FullName.Substring($releaseDir.Length).TrimStart('\')
+    $rel -notin @('README.md', 'LICENSE')
+}
+$dstFiles = Get-ChildItem -LiteralPath $desktopDir -Recurse -File
+if ($srcFiles.Count -ne $dstFiles.Count) {
+    throw "Artifact file-count mismatch between releaseDir ($($srcFiles.Count)) and desktopDir ($($dstFiles.Count))"
+}
+foreach ($srcFile in $srcFiles) {
+    $rel = $srcFile.FullName.Substring($releaseDir.Length).TrimStart('\')
+    $dstFile = Join-Path $desktopDir $rel
+    if (!(Test-Path -LiteralPath $dstFile)) {
+        throw "Missing copied artifact file in desktopDir: $rel"
+    }
+    $srcHash = (Get-FileHash -LiteralPath $srcFile.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $dstHash = (Get-FileHash -LiteralPath $dstFile -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($srcHash -ne $dstHash) {
+        throw "Artifact integrity mismatch for '$rel': releaseDir=$srcHash vs desktopDir=$dstHash"
+    }
+}
 
 if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
