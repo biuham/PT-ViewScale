@@ -784,10 +784,10 @@ body.is-scrolled .float-bar {
   gap: 11px;
 }
 .float-brand strong { display: block; font-size: 0.9rem; line-height: 1.2; }
-.float-brand span { display: block; font-size: 0.74rem; color: var(--text-3); }
+.float-brand > div > span { display: block; font-size: 0.74rem; color: var(--text-3); white-space: nowrap; }
 
 /* Footer */
-.footer { border-top: 1px solid var(--border-soft); margin-top: 20px; padding: 26px 0 40px; }
+.footer { border-top: 1px solid var(--border-soft); margin-top: 20px; padding: 28px 0 112px; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; color: var(--text-2); }
 .footer-brand { display: inline-flex; align-items: center; gap: 8px; }
 .footer-links { display: flex; align-items: center; gap: 20px; }
