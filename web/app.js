@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.1.0",
-    file: "PTViewScale-v1.1.0-win-x64.zip",
-    sizeBytes: 69401510,
-    date: "2026-11-27",
+    version: "v1.2.0",
+    file: "PTViewScale-v1.2.0-win-x64.zip",
+    sizeBytes: 69430579,
+    date: "2026-11-29",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/PTViewScale-v1.1.0-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.1.0/SHA256SUMS.txt",
-    sha256: "775ae9e0d4ca762ce6e80111d85e1a9801ead1336219498b734f27b9b4cfd710"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/PTViewScale-v1.2.0-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/SHA256SUMS.txt",
+    sha256: "6774f6d21171c11236dc7bded99408227c9dba519343b200055371a360a08970"
   };
 
   const I18N = {
