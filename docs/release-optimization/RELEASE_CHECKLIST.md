@@ -1,71 +1,39 @@
-# Release Checklist & Final Acceptance Plan — PT ViewScale v1.1.0 (Obsidian Edition)
+# Release Checklist & Final Acceptance — PT ViewScale RC (`f29d2d0`)
 
-> **Status Legend**: `PASS` (verified runtime/artifact) · `FAIL` (failed gate) · `STATIC REVIEW` (source/metadata inspection only) · `UNVERIFIED` (not yet executed in live/hardware environment) · `BLOCKED` (environment constraint).
+> **Status Legend**: `PASS` (verified on RC `f29d2d0` or automated suite) · `FAIL` (failed gate) · `STATIC REVIEW` (source/metadata inspection only) · `UNVERIFIED` (not yet executed) · `BLOCKED` (environment constraint).
 
-## 1. Optimization Acceptance Criteria (Section 31)
+## 1. Release Candidate Metadata (`main` post-merge)
+- **Merge Commit (`main`)**: `f29d2d06bf04f59d85cd650c2f6376dca22b7c3a` (`fix(release): harden packaging and retain uncompressed build`)
+- **PR**: `#1` (`MERGED` via Squash and Merge)
+- **Vercel Production**: `dpl_DeK3aNF8Ts2m9Dw6WBaVjJ7e5vAN` (`READY`, HTTP 200 on `/`, `/robots.txt`, `/sitemap.xml`, `/assets/og-image.png`)
+- **SDK / Runtime**: `.NET SDK 10.0.404` / Runtime Pack `10.0.15`
+- **Build Configuration**: Build A (`Release`, `win-x64`, `--self-contained true`, `PublishSingleFile=true`, `IncludeNativeLibrariesForSelfExtract=true`, `EnableCompressionInSingleFile=false`, `DebugType=none`, `DebugSymbols=false`)
+- **ProductVersion / FileVersion**: `1.1.0+f29d2d06bf04f59d85cd650c2f6376dca22b7c3a` / `1.1.0.0` · **Authenticode**: `NotSigned`
+- **RC Artifact Location**: `.scratch/rc-f29d2d0/` (user `<Desktop>\PTViewScale.exe` untouched: `1d21dde974dcfd6e4ac6754ddd4f3a057fb9f7f696a02a2bd50d599b58d7b787`)
+- **RC EXE**: `173,576,853` bytes (`165.54 MiB`) · SHA-256: `4d9099b0b23ee4dcb59b3bcb8840d23525365a6a84a364d0cd8222eac4d55afb`
+- **RC ZIP**: `69,430,565` bytes (`66.21 MiB`) · SHA-256: `1244242b0f5d7f610474122680d4f1257cac03ffad4f75cd54742d1649f94aba`
 
-| # | Criterion | Status | Evidence |
-|---:|---|---|---|
-| 1 | Repository audit completed | `PASS` | `BINARY_AUDIT.md`, `DEPENDENCY_AUDIT.md` |
-| 2 | Existing user work & Desktop EXE untouched | `PASS` | `<Desktop>\PTViewScale.exe`, `src/`, `web/` untouched |
-| 3 | Build A (`EnableCompressionInSingleFile=false`) succeeded | `PASS` | `165.54 MiB` EXE / `66.21 MiB` ZIP |
-| 4 | Build B (`EnableCompressionInSingleFile=true`) succeeded & evaluated | `PASS` | `72.13 MiB` EXE / `66.62 MiB` ZIP (rejected on Perf/Benefit gates) |
-| 5 | Fair A/B comparison (same commit, SDK, runtime pack) | `PASS` | `BUILD_COMPARISON.md`, `BENCHMARK_REPORT.md` |
-| 6 | EXE size measured | `PASS` | Build A `165.54 MiB` vs Build B `72.13 MiB` |
-| 7 | ZIP size measured | `PASS` | Build A `66.21 MiB` vs Build B `66.62 MiB` |
-| 8 | Startup measured (First Launch / Warm / Reboot Cold) | `PASS` (First/Warm) / `BLOCKED` (Reboot Cold) | Build A First `1718.1 ms`, Warm `1312.7 ms` |
-| 9 | CPU & RAM measured | `PASS` (Main) / `UNVERIFIED` (Tray) | Build A Main Private `92.9 MiB`, Idle CPU `0.0834%` (32 LP) |
-| 10 | Watchdog resources measured | `PASS` | Build A Viewport `10.7 MiB` / Display `10.1 MiB` private |
-| 11 | Watchdog JSON handshake verified | `PASS` | `WATCHDOG_TEST_REPORT.md` + patched `tools/build-release.ps1` |
-| 12 | Crash recovery verified safely | `PASS` (fixture/smoke) / `UNVERIFIED` (live game) | Forced-kill rollback passed in viewport & Valorant smoke tests |
-| 13 | 15-second display rollback verified | `PASS` (smoke) / `UNVERIFIED` (live game) | `app-valorant-smoke.ps1` `[3/7]` restored `2560x1440@144Hz` |
-| 14 | Emergency Restore (`Ctrl+Alt+R`) verified | `PASS` (smoke) / `UNVERIFIED` (live game) | `app-viewport-smoke.ps1` WM_HOTKEY checks |
-| 15 | Custom presets preserved | `PASS` | Schema unchanged; `app-viewport-smoke.ps1` verified |
-| 16 | Global hotkeys preserved | `PASS` | `app-viewport-smoke.ps1` verified |
-| 17 | Obsidian UI unchanged | `STATIC REVIEW` | Zero edits to `src/` `.xaml` / `.cs` |
-| 18 | Core business logic unchanged | `STATIC REVIEW` | Zero edits to `src/` |
-| 19 | `PublishTrimmed` not enabled | `STATIC REVIEW` | Verified off in csproj & `tools/build-release.ps1` |
-| 20 | `PublishAot` not enabled | `STATIC REVIEW` | Verified off |
-| 21 | No manual DLL deletion / UPX / packers | `STATIC REVIEW` | Verified clean |
-| 22 | Portable-folder fallback preserved | `PASS` | Verified in isolation (`478` files publish/ZIP/extract, `Copy-VerifiedDirectory`, watchdog + UI launch) |
-| 23 | SHA-256 matches final verified artifact | `PASS` | Verified on `.scratch/release/` ZIP (`cf8ce1fd...`) & extracted EXE (`9c676508...`) against `SHA256SUMS.txt` |
-| 24 | Before/After benchmark report delivered | `PASS` | `BENCHMARK_REPORT.md` |
-| 25 | `BLOCKED` and `UNVERIFIED` list documented | `PASS` | `REGRESSION_REPORT.md` & Section 3 below |
-| 26 | Data-backed build decision delivered | `PASS` | `RELEASE_DECISION.md` (**KEEP BUILD A**) |
+## 2. Reconciled Acceptance Status (`25` Test IDs in `UAT_REPORT.md`)
 
-## 2. Release Boundaries Compliance (Section 34)
+| Priority | Group / Item | Test IDs | Count | Status | Evidence / Notes |
+|---|---|---|---:|---|---|
+| **P0** | Play Together live game | `UAT-PT-01` .. `UAT-PT-06` | 6 | `PASS` | Owner live UAT on Win11 26300 (`4d9099b0...`) + host process check |
+| **P0** | Valorant Practice Range live game | `UAT-VAL-01` .. `UAT-VAL-06` | 6 | `PASS` | Owner live UAT on `\\.\DISPLAY3` `2560×1440@144Hz` + post-check |
+| **P0** | Other games (Borderless, Res+Hz, Admin guard) | `UAT-OTH-01` .. `UAT-OTH-03` | 3 | `PASS` | Owner live UAT on Win11 26300 |
+| **P0** | Release Integrity (RC ZIP/EXE/`SHA256SUMS`, Desktop EXE untouched) | `UAT-REL-01`, `UAT-REL-02` | 2 | `PASS` | PowerShell `Get-FileHash` (`RC_SUMS_MATCH=True`) |
+| **P0** | Clean Windows without `.NET 10` | `UAT-CLN-01`, `UAT-CLN-02` | 2 | `PASS` | Clean Win11 `26300` VirtualBox VM (`Clean-Windows-Baseline`, offline, Standard user `qauser`, no `.NET 10`); Watchdogs + Obsidian GUI + screenshot verified |
+| **P1** | Settings & UI (VI/EN, Resize, Tray, Presets, Hotkeys, persistence) | `UAT-UI-01`, `UAT-UI-02` | 2 | `PASS` | Owner live UAT on Win11 26300 |
+| **P1** | Compatibility (`1920×1080`, Multi-monitor/Mixed DPI, Windows 11) | `UAT-CMP-01`, `UAT-CMP-02`, `UAT-CMP-03a` | 3 | `PASS` | Win11 verified by host telemetry + UAT; 1080p & multi-monitor/DPI owner-reported |
+| **P1** | Compatibility (Windows 10) | `UAT-CMP-03b` | 1 | `UNVERIFIED` | No Windows 10 host tested in this session |
+| **P2** | First Launch / Warm Startup / Idle CPU-RAM / Watchdog latency / Portable fallback | `BENCHMARK_REPORT.md` | — | `PASS` (single host) | Build A verified; isolated RC launch `1651.8 ms`; portable fallback `478` files |
+| **P2** | Post-reboot Cold Startup | — | — | `BLOCKED` | No controlled OS reboot performed |
+| **P2** | SmartScreen reputation (Internet download) & long Tray idle sampling | — | — | `UNVERIFIED` | Binary is `NotSigned`; behavior depends on reputation/policy/source/MOTW |
 
-- [x] Branch riêng `perf/release-binary-optimization`, không merge trực tiếp vào `main` — `PASS`
-- [x] Không tăng version, không tạo tag, không publish GitHub Release — `PASS`
-- [x] Không sửa `web/`, không deploy Vercel — `PASS`
-- [x] Không ghi đè `<Desktop>\PTViewScale.exe` — `PASS`
-- [x] Không đưa binary, ZIP hay `.scratch/` vào Git — `PASS`
+**Exact Totals (UAT_REPORT.md)**: `24 PASS` · `0 FAIL` · `1 UNVERIFIED` (`25` Test IDs total; **`19/19` P0 PASS**).
 
-## 3. Release Candidate — Final Acceptance Plan (Pre-Release Verification)
-
-### P0 — Mandatory Before Official Release
-- [ ] Play Together live in-game test (Plaza / Maze) — `UNVERIFIED`
-- [ ] Valorant live in-game test (Practice Range / Match) — `UNVERIFIED`
-- [ ] Live Apply & Restore — `UNVERIFIED`
-- [ ] Live Emergency Restore (`Ctrl+Alt+R`) — `UNVERIFIED`
-- [ ] Live Watchdog crash recovery — `UNVERIFIED`
-- [ ] Live 15-second display rollback — `UNVERIFIED`
-- [ ] Live Auto-Restore on game exit — `UNVERIFIED`
-- [ ] Portable single-file test on clean Windows 10/11 without `.NET 10` installed — `UNVERIFIED`
-- [ ] Final release artifact & `SHA256SUMS.txt` check before tag/publish — `UNVERIFIED`
-
-### P1 — Compatibility
-- [ ] Physical `1920×1080` monitor — `UNVERIFIED`
-- [ ] Physical `2560×1440` monitor — `PASS` (automated smoke on test host) / `UNVERIFIED` (live game)
-- [ ] Physical multi-monitor & mixed DPI (100%–200%) — `UNVERIFIED`
-- [ ] Supported Windows 10 / Windows 11 builds — `UNVERIFIED` (Win10) / `PASS` (Win11 26300)
-- [ ] VI/EN parity, window resize, System Tray, Custom Presets, Global Hotkeys — `PASS` (automated smoke) / `UNVERIFIED` (extended manual QA)
-
-### P2 — Performance & Distribution
-- [ ] Post-reboot Cold Startup — `BLOCKED`
-- [ ] First Launch / Warm Startup / CPU-RAM / Watchdog latency — `PASS` (single host, see `BENCHMARK_REPORT.md`)
-- [ ] ZIP integrity & Vietnamese/space path extract — `PASS`
-- [ ] Live SmartScreen notice & website download metadata sync (after official release approval) — `UNVERIFIED`
+## 3. Release Decision & Version Plan
+- **GO / NO-GO**: **`GO` (for `v1.2.0` release preparation)** — All **`19/19` P0** gates (including Clean Windows `UAT-CLN-01` & `UAT-CLN-02`) passed with `0 FAIL`.
+- **Target Version (pending owner approval)**: **`v1.2.0`** (Obsidian Edition — public `v1.1.0` predates the Obsidian UI redesign, independent Settings/About, `ObsidianConfirmDialog`, `ViewportGeometry` preview, and hardened packaging). Bumping to `v1.2.0` will require building and re-verifying a fresh `v1.2.0` artifact on snapshot `Clean-Windows-Baseline` before tagging/publishing.
 
 ## 4. Feature Freeze
-Effective immediately until official release: no UI redesign, no new features, no framework changes, no speculative size optimization, no non-bug core refactors, and no weakening of Watchdog isolation. Only bug fixes, regression fixes, compatibility, security, and release integrity changes are permitted.
+Active until official release: no UI redesign, no new features, no framework changes, no compression experiments, no non-bug core refactors, and no Watchdog architecture changes.
