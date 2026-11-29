@@ -47,7 +47,7 @@
 
 ## Quick Start
 
-1. Download **`PTViewScale-v1.1.0-win-x64.zip`** from [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest) and extract it to a folder.
+1. Download **`PTViewScale-v1.2.0-win-x64.zip`** from [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest) and extract it to a folder.
 2. Run **`PTViewScale.exe`** (self-contained single-file executable — no .NET runtime install required).
 3. **Windows SmartScreen notice:** Because this open-source release is not signed with a commercial Code Signing certificate, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway** (you can verify the file hash against `SHA256SUMS.txt` first).
 
