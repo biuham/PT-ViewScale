@@ -55,7 +55,7 @@
 
 ## Quick Start
 
-1. Download **`PTViewScale-v1.2.0-win-x64.zip`** *(portable, no runtime needed)* or **`PTViewScale-v1.2.0-win-x64-net10.zip`** *(~0.35 MB, requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))* from [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest) and extract it.
+1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.2.0-win-x64.zip`** *(recommended, 66.2 MB portable ZIP)*, **`PTViewScale.exe`** *(direct portable EXE, no extraction)*, or **`PTViewScale-v1.2.0-win-x64-net10.zip`** *(0.35 MB, requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
 2. *(Optional)* Verify the download against `SHA256SUMS.txt`:
    ```powershell
    Get-FileHash .\PTViewScale-v1.2.0-win-x64.zip -Algorithm SHA256
