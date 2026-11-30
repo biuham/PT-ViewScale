@@ -27,6 +27,7 @@ jobs:
           ./tools/build-release.ps1 -Dotnet dotnet -Version $ver
           echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
           echo "RELEASE_ZIP=.scratch/release/PTViewScale-v$ver-win-x64.zip" >> $env:GITHUB_ENV
+          echo "RELEASE_FD_ZIP=.scratch/release/PTViewScale-v$ver-win-x64-net10.zip" >> $env:GITHUB_ENV
           echo "RELEASE_SUMS=.scratch/release/SHA256SUMS.txt" >> $env:GITHUB_ENV
 
       - name: Publish GitHub Release
@@ -36,9 +37,9 @@ jobs:
         run: |
           $exists = gh release view "$env:RELEASE_TAG" 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_SUMS" --clobber
+            gh release upload "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_FD_ZIP" "$env:RELEASE_SUMS" --clobber
           } else {
-            gh release create "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_SUMS" `
+            gh release create "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_FD_ZIP" "$env:RELEASE_SUMS" `
               --title "PT ViewScale $env:RELEASE_TAG" `
               --generate-notes
           }

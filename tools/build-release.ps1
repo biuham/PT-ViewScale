@@ -10,6 +10,9 @@ $releaseRoot = Join-Path $root '.scratch\release'
 $packageName = "PTViewScale-v$Version-win-x64"
 $releaseDir = Join-Path $releaseRoot $packageName
 $zipPath = Join-Path $releaseRoot "$packageName.zip"
+$fdPackageName = "PTViewScale-v$Version-win-x64-net10"
+$fdReleaseDir = Join-Path $releaseRoot $fdPackageName
+$fdZipPath = Join-Path $releaseRoot "$fdPackageName.zip"
 $sumsPath = Join-Path $releaseRoot 'SHA256SUMS.txt'
 $desktopDir = Join-Path $root '.scratch\PTViewScale-win-x64'
 
@@ -180,7 +183,7 @@ function Copy-VerifiedDirectory(
     }
 }
 
-function Publish-Target([string]$OutDir, [bool]$SingleFile) {
+function Publish-Target([string]$OutDir, [bool]$SingleFile, [bool]$SelfContained = $true) {
     if (Test-Path -LiteralPath $OutDir) {
         Remove-Item -LiteralPath $OutDir -Recurse -Force
     }
@@ -190,7 +193,7 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile) {
         'publish', $csproj,
         '-c', 'Release',
         '-r', 'win-x64',
-        '--self-contained', 'true',
+        "-p:SelfContained=$($SelfContained.ToString().ToLowerInvariant())",
         "-p:Version=$Version",
         "-p:AssemblyVersion=$Version.0",
         "-p:FileVersion=$Version.0",
@@ -199,12 +202,17 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile) {
         '-o', $OutDir,
         '--nologo'
     )
+    if (!$SelfContained) {
+        $args += @('-p:ValidateExecutableReferencesMatchSelfContained=false')
+    }
     if ($SingleFile) {
         $args += @(
             '-p:PublishSingleFile=true',
-            '-p:IncludeNativeLibrariesForSelfExtract=true',
             '-p:EnableCompressionInSingleFile=false'
         )
+        if ($SelfContained) {
+            $args += @('-p:IncludeNativeLibrariesForSelfExtract=true')
+        }
     }
     else {
         $args += @('-p:PublishSingleFile=false')
@@ -212,7 +220,7 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile) {
 
     & $Dotnet @args
     if ($LASTEXITCODE -ne 0) {
-        throw "dotnet publish failed (SingleFile=$SingleFile, exit=$LASTEXITCODE)"
+        throw "dotnet publish failed (SelfContained=$SelfContained, SingleFile=$SingleFile, exit=$LASTEXITCODE)"
     }
 }
 
@@ -235,10 +243,19 @@ catch {
     Test-WatchdogExe -ExePath $exePath
 }
 
+# Framework-dependent single-file package (~1-2 MB, requires .NET 10 Desktop Runtime)
+Publish-Target -OutDir $fdReleaseDir -SingleFile $true -SelfContained $false
+$fdExePath = Join-Path $fdReleaseDir 'PTViewScale.exe'
+if (!(Test-Path -LiteralPath $fdExePath)) {
+    throw "Missing $fdExePath after framework-dependent publish"
+}
+Test-WatchdogExe -ExePath $fdExePath
+
 foreach ($doc in @('README.md', 'LICENSE')) {
     $srcDoc = Join-Path $root $doc
     if (Test-Path -LiteralPath $srcDoc) {
         Copy-Item -LiteralPath $srcDoc -Destination (Join-Path $releaseDir $doc) -Force
+        Copy-Item -LiteralPath $srcDoc -Destination (Join-Path $fdReleaseDir $doc) -Force
     }
 }
 
@@ -250,15 +267,28 @@ if (Test-Path -LiteralPath $zipPath) {
 }
 Compress-Archive -Path (Join-Path $releaseDir '*') -DestinationPath $zipPath -Force
 
+if (Test-Path -LiteralPath $fdZipPath) {
+    Remove-Item -LiteralPath $fdZipPath -Force
+}
+Compress-Archive -Path (Join-Path $fdReleaseDir '*') -DestinationPath $fdZipPath -Force
+
 $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $exeHash = (Get-FileHash -LiteralPath (Join-Path $releaseDir 'PTViewScale.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+$fdZipHash = (Get-FileHash -LiteralPath $fdZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$fdExeHash = (Get-FileHash -LiteralPath $fdExePath -Algorithm SHA256).Hash.ToLowerInvariant()
 $sumsContent = @(
     "$zipHash  $packageName.zip"
     "$exeHash  $packageName/PTViewScale.exe"
+    "$fdZipHash  $fdPackageName.zip"
+    "$fdExeHash  $fdPackageName/PTViewScale.exe"
 ) -join "`n"
 [System.IO.File]::WriteAllText($sumsPath, $sumsContent + "`n", [System.Text.UTF8Encoding]::new($false))
 
 $zipSizeMb = [Math]::Round((Get-Item -LiteralPath $zipPath).Length / 1MB, 2)
+$fdZipSizeMb = [Math]::Round((Get-Item -LiteralPath $fdZipPath).Length / 1MB, 2)
 Write-Output "PASS: Release packaged ($mode) -> $zipPath ($zipSizeMb MB)"
+Write-Output "PASS: Framework-dependent packaged -> $fdZipPath ($fdZipSizeMb MB)"
 Write-Output "SHA256 ($packageName.zip): $zipHash"
 Write-Output "SHA256 ($packageName/PTViewScale.exe): $exeHash"
+Write-Output "SHA256 ($fdPackageName.zip): $fdZipHash"
+Write-Output "SHA256 ($fdPackageName/PTViewScale.exe): $fdExeHash"
