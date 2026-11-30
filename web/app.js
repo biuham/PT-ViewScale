@@ -181,7 +181,8 @@
       if (!res.ok) return;
       const data = await res.json();
       const assets = Array.isArray(data.assets) ? data.assets : [];
-      const zip = assets.find((a) => /\.zip$/i.test(a.name || ""));
+      const zip = assets.find((a) => /-win-x64\.zip$/i.test(a.name || ""))
+        || assets.find((a) => /\.zip$/i.test(a.name || ""));
       if (!zip) return;
 
       const sums = assets.find((a) => /SHA256SUMS/i.test(a.name || ""));
