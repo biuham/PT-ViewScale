@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a crash, display issue, or unexpected behavior in PT ViewScale
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! For faster troubleshooting, click **Export diagnostics** inside PT ViewScale (or from the tray menu) and drag-and-drop the generated `.txt` file below (your Windows username is automatically redacted).
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Affected Mode / Tab
+      options:
+        - Play Together (Borderless Viewport)
+        - Valorant (True Stretched)
+        - Custom Game
+        - Hotkeys / System Tray / Settings
+        - Update Check / Packaging / Startup
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: PT ViewScale Version
+      placeholder: "e.g. v1.2.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Windows & Monitor Setup
+      placeholder: "e.g. Windows 11 24H2, 2560x1440 @ 144Hz (NVIDIA RTX ...)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open PT ViewScale
+        2. Select ...
+        3. Click ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior
+      placeholder: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic Report / Logs (Optional)
+      description: Attach or paste the `.txt` file from **Export diagnostics** (username is auto-redacted).
+      render: text

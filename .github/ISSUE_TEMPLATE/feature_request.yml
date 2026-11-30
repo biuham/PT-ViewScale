@@ -1,0 +1,20 @@
+name: Feature Request
+description: Suggest a practical improvement for PT ViewScale
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: What limitation or workflow problem does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you'd like it to work (keeping within standard Win32 display/window APIs).
+    validations:
+      required: true

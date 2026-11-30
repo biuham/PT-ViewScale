@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tools/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Release (App & POC)
+        shell: pwsh
+        run: |
+          dotnet build src/PTViewScale/PTViewScale.csproj -c Release --nologo
+          dotnet build src/PTViewScale.POC/PTViewScale.POC.csproj -c Release --nologo
+
+      - name: Package & Verify Watchdogs
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Dotnet dotnet

@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Package Release
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart('v')
+          powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Dotnet dotnet -Version $ver
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          echo "RELEASE_ZIP=.scratch/release/PTViewScale-v$ver-win-x64.zip" >> $env:GITHUB_ENV
+          echo "RELEASE_SUMS=.scratch/release/SHA256SUMS.txt" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exists = gh release view "$env:RELEASE_TAG" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_SUMS" --clobber
+          } else {
+            gh release create "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_SUMS" `
+              --title "PT ViewScale $env:RELEASE_TAG" `
+              --generate-notes
+          }

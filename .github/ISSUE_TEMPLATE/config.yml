@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Official Website
+    url: https://pt-viewscale.vercel.app/
+    about: Overview, screenshots, and quick setup guide
+  - name: Latest Releases
+    url: https://github.com/biuham/PT-ViewScale/releases/latest
+    about: Download the latest portable build and SHA256SUMS.txt
