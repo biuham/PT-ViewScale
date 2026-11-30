@@ -24,7 +24,7 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $ver = $tag.TrimStart('v')
-          powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Dotnet dotnet -Version $ver
+          ./tools/build-release.ps1 -Dotnet dotnet -Version $ver
           echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
           echo "RELEASE_ZIP=.scratch/release/PTViewScale-v$ver-win-x64.zip" >> $env:GITHUB_ENV
           echo "RELEASE_SUMS=.scratch/release/SHA256SUMS.txt" >> $env:GITHUB_ENV

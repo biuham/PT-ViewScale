@@ -30,5 +30,4 @@ jobs:
 
       - name: Package & Verify Watchdogs
         shell: pwsh
-        run: |
-          powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Dotnet dotnet
+        run: ./tools/build-release.ps1 -Dotnet dotnet
