@@ -38,6 +38,8 @@
       "nav.download": "Tải xuống",
       "hero.badge": "MỚI TRONG v1.4.0 — BẢN CẬP NHẬT KHÔNG GIAN CHƠI GAME",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
+      "hero.title1": "Màn hình của bạn.",
+      "hero.title2": "Luật chơi của bạn.",
       "hero.tagline": "Kiểm soát nhiều hơn. Tự do hơn.",
       "hero.subtitle": "Mở rộng khung hình. Ghim cửa sổ game. Chọn màn hình chơi.",
       "hero.download": "Tải xuống cho Windows",
@@ -142,6 +144,8 @@
       "compat.windowed": "<strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.",
       "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả khi thoát.",
       "compat.limits": "<strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.",
+      "finalCta.title1": "Màn hình của bạn.",
+      "finalCta.title2": "Luật chơi của bạn.",
       "finalCta.sub": "Miễn phí. Mã nguồn mở. Portable.",
       "finalCta.github": "Xem trên GitHub ↗",
       "footer.desc": "Công cụ điều chỉnh khung hình, ghim cửa sổ và chọn màn hình chơi game mã nguồn mở cho Windows x64.",
@@ -209,6 +213,8 @@
       "nav.download": "Download",
       "hero.badge": "NEW IN v1.4.0 — THE WORKSPACE UPDATE",
       "hero.eyebrow": "EXPAND YOUR VIEW",
+      "hero.title1": "Your screen.",
+      "hero.title2": "Your rules.",
       "hero.tagline": "More control. More freedom.",
       "hero.subtitle": "Expand your viewport. Pin your game. Choose your display.",
       "hero.download": "Download for Windows",
@@ -313,6 +319,8 @@
       "compat.windowed": "<strong>Windowed mode:</strong> Mini Mode and Frame Hold require Play Together (Steam) in windowed mode with a valid title bar.",
       "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog.",
       "compat.limits": "<strong>Known limits:</strong> Windows 10 and physical multi-monitor setups are not yet fully verified; no absolute anti-cheat guarantee is claimed.",
+      "finalCta.title1": "Your screen.",
+      "finalCta.title2": "Your rules.",
       "finalCta.sub": "Free. Open source. Portable.",
       "finalCta.github": "View on GitHub ↗",
       "footer.desc": "Open-source viewport scaling, window pinning, and display selection utility for Windows x64.",
@@ -667,18 +675,24 @@
 
   function wireFloatingBar() {
     const heroTarget = document.querySelector("#hero-section .hero-cta") || document.getElementById("hero-section");
+    const verifySection = document.getElementById("verify");
     const finalCta = document.getElementById("final-cta");
+    const footer = document.querySelector("footer.footer");
     const lightbox = document.getElementById("lightbox");
     const bar = document.getElementById("float-bar");
     if (!heroTarget || !bar || !("IntersectionObserver" in window)) return;
 
+    const mobileMq = window.matchMedia("(max-width: 720px)");
     let heroVisible = true;
+    let verifyVisible = false;
     let finalCtaVisible = false;
+    let footerVisible = false;
 
     const syncBar = () => {
       const lightboxOpen = Boolean(lightbox && lightbox.open);
       const pastHero = !heroVisible;
-      const showBar = pastHero && !finalCtaVisible && !lightboxOpen;
+      const blockedOnMobile = mobileMq.matches && verifyVisible;
+      const showBar = pastHero && !finalCtaVisible && !footerVisible && !blockedOnMobile && !lightboxOpen;
       document.body.classList.toggle("is-scrolled", pastHero);
       document.body.classList.toggle("float-bar-hidden", !showBar);
       bar.setAttribute("aria-hidden", String(!showBar));
@@ -689,15 +703,20 @@
       (entries) => {
         entries.forEach((entry) => {
           if (entry.target === heroTarget) heroVisible = entry.isIntersecting;
+          if (entry.target === verifySection) verifyVisible = entry.isIntersecting;
           if (entry.target === finalCta) finalCtaVisible = entry.isIntersecting;
+          if (entry.target === footer) footerVisible = entry.isIntersecting;
         });
         syncBar();
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
 
     io.observe(heroTarget);
+    if (verifySection) io.observe(verifySection);
     if (finalCta) io.observe(finalCta);
+    if (footer) io.observe(footer);
+    mobileMq.addEventListener("change", syncBar);
 
     if (lightbox) {
       lightbox.addEventListener("close", syncBar);
@@ -774,7 +793,7 @@
 
   function wireReveal() {
     const nodes = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       nodes.forEach((n) => n.classList.add("is-visible"));
       return;
     }
@@ -787,7 +806,7 @@
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.01 }
     );
     nodes.forEach((n) => io.observe(n));
   }
