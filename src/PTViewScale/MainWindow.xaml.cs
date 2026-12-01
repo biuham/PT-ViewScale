@@ -24,7 +24,7 @@ namespace PTViewScale;
 public partial class MainWindow : Window
 {
     const int ToggleHotkey = 1, RestoreHotkey = 2;
-    enum HotkeyTarget { None, Toggle, Restore }
+    enum HotkeyTarget { None, Toggle, Restore, FrameHold }
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
@@ -76,6 +76,9 @@ public partial class MainWindow : Window
     int savedValWidth, savedValHeight, savedValHz, origValWidth, origValHeight, origValHz, tickCounter, valorantExitedTicks;
     int ptMonitorW = ViewportSession.DefaultWidth, ptMonitorH = 1440;
     HotkeyBinding toggleBinding = HotkeyBinding.DefaultToggle, restoreBinding = HotkeyBinding.DefaultRestore;
+    HotkeyBinding frameHoldBinding = HotkeyBinding.DefaultFrameHold;
+    bool frameHoldEnabled;
+    readonly FrameHoldSession frameHoldSession;
     HotkeyTarget recordingHotkey = HotkeyTarget.None;
     DisplayNoticeKind displayNoticeKind = DisplayNoticeKind.None;
     DisplayModeSession.DisplayScanResult? lastScan;
@@ -129,6 +132,8 @@ public partial class MainWindow : Window
         if (args.Length >= 1 && args[0] == ViewportSession.ChildArgument)
             return ViewportSession.RunChild(args.Length >= 2 ? args[1] : null);
         if (args is [DisplayModeSession.ChildArgument]) return DisplayModeSession.RunChild();
+        if (args is [FrameHoldSession.ChildArgument, ..]) return FrameHoldSession.RunWatchdog(args[1..]);
+        if (args is [FrameHoldSession.VerifyArgument, ..]) return FrameHoldSession.RunVerify(args[1..]);
         if (args is ["--preview-confirm"])
         {
             var previewApp = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
@@ -172,6 +177,13 @@ public partial class MainWindow : Window
         var saved = ViewportSession.LoadSettings(defaultPreset.Width, defaultPreset.Height);
         Localization.SetLanguage(saved.Language);
         (toggleBinding, restoreBinding) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
+        frameHoldBinding = HotkeyBinding.NormalizeFrameHold(saved.FrameHoldHotkey, toggleBinding, restoreBinding);
+        frameHoldEnabled = saved.FrameHoldEnabled;
+        FrameHoldCardToggle.IsChecked = SettingsFrameHoldToggle.IsChecked = frameHoldEnabled;
+        frameHoldSession = new FrameHoldSession();
+        frameHoldSession.StatusChanged += (_, _) => Dispatcher.BeginInvoke(RefreshFrameHoldStatus);
+        frameHoldSession.SetHotkey(frameHoldBinding);
+        frameHoldSession.SetEnabled(frameHoldEnabled);
         WidthInput.Text = saved.Width.ToString();
         HeightInput.Text = saved.Height.ToString();
         MinimizeToTrayCheck.IsChecked = saved.MinimizeToTray;
@@ -561,6 +573,44 @@ public partial class MainWindow : Window
 
     void EditToggleHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.Toggle, EditToggleHotkeyButton);
     void EditRestoreHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.Restore, EditRestoreHotkeyButton);
+    void EditFrameHoldHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.FrameHold, EditFrameHoldHotkeyButton);
+
+    void FrameHoldEnabledChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing || ((CheckBox)sender).IsChecked == frameHoldEnabled) return;
+        frameHoldEnabled = ((CheckBox)sender).IsChecked == true;
+        FrameHoldCardToggle.IsChecked = SettingsFrameHoldToggle.IsChecked = frameHoldEnabled;
+        frameHoldSession.SetEnabled(frameHoldEnabled);
+        SaveCurrentSettings();
+        RefreshFrameHoldStatus();
+    }
+
+    void ResetFrameHoldHotkeyClick(object sender, RoutedEventArgs e) => SaveFrameHoldHotkey(HotkeyBinding.DefaultFrameHold);
+
+    void SaveFrameHoldHotkey(HotkeyBinding candidate)
+    {
+        recordingHotkey = HotkeyTarget.None;
+        if (candidate == toggleBinding || candidate == restoreBinding)
+        {
+            ShowHotkeyConflict(candidate, candidate == toggleBinding ? FooterToggleLabel.Text : FooterRestoreLabel.Text);
+            return;
+        }
+        hotkeyValidationWarning = null;
+        frameHoldSession.SetHotkey(candidate);
+        frameHoldBinding = candidate;
+        SaveCurrentSettings();
+        ShowToast(Localization.T("Đã lưu phím tắt", "Shortcut saved"));
+        Refresh();
+    }
+
+    void ShowHotkeyConflict(HotkeyBinding candidate, string otherName)
+    {
+        hotkeyValidationWarning = Localization.T(
+            $"Phím tắt {candidate.CanonicalText} đang trùng với {otherName}.",
+            $"Shortcut {candidate.CanonicalText} is already used by {otherName}.");
+        recordingHotkey = HotkeyTarget.None;
+        RefreshHotkeyFooter();
+    }
 
     void ToggleHotkeyRecording(HotkeyTarget target, Button button)
     {
@@ -608,6 +658,21 @@ public partial class MainWindow : Window
         }
         if (HotkeyBinding.IsModifierKey(actualKey)) return;
 
+        if (recordingHotkey == HotkeyTarget.FrameHold)
+        {
+            if (e.IsRepeat) return;
+            if (HotkeyBinding.TryFromWpfKey(actualKey, Keyboard.Modifiers, out var frameHoldCandidate, allowSingleKey: true))
+                SaveFrameHoldHotkey(frameHoldCandidate);
+            else
+            {
+                hotkeyValidationWarning = Localization.T(
+                    "Dùng phím `, A–Z, 0–9 hoặc F1–F12, có thể kèm Ctrl / Alt / Shift (Esc để hủy).",
+                    "Use `, A–Z, 0–9, or F1–F12, with optional Ctrl / Alt / Shift (Esc to cancel).");
+                RefreshHotkeyFooter();
+            }
+            return;
+        }
+
         if (!HotkeyBinding.TryFromWpfKey(actualKey, Keyboard.Modifiers, out var candidate))
         {
             hotkeyValidationWarning = Localization.T(
@@ -618,16 +683,11 @@ public partial class MainWindow : Window
         }
 
         var other = recordingHotkey == HotkeyTarget.Toggle ? restoreBinding : toggleBinding;
-        if (candidate.Modifiers == other.Modifiers && candidate.VirtualKey == other.VirtualKey)
+        if (candidate == other || candidate == frameHoldBinding)
         {
-            string otherName = recordingHotkey == HotkeyTarget.Toggle
-                ? Localization.T("Khôi phục ngay", "Restore now")
-                : Localization.T("Bật/Tắt theo tab", "Toggle active tab");
-            hotkeyValidationWarning = Localization.T(
-                $"Phím tắt {candidate.CanonicalText} đang trùng với {otherName}.",
-                $"Shortcut {candidate.CanonicalText} is already used by {otherName}.");
-            recordingHotkey = HotkeyTarget.None;
-            RefreshHotkeyFooter();
+            string otherName = candidate == frameHoldBinding ? SettingsFrameHoldKeyLabel.Text
+                : recordingHotkey == HotkeyTarget.Toggle ? FooterRestoreLabel.Text : FooterToggleLabel.Text;
+            ShowHotkeyConflict(candidate, otherName);
             return;
         }
 
@@ -673,6 +733,17 @@ public partial class MainWindow : Window
     {
         if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey) return 0;
         handled = true;
+        if (recordingHotkey != HotkeyTarget.None)
+        {
+            bool isRestore = wParam == RestoreHotkey;
+            if (isRestore) HandleRestoreAll();
+            if (recordingHotkey == (isRestore ? HotkeyTarget.Restore : HotkeyTarget.Toggle))
+                CancelHotkeyRecording();
+            else
+                ShowHotkeyConflict(isRestore ? restoreBinding : toggleBinding,
+                    isRestore ? FooterRestoreLabel.Text : FooterToggleLabel.Text);
+            return 0;
+        }
         if (wParam == RestoreHotkey) HandleRestoreAll();
         else HandleToggleAction();
         return 0;
@@ -693,6 +764,7 @@ public partial class MainWindow : Window
 
     void HandleRestoreAll()
     {
+        frameHoldSession.EmergencyRestore();
         if (viewportChild != null || viewportBusy) _ = ChangeViewport(restoreOnly: true);
         if (displayChild != null || displayBusy) _ = RestoreDisplayMode();
     }
@@ -751,7 +823,8 @@ public partial class MainWindow : Window
             customDisplayMode ? "display" : "borderless",
             cw,
             ch,
-            CustomAutoRestoreOnExit.IsChecked == true));
+             CustomAutoRestoreOnExit.IsChecked == true,
+             FrameHoldEnabled: frameHoldEnabled, FrameHoldHotkey: frameHoldBinding.CanonicalText));
     }
 
     void TrayOptionChanged(object sender, RoutedEventArgs e)
@@ -1792,6 +1865,7 @@ public partial class MainWindow : Window
                 allowClose = true;
                 Close();
             }
+            else frameHoldSession.SetEnabled(frameHoldEnabled);
             return;
         }
         closeAfterRestore = false;
@@ -1862,6 +1936,7 @@ public partial class MainWindow : Window
             string? activeErr = isCustom ? customError : displayError;
             if (activeErr != null)
             {
+                if (closeAfterRestore) frameHoldSession.SetEnabled(frameHoldEnabled);
                 closeAfterRestore = false;
                 forceExit = false;
                 if (!IsVisible) ShowFromTray();
@@ -1917,6 +1992,7 @@ public partial class MainWindow : Window
 
     void Refresh(bool pollTargetWindow = true)
     {
+        RefreshFrameHoldConflict();
         UpdateSettingsFooter();
         bool shouldPollPt = pollTargetWindow && IsPlayTogetherTabActive() && (IsVisible || (!startInTray && !IsLoaded && hwnd != 0));
         RefreshPlayTogether(shouldPollPt);
@@ -2247,6 +2323,11 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.Toggle, canToggle, FooterToggleLabel.Text);
         RenderHotkeyButton(EditRestoreHotkeyButton, RestoreHotkeyContent, restoreBinding,
             recordingHotkey == HotkeyTarget.Restore, canRestore, FooterRestoreLabel.Text);
+        RenderHotkeyButton(EditFrameHoldHotkeyButton, FrameHoldHotkeyContent, frameHoldBinding,
+            recordingHotkey == HotkeyTarget.FrameHold, true, SettingsFrameHoldKeyLabel.Text);
+        FrameHoldKeycap.Text = string.Join(" + ", frameHoldBinding.Keycaps);
+        FrameHoldRestoreHint.Text = Localization.T("Khôi phục khẩn cấp: ", "Emergency restore: ")
+            + string.Join(" + ", restoreBinding.Keycaps);
 
         string? warning = hotkeyValidationWarning;
         if (warning == null)
@@ -2288,7 +2369,9 @@ public partial class MainWindow : Window
         container.Children.Clear();
         if (isRecording)
         {
-            string prompt = Localization.T("Nhấn tổ hợp phím... (Esc)", "Press shortcut... (Esc)");
+            string prompt = recordingHotkey == HotkeyTarget.FrameHold
+                ? Localization.T("Nhấn phím... (Esc)", "Press a key... (Esc)")
+                : Localization.T("Nhấn tổ hợp phím... (Esc)", "Press shortcut... (Esc)");
             container.Children.Add(new Border
             {
                 Background = HotkeyRecordBg,
@@ -2380,6 +2463,9 @@ public partial class MainWindow : Window
         RebuildTrayProfilesMenu();
     }
 
+    void RefreshFrameHoldConflict() => frameHoldSession.SetViewportConflict(
+        viewportBusy || viewportChild != null || displayBusy || displayChild != null);
+
     void DropViewportChild()
     {
         if (viewportChild == null) return;
@@ -2387,6 +2473,7 @@ public partial class MainWindow : Window
         catch (IOException) { }
         viewportChild.Dispose();
         viewportChild = null;
+        RefreshFrameHoldConflict();
         appliedPtLabel = null;
         appliedCustomLabel = null;
         activeCustomHwnd = 0;
@@ -2404,6 +2491,7 @@ public partial class MainWindow : Window
         catch (IOException) { }
         displayChild.Dispose();
         displayChild = null;
+        RefreshFrameHoldConflict();
         displayConfirmed = false;
         displayConfirmDeadline = null;
         activeValDeviceName = null;
@@ -2428,6 +2516,7 @@ public partial class MainWindow : Window
             HideToTray();
             return;
         }
+        frameHoldSession.SetEnabled(false);
         if (!viewportBusy && viewportChild == null && !displayBusy && displayChild == null) return;
         e.Cancel = true;
         closeAfterRestore = true;
@@ -2451,6 +2540,7 @@ public partial class MainWindow : Window
         if (canToggle) Native.UnregisterHotKey(hwnd, ToggleHotkey);
         DropViewportChild();
         DropDisplayChild();
+        frameHoldSession.Dispose();
         AppLogger.Info("Exiting PT ViewScale");
         base.OnClosed(e);
     }

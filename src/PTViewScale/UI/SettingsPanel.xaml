@@ -99,6 +99,16 @@
                 <Button x:Name="ConfigureRestoreBtn" Content="Configure" Tag="ConfigureRestore" Style="{StaticResource ObsidianSecondaryButton}" Click="Action_Click" />
               </StackPanel>
               <Button x:Name="ResetShortcutsBtn" Content="Reset to defaults" Tag="ResetShortcuts" Style="{StaticResource ObsidianSecondaryButton}" HorizontalAlignment="Left" Click="Action_Click" />
+              <CheckBox x:Name="FrameHoldEnabledCheck" Content="Enable Frame Hold" Margin="0,16,0,8"
+                        AutomationProperties.AutomationId="SettingsFrameHoldToggle" Checked="Changed" Unchecked="Changed" />
+              <TextBlock x:Name="FrameHoldShortcutLabel" Text="Frame Hold Hotkey" FontSize="12.5" Foreground="#A0AABA" Margin="0,0,0,6" />
+              <WrapPanel Margin="0,0,0,8">
+                <TextBox x:Name="FrameHoldShortcut" IsReadOnly="True" Width="200" Style="{StaticResource ObsidianTextBox}" Margin="0,0,10,0"
+                         AutomationProperties.LabeledBy="{Binding ElementName=FrameHoldShortcutLabel}" />
+                <Button x:Name="ConfigureFrameHoldBtn" Content="Configure" Tag="ConfigureFrameHold" Style="{StaticResource ObsidianSecondaryButton}" Click="Action_Click" />
+              </WrapPanel>
+              <Button x:Name="ResetFrameHoldBtn" Content="Reset to Default" Tag="ResetFrameHold" Style="{StaticResource ObsidianSecondaryButton}"
+                      HorizontalAlignment="Left" Click="Action_Click" />
             </StackPanel>
           </Border>
 

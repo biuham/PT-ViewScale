@@ -821,7 +821,8 @@
         </Border>
 
         <!-- Scrollable Main Content -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      AutomationProperties.AutomationId="MainContentScroll">
             <Grid Margin="20,14,20,16">
                 <StackPanel x:Name="MainWorkspacePanel">
                     <TabControl x:Name="ModeTabs" Style="{StaticResource SegmentedTabControl}" SelectionChanged="ModeTabsChanged">
@@ -1110,6 +1111,43 @@
                                         </StackPanel>
                                     </Border>
                                 </Grid>
+                                <Border x:Name="FrameHoldCard" Style="{StaticResource CardPanel}"
+                                        AutomationProperties.AutomationId="FrameHoldCard">
+                                    <Border.Resources>
+                                        <ResourceDictionary Source="Themes/ObsidianTokens.xaml" />
+                                    </Border.Resources>
+                                    <StackPanel>
+                                        <TextBlock x:Name="FrameHoldHeader" Style="{StaticResource SectionLabel}" Text="Giữ khung hình" />
+                                        <TextBlock x:Name="FrameHoldSubtitle" Foreground="{StaticResource SecondaryTextBrush}"
+                                                   FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,8" />
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock x:Name="FrameHoldEnableLabel" VerticalAlignment="Center" />
+                                            <CheckBox x:Name="FrameHoldCardToggle" HorizontalAlignment="Right"
+                                                      Style="{StaticResource ObsidianToggleSwitch}"
+                                                      Checked="FrameHoldEnabledChanged" Unchecked="FrameHoldEnabledChanged"
+                                                      AutomationProperties.AutomationId="FrameHoldCardToggle"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=FrameHoldEnableLabel}" />
+                                        </Grid>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Border DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="7,2" CornerRadius="4"
+                                                    Background="{StaticResource AccentMutedBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                                <TextBlock x:Name="FrameHoldKeycap" FontFamily="Consolas" FontSize="11.5"
+                                                           Foreground="{StaticResource AccentBrush}" />
+                                            </Border>
+                                            <TextBlock x:Name="FrameHoldKeyLabel" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock x:Name="FrameHoldStatusLabel" DockPanel.Dock="Left" Margin="0,0,12,0" />
+                                            <TextBlock x:Name="FrameHoldStatus" TextAlignment="Right" TextWrapping="Wrap" FontWeight="SemiBold"
+                                                       AutomationProperties.AutomationId="FrameHoldStatus" AutomationProperties.LiveSetting="Polite"
+                                                       ToolTipService.ShowDuration="10000" />
+                                        </DockPanel>
+                                        <TextBlock x:Name="FrameHoldResumeHint" Foreground="{StaticResource AccentBrush}" Visibility="Collapsed"
+                                                   TextWrapping="Wrap" FontSize="11.5" Margin="0,0,0,4" />
+                                        <TextBlock x:Name="FrameHoldRestoreHint" Foreground="{StaticResource SecondaryTextBrush}"
+                                                   TextWrapping="Wrap" FontSize="11.5" />
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </TabItem>
 
@@ -1961,6 +1999,30 @@
                                             <StackPanel x:Name="RestoreHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
                                         </Button>
                                     </Grid>
+                                </Border>
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,13">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock x:Name="SettingsFrameHoldEnableLabel" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <CheckBox x:Name="SettingsFrameHoldToggle" Style="{StaticResource ObsidianToggleSwitch}" HorizontalAlignment="Right"
+                                                      Checked="FrameHoldEnabledChanged" Unchecked="FrameHoldEnabledChanged"
+                                                      AutomationProperties.AutomationId="SettingsFrameHoldToggle"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=SettingsFrameHoldEnableLabel}" />
+                                        </Grid>
+                                        <DockPanel>
+                                            <Button x:Name="EditFrameHoldHotkeyButton" DockPanel.Dock="Right" Style="{StaticResource HotkeyButton}"
+                                                    Click="EditFrameHoldHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
+                                                    AutomationProperties.AutomationId="EditFrameHoldHotkey"
+                                                    AutomationProperties.LabeledBy="{Binding ElementName=SettingsFrameHoldKeyLabel}">
+                                                <StackPanel x:Name="FrameHoldHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
+                                            </Button>
+                                            <TextBlock x:Name="SettingsFrameHoldKeyLabel" FontSize="13.5" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                        </DockPanel>
+                                        <Button x:Name="ResetFrameHoldHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,3" MinHeight="24"
+                                                AutomationProperties.AutomationId="ResetFrameHoldHotkey" Click="ResetFrameHoldHotkeyClick" />
+                                    </StackPanel>
                                 </Border>
                                 <Border x:Name="HotkeyWarningBanner" Visibility="Collapsed"
                                         Background="#1C150A" BorderBrush="#F5B971" BorderThickness="1"

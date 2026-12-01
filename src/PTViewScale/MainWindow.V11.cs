@@ -32,6 +32,19 @@ public partial class MainWindow
         TabCustomLabel.Text = Localization.CustomGame.TabTitle;
         AutomationProperties.SetName(TabCustomGame, Localization.CustomGame.TabTitle);
 
+        FrameHoldHeader.Text = Localization.T("Giữ khung hình", "Frame Hold");
+        FrameHoldSubtitle.Text = Localization.T(
+            "Giữ và tiếp tục khung hình bằng phím tắt khi game đang ở chế độ cửa sổ.",
+            "Hold and resume the frame with a hotkey while the game is in windowed mode.");
+        FrameHoldEnableLabel.Text = Localization.T("Bật tính năng", "Enable Frame Hold");
+        FrameHoldKeyLabel.Text = Localization.T("Phím tắt", "Hotkey");
+        FrameHoldStatusLabel.Text = Localization.T("Trạng thái", "Status");
+        FrameHoldResumeHint.Text = Localization.T("Bấm phím tắt lần nữa để tiếp tục.", "Press the hotkey again to resume.");
+        SettingsFrameHoldEnableLabel.Text = Localization.T("Bật giữ khung hình", "Enable Frame Hold");
+        SettingsFrameHoldKeyLabel.Text = Localization.T("Phím tắt giữ khung hình", "Frame Hold Hotkey");
+        ResetFrameHoldHotkeyButton.Content = Localization.T("Đặt lại mặc định", "Reset to Default");
+        RefreshFrameHoldStatus();
+
         PtSaveProfileText.Text = Localization.T("Lưu preset", "Save preset");
         ValSaveProfileText.Text = Localization.T("Lưu", "Save");
         PtProfileNameInput.ToolTip = Localization.Profiles.NamePlaceholder;
@@ -94,6 +107,47 @@ public partial class MainWindow
         RenderValProfiles();
         if (customWindows.Count == 0)
             PopulateCustomWindowCombo(applySavedSelection: false);
+    }
+
+    void RefreshFrameHoldStatus()
+    {
+        var status = frameHoldSession.CurrentStatus;
+        var state = status.State;
+        string text = state switch
+        {
+            FrameHoldState.Disabled => Localization.T("Đã tắt", "Disabled"),
+            FrameHoldState.Unavailable => Localization.T("Không khả dụng", "Unavailable"),
+            FrameHoldState.Ready => Localization.T("Sẵn sàng", "Ready"),
+            FrameHoldState.Activating => Localization.T("Đang kích hoạt", "Activating"),
+            FrameHoldState.Holding => Localization.T("Đang giữ khung hình", "Holding"),
+            FrameHoldState.Releasing => Localization.T("Đang khôi phục", "Releasing"),
+            _ => Localization.T("Không thể kích hoạt", "Error")
+        };
+        bool statusChanged = FrameHoldStatus.Text != text;
+        FrameHoldStatus.Text = text;
+        FrameHoldStatus.Foreground = (Brush)FrameHoldCard.FindResource(state switch
+        {
+            FrameHoldState.Ready => "SuccessBrush",
+            FrameHoldState.Holding => "WarningBrush",
+            FrameHoldState.Error => "ErrorBrush",
+            FrameHoldState.Activating or FrameHoldState.Releasing => "AccentBrush",
+            _ => "SecondaryTextBrush"
+        });
+        FrameHoldStatus.ToolTip = status.ReasonCode switch
+        {
+            "viewport_conflict" => Localization.T("Khôi phục khung rộng hoặc chế độ màn hình trước.", "Restore wide view or display mode first."),
+            "target_minimized" => Localization.T("Khôi phục cửa sổ Play Together.", "Restore the Play Together window."),
+            "target_not_foreground" => Localization.T("Đưa cửa sổ Play Together lên trước.", "Bring the Play Together window to the foreground."),
+            "multiple_targets" => Localization.T("Chỉ mở một cửa sổ Play Together.", "Keep only one Play Together window open."),
+            "rbutton_held" => Localization.T("Thả nút chuột phải.", "Release the right mouse button."),
+            "hotkey_unavailable" => Localization.T("Phím tắt giữ khung hình chưa sẵn sàng.", "The Frame Hold hotkey is unavailable."),
+            _ when state == FrameHoldState.Unavailable => Localization.T(
+                "Mở Play Together trên Steam ở chế độ cửa sổ có thanh tiêu đề.", "Open Play Together on Steam in windowed mode with a title bar."),
+            _ => null
+        };
+        FrameHoldResumeHint.Visibility = state == FrameHoldState.Holding ? Visibility.Visible : Visibility.Collapsed;
+        if (statusChanged && UIElementAutomationPeer.FromElement(FrameHoldStatus) is { } peer)
+            peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     // --- Custom Profiles (Play Together & Valorant) ---
