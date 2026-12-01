@@ -38,7 +38,7 @@ jobs:
         run: |
           $exists = gh release view "$env:RELEASE_TAG" 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_EXE" "$env:RELEASE_FD_ZIP" "$env:RELEASE_SUMS" --clobber
+            Write-Output "Release already exists; keeping its staged or published assets."
           } else {
             gh release create "$env:RELEASE_TAG" "$env:RELEASE_ZIP" "$env:RELEASE_EXE" "$env:RELEASE_FD_ZIP" "$env:RELEASE_SUMS" `
               --title "PT ViewScale $env:RELEASE_TAG" `

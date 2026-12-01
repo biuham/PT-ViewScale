@@ -763,20 +763,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Viewbox Width="38" Height="38" VerticalAlignment="Center">
-                    <Canvas Width="100" Height="100">
-                        <Rectangle Canvas.Left="5" Canvas.Top="5" Width="90" Height="90" RadiusX="22" RadiusY="22"
-                                   Fill="#0E1B2B" Stroke="#A8C5E5" StrokeThickness="3" />
-                        <Rectangle Canvas.Left="24" Canvas.Top="28" Width="52" Height="44" Stroke="#334155" StrokeThickness="2.5" />
-                        <Rectangle Canvas.Left="13" Canvas.Top="37" Width="74" Height="26" RadiusX="5.5" RadiusY="5.5"
-                                   Fill="#DC0C2438" Stroke="#A8C5E5" StrokeThickness="4" />
-                        <Polyline Points="28.5,44.5 23,50 28.5,55.5" Stroke="#A8C5E5" StrokeThickness="4"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                        <Polyline Points="71.5,44.5 77,50 71.5,55.5" Stroke="#A8C5E5" StrokeThickness="4"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                        <Ellipse Canvas.Left="45.2" Canvas.Top="45.2" Width="9.6" Height="9.6" Fill="#F0F9FF" />
-                    </Canvas>
-                </Viewbox>
+                <Image Source="logo.png" Width="38" Height="38" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <TextBlock Text="PT ViewScale" FontSize="22" FontWeight="Bold" Foreground="#F4F4F5" />
                     <TextBlock x:Name="HeaderSubtitle" Text="Your screen. Your rules.  視野を広げる。" FontSize="12" Foreground="#A0AABA" Margin="0,2,0,0" />
@@ -2456,20 +2443,13 @@
 
                                             <Border Grid.Column="0" Width="52" Height="52" CornerRadius="12" Background="#0E1B2B" BorderBrush="#304863" BorderThickness="1"
                                                     VerticalAlignment="Center" Margin="0,0,16,0">
-                                                <Viewbox Width="32" Height="32">
-                                                    <Canvas Width="100" Height="100">
-                                                        <Rectangle Canvas.Left="13" Canvas.Top="34" Width="74" Height="32" RadiusX="6" RadiusY="6" Fill="#DC0C2438" Stroke="#A8C5E5" StrokeThickness="4.5" />
-                                                        <Polyline Points="30,44 23,50 30,56" Stroke="#A8C5E5" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                        <Polyline Points="70,44 77,50 70,56" Stroke="#A8C5E5" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                                        <Ellipse Canvas.Left="45" Canvas.Top="45" Width="10" Height="10" Fill="#F0F9FF" />
-                                                    </Canvas>
-                                                </Viewbox>
+                                                <Image Source="logo.png" Width="42" Height="42" />
                                             </Border>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
                                                 <TextBlock Text="PT ViewScale" FontSize="14.5" FontWeight="SemiBold" Foreground="#E2E8F0" />
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
-                                                    <TextBlock x:Name="SettingsUpdatesVersionVal" Text="v1.3.0" FontSize="22" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="SettingsUpdatesVersionVal" FontSize="22" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                                     <Border Background="#182534" BorderBrush="#3E5673" BorderThickness="1" CornerRadius="10" Padding="9,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                         <TextBlock Text="Obsidian Edition" FontSize="10.5" FontWeight="SemiBold" Foreground="#A8C5E5" />
                                                     </Border>
@@ -2754,14 +2734,7 @@
                                 <Grid Width="100" Height="90" HorizontalAlignment="Center">
                                     <Border Width="82" Height="58" BorderBrush="#18A8C5E5" BorderThickness="1" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><RotateTransform Angle="-12" /></Border.RenderTransform></Border>
                                     <Border Width="82" Height="58" BorderBrush="#18A8C5E5" BorderThickness="1" RenderTransformOrigin="0.5,0.5"><Border.RenderTransform><RotateTransform Angle="12" /></Border.RenderTransform></Border>
-                                    <Viewbox Width="68" Height="68"><Canvas Width="100" Height="100">
-                                        <Rectangle Canvas.Left="5" Canvas.Top="5" Width="90" Height="90" RadiusX="22" RadiusY="22" Fill="#0E1B2B" Stroke="#A8C5E5" StrokeThickness="3" />
-                                        <Rectangle Canvas.Left="24" Canvas.Top="28" Width="52" Height="44" Stroke="#334155" StrokeThickness="2.5" />
-                                        <Rectangle Canvas.Left="13" Canvas.Top="37" Width="74" Height="26" RadiusX="5.5" RadiusY="5.5" Fill="#DC0C2438" Stroke="#A8C5E5" StrokeThickness="4" />
-                                        <Polyline Points="28.5,44.5 23,50 28.5,55.5" Stroke="#A8C5E5" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                        <Polyline Points="71.5,44.5 77,50 71.5,55.5" Stroke="#A8C5E5" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                        <Ellipse Canvas.Left="45.2" Canvas.Top="45.2" Width="9.6" Height="9.6" Fill="#F0F9FF" />
-                                    </Canvas></Viewbox>
+                                    <Image Source="logo.png" Width="68" Height="68" />
                                 </Grid>
                                 <TextBlock Text="視野を広げる。" FontSize="11.5" Foreground="#788596" HorizontalAlignment="Center" />
                                 <TextBlock Text="PT ViewScale" FontSize="28" FontWeight="Bold" Foreground="#F4F4F5" HorizontalAlignment="Center" />
@@ -2882,7 +2855,7 @@
             <Grid>
                 <TextBlock x:Name="SettingsFooterStatus" Text="PT ViewScale · Obsidian Edition" Foreground="#949CAD" VerticalAlignment="Center" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <TextBlock x:Name="HeaderVersionText" Text="v1.3.0 · MIT License" Foreground="#949CAD" VerticalAlignment="Center" AutomationProperties.AutomationId="HeaderVersion" />
+                    <TextBlock x:Name="HeaderVersionText" Foreground="#949CAD" VerticalAlignment="Center" AutomationProperties.AutomationId="HeaderVersion" />
                     <Button x:Name="SettingsEmergencyRestore" Visibility="Collapsed" Margin="12,0,0,0" Style="{StaticResource SecondaryCtaButton}" Content="Khôi phục ngay" Click="SettingsEmergencyRestoreClick" />
                 </StackPanel>
             </Grid>

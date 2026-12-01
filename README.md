@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/logo.svg" alt="PT ViewScale Logo" width="88" height="88" />
   <h1>PT ViewScale</h1>
-  <p><strong>Obsidian Edition</strong> — <em>Your screen. Your rules.</em></p>
+  <p><strong>v1.4.0 · Obsidian Edition</strong> — <em>Your screen. Your rules. 視野を広げる。</em></p>
   <p>
     Lightweight Windows x64 display &amp; borderless viewport utility for <strong>Play Together</strong>, <strong>Valorant</strong>, and custom games — built strictly on standard Win32 APIs with independent crash-recovery watchdogs.
   </p>
@@ -43,7 +43,15 @@
 | **Valorant** | Multi-monitor scan, `CDS_TEST`-verified `4:3` / `5:4` / `16:10` modes at highest `Hz`, temporary switch (no registry writes), and built-in **NVIDIA / AMD / Intel** GPU scaling guide. | 15-second confirm countdown with auto-revert, `--display-watchdog` crash rollback, and optional auto-restore on game exit. |
 | **Custom Game** | Lists running windows with automatic Admin/UIPI detection. Supports **Borderless Viewport** or **Display Resolution + Hz** with optional auto-restore on exit. | Strict 3-tab mutual exclusion (one active session at a time) and global emergency restore (`Ctrl+Alt+R`). |
 
-### New in v1.3.0 — Introducing Frame Hold
+### New in v1.4.0 — The Workspace Update
+
+**More control. More freedom.**
+
+- **Mini Mode (Play Together):** Resize and pin the original game window, with direct mouse and keyboard interaction when focused. Choose Small, Medium, Large or Custom. Toggle with `Ctrl+Alt+M` (configurable) or restore from the app. Requires a supported windowed mode; restore Wide View before using Mini Mode. An independent watchdog restores the original window if PT ViewScale exits unexpectedly.
+- **Monitor Picker (Valorant):** Detect the game display automatically or choose it manually, identify displays, and select resolution and refresh rate for the selected display. Physical multi-monitor behavior has not been fully verified.
+- **Refined Obsidian workspace:** The Custom Game selector shows application icons and window details. Settings cards adapt to the window width and include bilingual shortcuts, updates and diagnostics.
+
+### Frame Hold (introduced in v1.3.0)
 
 - **One-Key Frame Hold (Play Together · Steam):** Hold and resume the game window frame with a single configurable hotkey (default `` ` `` — key below `Esc`, customizable in **Settings → Shortcuts**). Disabled by default.
 - **Windowed Mode Only:** Available exclusively when Play Together (Steam) is running in windowed mode with a standard title bar (not fullscreen or borderless). Frame Hold is a local window control and does not pause the game server.
@@ -55,7 +63,7 @@
 
 - **Personal Presets & Tray Sync:** Save up to 5 custom presets per tab (`+ Save`) and switch directly from the system tray.
 - **Rebindable Global Hotkeys:** Click the footer shortcuts (`Ctrl+Alt+Z` toggle, `Ctrl+Alt+R` emergency restore) to rebind with conflict detection.
-- **Instant Bilingual UI (`VI | EN`):** Switch Vietnamese / English live from the header across all tabs, dialogs, and tray menus.
+- **Instant Bilingual UI (`VI | EN`):** Switch Vietnamese / English live from Settings → General across all tabs, dialogs, and tray menus.
 - **Zero-Idle Footprint:** Adaptive timer pauses (`~0% CPU`) while idle in the tray; optional **Start with Windows (`--tray`)**.
 - **Built-in Update Check & Diagnostics:** On-demand GitHub Releases check and 1-click sanitized diagnostic report export.
 
@@ -63,12 +71,12 @@
 
 ## Quick Start
 
-1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.3.0-win-x64.zip`** *(recommended, portable single-file ZIP with `PTViewScale.exe`, `README.md`, and `LICENSE`)* or **`PTViewScale-v1.3.0-win-x64-net10.zip`** *(requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
+1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.4.0-win-x64.zip`** *(recommended, portable single-file ZIP with `PTViewScale.exe`, `README.md`, and `LICENSE`)* or **`PTViewScale-v1.4.0-win-x64-net10.zip`** *(requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
 2. *(Optional)* Verify the download against `SHA256SUMS.txt`:
    ```powershell
-   Get-FileHash .\PTViewScale-v1.3.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\PTViewScale-v1.4.0-win-x64.zip -Algorithm SHA256
    ```
-3. Extract and run **`PTViewScale.exe`** (portable single-file executable — no .NET install needed).
+3. Extract and run **`PTViewScale.exe`**. The recommended ZIP includes the runtime.
    > **SmartScreen notice:** Because this open-source release is unsigned, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
 
 ### Usage

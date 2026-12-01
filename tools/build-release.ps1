@@ -1,6 +1,6 @@
 param(
     [string]$Dotnet = 'dotnet',
-    [string]$Version = '1.3.0'
+    [string]$Version = '1.4.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -197,6 +197,8 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile, [bool]$SelfContained
         "-p:Version=$Version",
         "-p:AssemblyVersion=$Version.0",
         "-p:FileVersion=$Version.0",
+        '-p:PublishTrimmed=false',
+        '-p:PublishAot=false',
         '-p:DebugType=none',
         '-p:DebugSymbols=false',
         '-o', $OutDir,
@@ -221,6 +223,10 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile, [bool]$SelfContained
     & $Dotnet @args
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet publish failed (SelfContained=$SelfContained, SingleFile=$SingleFile, exit=$LASTEXITCODE)"
+    }
+    if ($SingleFile) {
+        # The POC assembly is bundled; its separate launcher and runtime config are not part of the app.
+        Get-ChildItem -LiteralPath $OutDir -File -Filter 'PTViewScale.POC.*' | Remove-Item
     }
 }
 
@@ -278,7 +284,7 @@ $fdZipHash = (Get-FileHash -LiteralPath $fdZipPath -Algorithm SHA256).Hash.ToLow
 $fdExeHash = (Get-FileHash -LiteralPath $fdExePath -Algorithm SHA256).Hash.ToLowerInvariant()
 $sumsContent = @(
     "$zipHash  $packageName.zip"
-    "$exeHash  $packageName/PTViewScale.exe"
+    "$exeHash  PTViewScale.exe"
     "$fdZipHash  $fdPackageName.zip"
     "$fdExeHash  $fdPackageName/PTViewScale.exe"
 ) -join "`n"

@@ -106,8 +106,8 @@ public partial class MainWindow
         SettingsUpdatesSubtitle.Text = Localization.T("Kiểm tra bản phát hành mới và xem thay đổi trên GitHub Releases.", "Check for new releases and view changes on GitHub Releases.");
         SettingsUpdatesVersionVal.Text = $"v{AppLogger.AppVersion}";
         ViewChangelogButton.Content = Localization.T("Ghi chú phát hành ↗", "View Release Notes ↗");
-        SettingsWhatsNewTitle.Text = "The Workspace Update";
-        SettingsWhatsNewTagline.Text = "More control. More freedom.";
+        SettingsWhatsNewTitle.Text = Localization.T("Bản cập nhật không gian chơi game", "The Workspace Update");
+        SettingsWhatsNewTagline.Text = Localization.T("Kiểm soát nhiều hơn. Tự do hơn.", "More control. More freedom.");
         SettingsWhatsNewItem1Title.Text = "Mini Mode";
         SettingsWhatsNewItem1Desc.Text = Localization.T(
             "Thu nhỏ và ghim chính cửa sổ Play Together thật, tương tác trực tiếp.",
