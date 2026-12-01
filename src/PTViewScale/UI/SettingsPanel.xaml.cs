@@ -17,6 +17,8 @@ public partial class SettingsPanel : UserControl
     public bool AnimationsEnabled { get => Animations.IsChecked == true; set => Animations.IsChecked = value; }
     public string ToggleHotkey { get => ToggleShortcut.Text; set => ToggleShortcut.Text = value; }
     public string RestoreHotkey { get => RestoreShortcut.Text; set => RestoreShortcut.Text = value; }
+    public bool FrameHoldEnabled { get => FrameHoldEnabledCheck.IsChecked == true; set => FrameHoldEnabledCheck.IsChecked = value; }
+    public string FrameHoldHotkey { get => FrameHoldShortcut.Text; set => FrameHoldShortcut.Text = value; }
     public string Version { set { CurrentVersion.Text = value; AboutVersion.Text = value; } }
     public string Status { set => UpdateStatus.Text = value; }
 
@@ -42,6 +44,10 @@ public partial class SettingsPanel : UserControl
         ConfigureToggleBtn.Content = isVi ? "Đổi phím" : "Configure";
         ConfigureRestoreBtn.Content = isVi ? "Đổi phím" : "Configure";
         ResetShortcutsBtn.Content = isVi ? "Đặt lại mặc định" : "Reset to defaults";
+        FrameHoldEnabledCheck.Content = isVi ? "Bật giữ khung hình" : "Enable Frame Hold";
+        FrameHoldShortcutLabel.Text = isVi ? "Phím tắt giữ khung hình" : "Frame Hold Hotkey";
+        ConfigureFrameHoldBtn.Content = ConfigureToggleBtn.Content;
+        ResetFrameHoldBtn.Content = isVi ? "Đặt lại mặc định" : "Reset to Default";
 
         UpdatesTitle.Text = isVi ? "Cập nhật" : "Updates";
         CheckUpdatesBtn.Content = isVi ? "Kiểm tra cập nhật" : "Check for Updates";

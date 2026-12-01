@@ -20,6 +20,8 @@ try
         return DisplaySwitchVerifier.RunDisplayCrashCoordinator(args[1..]);
     if (args is ["--internal-probe-watchdog", ..])
         return GameProbeVerifier.RunProbeWatchdog(args[1..]);
+    if (args is ["--internal-hung-fixture", ..])
+        return FrameHoldVerifier.RunHungFixture(args[1..]);
 
     object output = args switch
     {
@@ -41,7 +43,8 @@ try
         ["validate-modes", "--device", var device] when !string.IsNullOrWhiteSpace(device) => SelfResizeVerifier.RunValidateModes(device),
         ["verify-display-switch", ..] => DisplaySwitchVerifier.RunVerifyDisplaySwitch(args[1..]),
         ["probe-window", ..] => GameProbeVerifier.RunProbeWindow(args[1..]),
-        _ => throw new ArgumentException("Usage: info | list-monitors | list-windows | list-modes [--device <GDI-source>] | inspect-window --hwnd <handle> | verify-self-resize [--scenario normal|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | verify-self-borderless [--scenario normal|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | validate-modes [--device <GDI-source>] | verify-display-switch [--scenario normal|panic|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | probe-window --hwnd <handle> --pid <pid> --start-time-utc <iso> --class-name <class> --mode resize|borderless|display --width <w> --height <h> --artifact-dir <dir> [--timeout-ms <ms>] [--settle-ms <ms>]")
+        ["verify-frame-hold", ..] => FrameHoldVerifier.RunVerify(args[1..]),
+        _ => throw new ArgumentException("Usage: info | list-monitors | list-windows | list-modes [--device <GDI-source>] | inspect-window --hwnd <handle> | verify-self-resize [--scenario normal|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | verify-self-borderless [--scenario normal|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | validate-modes [--device <GDI-source>] | verify-display-switch [--scenario normal|panic|timeout|crash|mismatch|all] [--width <w>] [--height <h>] [--timeout-ms <ms>] [--artifact-dir <dir>] | probe-window --hwnd <handle> --pid <pid> --start-time-utc <iso> --class-name <class> --mode resize|borderless|display --width <w> --height <h> --artifact-dir <dir> [--timeout-ms <ms>] [--settle-ms <ms>] | verify-frame-hold [--app-exe <path>]")
     };
     Console.WriteLine(JsonSerializer.Serialize(output));
     return 0;

@@ -13,11 +13,14 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
     internal const uint ModControl = 0x0002;
     internal const uint ModShift = 0x0004;
     internal const uint ModNoRepeat = 0x4000;
+    internal const uint VkOem3 = 0xC0;
     internal const string DefaultToggleText = "Ctrl+Alt+Z";
     internal const string DefaultRestoreText = "Ctrl+Alt+R";
+    internal const string DefaultFrameHoldText = "`";
 
     internal static readonly HotkeyBinding DefaultToggle = new(ModControl | ModAlt, 'Z', DefaultToggleText);
     internal static readonly HotkeyBinding DefaultRestore = new(ModControl | ModAlt, 'R', DefaultRestoreText);
+    internal static readonly HotkeyBinding DefaultFrameHold = new(0, VkOem3, DefaultFrameHoldText);
 
     internal uint RegisterModifiers => Modifiers | ModNoRepeat;
 
@@ -34,12 +37,18 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         }
     }
 
-    internal static bool TryParse(string? text, out HotkeyBinding binding)
+    internal static bool TryParse(string? text, out HotkeyBinding binding) =>
+        TryParseCore(text, out binding, allowSingleKey: false);
+
+    internal static bool TryParseFrameHold(string? text, out HotkeyBinding binding) =>
+        TryParseCore(text, out binding, allowSingleKey: true);
+
+    static bool TryParseCore(string? text, out HotkeyBinding binding, bool allowSingleKey)
     {
         binding = default;
         if (string.IsNullOrWhiteSpace(text)) return false;
         var tokens = text.Split('+', StringSplitOptions.TrimEntries);
-        if (tokens.Length < 2 || tokens.Any(string.IsNullOrEmpty)) return false;
+        if (tokens.Length < (allowSingleKey ? 1 : 2) || tokens.Any(string.IsNullOrEmpty)) return false;
 
         uint mods = 0;
         uint vk = 0;
@@ -62,11 +71,11 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
             }
             else
             {
-                if (vk != 0 || !TryParseKeyToken(token, out vk)) return false;
+                if (vk != 0 || !TryParseKeyToken(token, out vk, allowOem3: allowSingleKey)) return false;
             }
         }
 
-        if (mods == 0 || vk == 0) return false;
+        if ((!allowSingleKey && mods == 0) || vk == 0) return false;
         binding = Create(mods, vk);
         return true;
     }
@@ -75,7 +84,7 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
             or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin or Key.System;
 
-    internal static bool TryFromWpfKey(Key key, ModifierKeys modifiers, out HotkeyBinding binding)
+    internal static bool TryFromWpfKey(Key key, ModifierKeys modifiers, out HotkeyBinding binding, bool allowSingleKey = false)
     {
         binding = default;
         if ((modifiers & ModifierKeys.Windows) != 0) return false;
@@ -84,19 +93,29 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         if ((modifiers & ModifierKeys.Control) != 0) mods |= ModControl;
         if ((modifiers & ModifierKeys.Alt) != 0) mods |= ModAlt;
         if ((modifiers & ModifierKeys.Shift) != 0) mods |= ModShift;
-        if (mods == 0) return false;
+        if (!allowSingleKey && mods == 0) return false;
 
         uint vk = key switch
         {
             >= Key.A and <= Key.Z => (uint)('A' + (key - Key.A)),
             >= Key.D0 and <= Key.D9 => (uint)('0' + (key - Key.D0)),
             >= Key.F1 and <= Key.F12 => (uint)(0x70 + (key - Key.F1)),
+            Key.Oem3 when allowSingleKey => VkOem3,
             _ => 0
         };
         if (vk == 0) return false;
 
         binding = Create(mods, vk);
         return true;
+    }
+
+    internal static HotkeyBinding NormalizeFrameHold(string? text, HotkeyBinding toggle, HotkeyBinding restore)
+    {
+        if (TryParseFrameHold(text, out var parsed) && parsed != toggle && parsed != restore)
+            return parsed;
+        if (DefaultFrameHold != toggle && DefaultFrameHold != restore)
+            return DefaultFrameHold;
+        return new HotkeyBinding(0, 0x78, "F9");
     }
 
     internal static (HotkeyBinding Toggle, HotkeyBinding Restore) NormalizePair(string? toggleText, string? restoreText)
@@ -123,9 +142,17 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         return new HotkeyBinding(mods, vk, string.Join('+', parts));
     }
 
-    static bool TryParseKeyToken(string token, out uint vk)
+    static bool TryParseKeyToken(string token, out uint vk, bool allowOem3 = false)
     {
         vk = 0;
+        if (allowOem3 && (token == DefaultFrameHoldText
+            || token.Equals("Oem3", StringComparison.OrdinalIgnoreCase)
+            || token.Equals("Backquote", StringComparison.OrdinalIgnoreCase)
+            || token.Equals("Tilde", StringComparison.OrdinalIgnoreCase)))
+        {
+            vk = VkOem3;
+            return true;
+        }
         if (token.Length == 1)
         {
             char c = char.ToUpperInvariant(token[0]);
@@ -146,6 +173,7 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
 
     static string FormatKey(uint vk) => vk switch
     {
+        VkOem3 => DefaultFrameHoldText,
         >= 'A' and <= 'Z' => ((char)vk).ToString(),
         >= '0' and <= '9' => ((char)vk).ToString(),
         >= 0x70 and <= 0x7B => $"F{vk - 0x70 + 1}",
@@ -202,10 +230,12 @@ static class ViewportSession
         string? CustomGameMode = null,
         int CustomWidth = DefaultCustomWidth,
         int CustomHeight = DefaultCustomHeight,
-        bool? CustomAutoRestoreOnExit = true);
+        bool? CustomAutoRestoreOnExit = true,
+        bool FrameHoldEnabled = false,
+        string? FrameHoldHotkey = null);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
-    static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
+    internal static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
 
     internal static (int Width, int Height) ComputePreset(int monitorWidth, int widthRatio, int heightRatio)
     {
@@ -261,6 +291,7 @@ static class ViewportSession
                     bool customValid = ValidateSize(saved.CustomWidth, saved.CustomHeight) == null;
                     string lang = Localization.NormalizeLanguage(saved.Language);
                     var (toggle, restore) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
+                    var frameHold = HotkeyBinding.NormalizeFrameHold(saved.FrameHoldHotkey, toggle, restore);
                     return saved with
                     {
                         Width = valid ? saved.Width : defaultWidth,
@@ -272,7 +303,8 @@ static class ViewportSession
                         ValProfiles = NormalizeValProfiles(saved.ValProfiles),
                         CustomGameMode = NormalizeCustomMode(saved.CustomGameMode),
                         CustomWidth = customValid ? saved.CustomWidth : DefaultCustomWidth,
-                        CustomHeight = customValid ? saved.CustomHeight : DefaultCustomHeight
+                        CustomHeight = customValid ? saved.CustomHeight : DefaultCustomHeight,
+                        FrameHoldHotkey = frameHold.CanonicalText
                     };
                 }
             }
@@ -283,7 +315,9 @@ static class ViewportSession
             Height: defaultHeight,
             Language: Localization.DefaultLanguage,
             ToggleHotkey: HotkeyBinding.DefaultToggleText,
-            RestoreHotkey: HotkeyBinding.DefaultRestoreText);
+            RestoreHotkey: HotkeyBinding.DefaultRestoreText,
+            FrameHoldEnabled: false,
+            FrameHoldHotkey: HotkeyBinding.DefaultFrameHoldText);
     }
 
     internal static void SaveSettings(SavedSettings settings)
