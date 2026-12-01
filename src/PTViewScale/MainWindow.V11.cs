@@ -36,9 +36,9 @@ public partial class MainWindow
         FrameHoldSubtitle.Text = Localization.T(
             "Giữ và tiếp tục khung hình bằng phím tắt khi game đang ở chế độ cửa sổ.",
             "Hold and resume the frame with a hotkey while the game is in windowed mode.");
-        FrameHoldEnableLabel.Text = Localization.T("Bật tính năng", "Enable Frame Hold");
-        FrameHoldKeyLabel.Text = Localization.T("Phím tắt", "Hotkey");
-        FrameHoldStatusLabel.Text = Localization.T("Trạng thái", "Status");
+        FrameHoldKeyLabel.Text = Localization.T("PHÍM TẮT", "HOTKEY");
+        FrameHoldStatusLabel.Text = Localization.T("TRẠNG THÁI", "STATUS");
+        FrameHoldRestoreLabel.Text = Localization.T("KHÔI PHỤC KHẨN CẤP", "EMERGENCY RESTORE");
         FrameHoldResumeHint.Text = Localization.T("Bấm phím tắt lần nữa để tiếp tục.", "Press the hotkey again to resume.");
         SettingsFrameHoldEnableLabel.Text = Localization.T("Bật giữ khung hình", "Enable Frame Hold");
         SettingsFrameHoldKeyLabel.Text = Localization.T("Phím tắt giữ khung hình", "Frame Hold Hotkey");
@@ -125,13 +125,24 @@ public partial class MainWindow
         };
         bool statusChanged = FrameHoldStatus.Text != text;
         FrameHoldStatus.Text = text;
-        FrameHoldStatus.Foreground = (Brush)FrameHoldCard.FindResource(state switch
+        var statusBrush = (Brush)FrameHoldCard.FindResource(state switch
         {
             FrameHoldState.Ready => "SuccessBrush",
             FrameHoldState.Holding => "WarningBrush",
             FrameHoldState.Error => "ErrorBrush",
             FrameHoldState.Activating or FrameHoldState.Releasing => "AccentBrush",
             _ => "SecondaryTextBrush"
+        });
+        FrameHoldStatus.Foreground = statusBrush;
+        FrameHoldStatusIconBorder.BorderBrush = statusBrush;
+        FrameHoldStatusIconPath.Stroke = statusBrush;
+        FrameHoldStatusIconPath.Data = System.Windows.Media.Geometry.Parse(state switch
+        {
+            FrameHoldState.Ready => "M 2.5,6.5 L 5.2,9.2 L 10.5,3.5",
+            FrameHoldState.Holding => "M 4,3 L 4,10 M 8.5,3 L 8.5,10",
+            FrameHoldState.Error => "M 6,2.5 L 6,7.2 M 6,9.5 L 6,9.8",
+            FrameHoldState.Activating or FrameHoldState.Releasing => "M 6,3 A 3,3 0 1 1 5.99,3",
+            _ => "M 3,6.5 L 9.5,6.5"
         });
         FrameHoldStatus.ToolTip = status.ReasonCode switch
         {

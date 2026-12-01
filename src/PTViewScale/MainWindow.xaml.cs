@@ -260,6 +260,8 @@ public partial class MainWindow : Window
     void UpdateResponsiveLayout()
     {
         bool narrow = ActualWidth > 0 && ActualWidth < 720;
+        bool compactHeight = ActualHeight > 0 && ActualHeight < 740;
+
         foreach (var (grid, preview) in new[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
         {
             grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 42, GridUnitType.Star);
@@ -268,6 +270,22 @@ public partial class MainWindow : Window
             Grid.SetRow(preview, narrow ? 1 : 0);
             preview.Margin = new Thickness(narrow ? 0 : 16, 0, 0, 10);
         }
+
+        PtVisualStageContainer.MinHeight = compactHeight ? 165 : 190;
+
+        FrameHoldBodyGrid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 26, GridUnitType.Star);
+        FrameHoldBodyGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 38, GridUnitType.Star);
+        FrameHoldBodyGrid.ColumnDefinitions[4].Width = new GridLength(narrow ? 0 : 36, GridUnitType.Star);
+        FrameHoldDiv1.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        FrameHoldDiv2.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+
+        Grid.SetColumn(FrameHoldColStatus, narrow ? 0 : 2);
+        Grid.SetRow(FrameHoldColStatus, narrow ? 1 : 0);
+        FrameHoldColStatus.Margin = new Thickness(0, narrow ? 10 : 0, 0, 0);
+
+        Grid.SetColumn(FrameHoldColRestore, narrow ? 0 : 4);
+        Grid.SetRow(FrameHoldColRestore, narrow ? 2 : 0);
+        FrameHoldColRestore.Margin = new Thickness(0, narrow ? 10 : 0, 0, 0);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -2325,9 +2343,8 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.Restore, canRestore, FooterRestoreLabel.Text);
         RenderHotkeyButton(EditFrameHoldHotkeyButton, FrameHoldHotkeyContent, frameHoldBinding,
             recordingHotkey == HotkeyTarget.FrameHold, true, SettingsFrameHoldKeyLabel.Text);
-        FrameHoldKeycap.Text = string.Join(" + ", frameHoldBinding.Keycaps);
-        FrameHoldRestoreHint.Text = Localization.T("Khôi phục khẩn cấp: ", "Emergency restore: ")
-            + string.Join(" + ", restoreBinding.Keycaps);
+        RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 44);
+        RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 32);
 
         string? warning = hotkeyValidationWarning;
         if (warning == null)
@@ -2361,6 +2378,49 @@ public partial class MainWindow : Window
         {
             HotkeyWarningText.Text = "";
             HotkeyWarningBanner.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    static void RenderFrameHoldKeycaps(StackPanel container, HotkeyBinding binding, double minKeyWidth)
+    {
+        container.Children.Clear();
+        string[] keycaps = binding.Keycaps;
+        for (int i = 0; i < keycaps.Length; i++)
+        {
+            if (i > 0)
+            {
+                container.Children.Add(new TextBlock
+                {
+                    Text = "+",
+                    FontSize = 12,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Brush("#6B7485"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(6, 0, 6, 0)
+                });
+            }
+
+            container.Children.Add(new Border
+            {
+                Background = Brush("#121720"),
+                BorderBrush = Brush("#364152"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                MinWidth = minKeyWidth,
+                MinHeight = 32,
+                Padding = new Thickness(10, 4, 10, 4),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = keycaps[i],
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = keycaps[i].Length == 1 ? 14 : 12,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Brush("#E6ECF4"),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            });
         }
     }
 
