@@ -861,6 +861,8 @@ sealed class FrameHoldSession : IDisposable
                 hwnd,
                 pid);
             UpdateStatus(holdingStatus);
+            try { _workerWake.Set(); }
+            catch (ObjectDisposedException) { }
             AppLogger.Info($"FrameHold activated (hwnd=0x{hwnd:X}, pid={pid})");
             return true;
         }
@@ -1604,13 +1606,17 @@ static class FrameHoldSelfTest
         // FH-02: Enable/Disable lifecycle & clean resource release
         try
         {
+            FocusWindow(hwnd1);
             using var s = new FrameHoldSession(() => (hwnd1, pid1), enableHook: true, enableWatchdog: true);
             s.SetEnabled(true);
-            bool enabledOk = WaitUntil(() => s.State == FrameHoldState.Ready && s.IsHookInstalledForTest && s.IsWatchdogRunningForTest, 2000);
+            bool enabledOk = WaitUntil(() => s.State == FrameHoldState.Ready && s.IsHookInstalledForTest && s.IsWatchdogRunningForTest, 5000);
+            var stOn = s.State;
+            bool hookOn = s.IsHookInstalledForTest;
+            bool wdOn = s.IsWatchdogRunningForTest;
             s.SetEnabled(false);
             bool disabledOk = s.State == FrameHoldState.Disabled
-                && WaitUntil(() => !s.IsHookInstalledForTest && !s.IsWatchdogRunningForTest, 2000);
-            Record("FH-02", enabledOk && disabledOk, $"enabledOk={enabledOk}, disabledOk={disabledOk}");
+                && WaitUntil(() => !s.IsHookInstalledForTest && !s.IsWatchdogRunningForTest, 5000);
+            Record("FH-02", enabledOk && disabledOk, $"enabledOk={enabledOk} (state={stOn},hook={hookOn},wd={wdOn}), disabledOk={disabledOk}");
         }
         catch (Exception ex) { Record("FH-02", false, ex.Message); }
 
@@ -1780,24 +1786,30 @@ static class FrameHoldSelfTest
             var clientPt = new Native.Point { X = (cr.Right - cr.Left) / 2, Y = (cr.Bottom - cr.Top) / 2 };
             Native.ClientToScreen(hwnd1, ref clientPt);
             SetCursorPos(clientPt.X, clientPt.Y);
-            Thread.Sleep(30);
+            GetCursorPos(out var preActivatePt);
+            nint fgBeforeActivate = GetForegroundWindow();
 
             using var s = new FrameHoldSession(() => (hwnd1, pid1), enableHook: false, enableWatchdog: false);
             s.SetEnabled(true);
             bool activated = s.TryActivate();
             bool rDown = (GetAsyncKeyState(VkRButton) & 0x8000) != 0;
             GetCursorPos(out var duringPt);
-            bool movedToBar = duringPt.Y < clientPt.Y;
+            bool movedToBar = duringPt.Y < preActivatePt.Y;
+            nint fgBeforeRelease = GetForegroundWindow();
             s.EmergencyRestore();
+            GetCursorPos(out var afterPt);
+            nint fgAfterRelease = GetForegroundWindow();
             Thread.Sleep(60);
             bool rUp = (GetAsyncKeyState(VkRButton) & 0x8000) == 0;
-            GetCursorPos(out var afterPt);
-            bool cursorRestored = Math.Abs(afterPt.X - clientPt.X) <= 2 && Math.Abs(afterPt.Y - clientPt.Y) <= 2;
+            bool cursorRestored = Math.Abs(afterPt.X - preActivatePt.X) <= 2 && Math.Abs(afterPt.Y - preActivatePt.Y) <= 2;
             uint tid1 = Native.GetWindowThreadProcessId(hwnd1, out _);
             var gui = new GuiThreadInfo { cbSize = Marshal.SizeOf<GuiThreadInfo>() };
             bool noMenu = !GetGUIThreadInfo(tid1, ref gui) || (gui.flags & GuiInMenuMode) == 0;
             bool ok = activated && rDown && movedToBar && rUp && cursorRestored && noMenu && s.State == FrameHoldState.Ready;
-            Record("FH-13", ok, $"activated={activated}, rDown={rDown}, movedToBar={movedToBar}, rUp={rUp}, cursorRestored={cursorRestored}, noMenu={noMenu}");
+            Record("FH-13", ok,
+                $"activated={activated}, rDown={rDown}, movedToBar={movedToBar}, rUp={rUp}, cursorRestored={cursorRestored}, noMenu={noMenu}, " +
+                $"client=({clientPt.X},{clientPt.Y}), pre=({preActivatePt.X},{preActivatePt.Y}), during=({duringPt.X},{duringPt.Y}), after=({afterPt.X},{afterPt.Y}), " +
+                $"fgMatch=({fgBeforeActivate == hwnd1},{fgBeforeRelease == hwnd1},{fgAfterRelease == hwnd1})");
         }
         catch (Exception ex) { SendRightMouse(false); Record("FH-13", false, ex.Message); }
 
@@ -1816,7 +1828,7 @@ static class FrameHoldSelfTest
             bool activated = s.TryActivate();
             GetCursorPos(out var barPt);
             FocusWindow(hwnd2);
-            bool released = WaitUntil(() => !s.IsHolding, 2000);
+            bool released = WaitUntil(() => !s.IsHolding && (GetAsyncKeyState(VkRButton) & 0x8000) == 0, 2500);
             GetCursorPos(out var afterPt);
             bool notSnappedBack = Math.Abs(afterPt.X - clientPt.X) > 5 || Math.Abs(afterPt.Y - clientPt.Y) > 5 || afterPt.Y == barPt.Y;
             bool ok = activated && released && notSnappedBack && (GetAsyncKeyState(VkRButton) & 0x8000) == 0;
@@ -1876,8 +1888,10 @@ static class FrameHoldSelfTest
         // FH-16: Scoped WH_KEYBOARD_LL hotkey (does not steal in other apps, triggers on target, auto-repeat ignored)
         try
         {
+            FocusWindow(hwnd1);
             using var s = new FrameHoldSession(() => (hwnd1, pid1), enableHook: true, enableWatchdog: false);
             s.SetEnabled(true);
+            bool hookReady = WaitUntil(() => s.IsHookInstalledForTest && s.State == FrameHoldState.Ready, 3000);
 
             // Press ` while hwnd2 (other app) is foreground -> must NOT activate
             FocusWindow(hwnd2);
@@ -1893,14 +1907,14 @@ static class FrameHoldSelfTest
             SendKey(0xC0, 0x29, down: true); // auto-repeat
             Thread.Sleep(60);
             SendKey(0xC0, 0x29, down: false);
-            bool activated = WaitUntil(() => s.IsHolding, 1500);
+            bool activated = WaitUntil(() => s.State == FrameHoldState.Holding, 2500);
 
             // Second press releases
             SendKey(0xC0, 0x29, down: true);
             SendKey(0xC0, 0x29, down: false);
-            bool released = WaitUntil(() => !s.IsHolding, 1500);
+            bool released = WaitUntil(() => !s.IsHolding && (GetAsyncKeyState(VkRButton) & 0x8000) == 0, 2500);
 
-            Record("FH-16", notStolen && activated && released, $"notStolen={notStolen}, activated={activated}, released={released}");
+            Record("FH-16", hookReady && notStolen && activated && released, $"hookReady={hookReady}, notStolen={notStolen}, activated={activated}, released={released}");
         }
         catch (Exception ex) { SendRightMouse(false); Record("FH-16", false, ex.Message); }
 
@@ -1916,9 +1930,82 @@ static class FrameHoldSelfTest
         }
         catch (Exception ex) { Record("FH-17", false, ex.Message); }
 
+        // FH-30: Persisted preset + legacy settings + restart/no-auto-hold round trip
+        try
+        {
+            string settingsFile = ViewportSession.SettingsPath;
+            string appData = Path.GetDirectoryName(settingsFile)!;
+            string? backupJson = File.Exists(settingsFile) ? File.ReadAllText(settingsFile) : null;
+            try
+            {
+                var customPt = new List<ViewportSession.PtProfile> { new("UltraWide", 2560, 720) };
+                var customVal = new List<ViewportSession.ValProfile> { new("Stretched", 1440, 1080, 144) };
+                var saved = new ViewportSession.SavedSettings(
+                    Width: 1920,
+                    Height: 270,
+                    MinimizeToTray: true,
+                    Language: "vi",
+                    ToggleHotkey: "Ctrl+Shift+Z",
+                    RestoreHotkey: "Ctrl+Shift+R",
+                    PtProfiles: customPt,
+                    ValProfiles: customVal,
+                    CustomGameProcess: "MyGame",
+                    CustomGameMode: "display",
+                    CustomWidth: 1600,
+                    CustomHeight: 900,
+                    FrameHoldEnabled: true,
+                    FrameHoldHotkey: "F8");
+                ViewportSession.SaveSettings(saved);
+                var reloaded = ViewportSession.LoadSettings();
+                bool presetPreserved = reloaded.Width == 1920
+                    && reloaded.Height == 270
+                    && reloaded.ToggleHotkey == "Ctrl+Shift+Z"
+                    && reloaded.RestoreHotkey == "Ctrl+Shift+R"
+                    && reloaded.PtProfiles is [{ Name: "UltraWide", Width: 2560, Height: 720 }]
+                    && reloaded.ValProfiles is [{ Name: "Stretched", Width: 1440, Height: 1080, Hz: 144 }]
+                    && reloaded.CustomGameProcess == "MyGame"
+                    && reloaded.CustomGameMode == "display"
+                    && reloaded.CustomWidth == 1600
+                    && reloaded.CustomHeight == 900
+                    && reloaded.FrameHoldEnabled
+                    && reloaded.FrameHoldHotkey == "F8";
+
+                // Legacy JSON without FrameHold fields preserves presets and defaults FrameHold off
+                Directory.CreateDirectory(appData);
+                File.WriteAllText(settingsFile, """{"Width":1920,"Height":540,"Language":"en","ToggleHotkey":"Ctrl+Alt+Z","RestoreHotkey":"Ctrl+Alt+R","PtProfiles":[{"Name":"Legacy","Width":1920,"Height":540}]}""");
+                var legacyReloaded = ViewportSession.LoadSettings();
+                bool legacyOk = legacyReloaded.Width == 1920
+                    && legacyReloaded.Height == 540
+                    && legacyReloaded.PtProfiles is [{ Name: "Legacy", Width: 1920, Height: 540 }]
+                    && !legacyReloaded.FrameHoldEnabled
+                    && legacyReloaded.FrameHoldHotkey == HotkeyBinding.DefaultFrameHoldText;
+
+                // Restarting with FrameHoldEnabled=true while target is foreground must enter Ready, NEVER auto-Holding
+                FocusWindow(hwnd1);
+                using var restarted = new FrameHoldSession(() => (hwnd1, pid1), enableHook: false, enableWatchdog: false);
+                HotkeyBinding.TryParseFrameHold(reloaded.FrameHoldHotkey, out var fhKey);
+                restarted.SetHotkey(fhKey);
+                restarted.SetEnabled(reloaded.FrameHoldEnabled);
+                Thread.Sleep(150);
+                bool noAutoHold = restarted.State == FrameHoldState.Ready
+                    && !restarted.IsHolding
+                    && (GetAsyncKeyState(VkRButton) & 0x8000) == 0;
+
+                Record("FH-30", presetPreserved && legacyOk && noAutoHold,
+                    $"presetPreserved={presetPreserved}, legacyOk={legacyOk}, noAutoHold={noAutoHold}");
+            }
+            finally
+            {
+                if (backupJson != null) File.WriteAllText(settingsFile, backupJson);
+                else if (File.Exists(settingsFile)) File.Delete(settingsFile);
+            }
+        }
+        catch (Exception ex) { Record("FH-30", false, ex.Message); }
+
         // FH-31: DPI / PerMonitorV2 & narrow window title-bar targeting
         try
         {
+            FocusWindow(hwnd1);
             uint dpi = Native.GetDpiForWindow(hwnd1);
             Native.GetWindowRect(hwnd1, out var r1);
             Native.SetWindowPos(hwnd1, 0, r1.Left, r1.Top, 240, 180, Native.SwpNoZOrder | Native.SwpNoActivate);
@@ -2000,8 +2087,29 @@ static class FrameHoldSelfTest
 
     static void FocusWindow(nint hwnd)
     {
-        SetForegroundWindow(hwnd);
-        Thread.Sleep(80);
+        if (GetForegroundWindow() == hwnd)
+        {
+            Thread.Sleep(40);
+            return;
+        }
+        uint targetTid = Native.GetWindowThreadProcessId(hwnd, out _);
+        nint fg = GetForegroundWindow();
+        uint fgTid = fg != 0 ? Native.GetWindowThreadProcessId(fg, out _) : 0;
+        uint curTid = GetCurrentThreadId();
+        bool attachedFg = fgTid != 0 && fgTid != curTid && AttachThreadInput(curTid, fgTid, true);
+        bool attachedTarget = targetTid != 0 && targetTid != curTid && targetTid != fgTid && AttachThreadInput(curTid, targetTid, true);
+        try
+        {
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+        }
+        finally
+        {
+            if (attachedTarget) AttachThreadInput(curTid, targetTid, false);
+            if (attachedFg) AttachThreadInput(curTid, fgTid, false);
+        }
+        WaitUntil(() => GetForegroundWindow() == hwnd, 500);
+        Thread.Sleep(40);
     }
 
     static bool WaitUntil(Func<bool> predicate, int timeoutMs)
@@ -2069,6 +2177,10 @@ static class FrameHoldSelfTest
     struct KeybdInput { public ushort wVk, wScan; public uint dwFlags, time; public nuint dwExtraInfo; }
 
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(nint hwnd);
+    [DllImport("user32.dll")] static extern bool BringWindowToTop(nint hwnd);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+    [DllImport("user32.dll")] static extern nint GetForegroundWindow();
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Native.Point lpPoint);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);

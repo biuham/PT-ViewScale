@@ -235,7 +235,7 @@ static class ViewportSession
         string? FrameHoldHotkey = null);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
-    static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
+    internal static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
 
     internal static (int Width, int Height) ComputePreset(int monitorWidth, int widthRatio, int heightRatio)
     {
