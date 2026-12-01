@@ -49,7 +49,7 @@
 
   <!-- Floating Navbar -->
   <header class="nav-wrap">
-    <nav class="navbar" aria-label="Primary">
+    <nav class="navbar" aria-label="Điều hướng chính" data-i18n-aria="aria.nav">
       <a class="brand" href="#top">
         <img src="./logo.svg?v=1.4.0" alt="" width="24" height="24" />
         <span>PT ViewScale</span>
@@ -65,7 +65,7 @@
       </div>
 
       <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language">
+        <div class="lang-switch" role="group" aria-label="Ngôn ngữ" data-i18n-aria="aria.lang">
           <button type="button" class="lang-btn is-active" data-lang="vi" aria-pressed="true">VI</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
@@ -103,17 +103,17 @@
       <div class="hero-inner">
         <a class="hero-badge mono" href="#mini-mode">
           <span class="hero-badge-dot" aria-hidden="true"></span>
-          <span data-i18n="hero.badge">MỚI TRONG v1.4.0 — THE WORKSPACE UPDATE</span>
+          <span data-i18n="hero.badge">MỚI TRONG v1.4.0 — BẢN CẬP NHẬT KHÔNG GIAN CHƠI GAME</span>
         </a>
 
-        <p class="hero-jp mono">視野を広げる。 <span>/</span> EXPAND YOUR VIEW</p>
+        <p class="hero-jp mono">視野を広げる。 <span>/</span> <span data-i18n="hero.eyebrow">MỞ RỘNG TẦM NHÌN</span></p>
 
         <h1 class="hero-title">
           <span class="title-sans">Your screen.</span>
           <span class="title-serif">Your rules.</span>
         </h1>
 
-        <p class="hero-sub"><strong>More control. More freedom.</strong><br />
+        <p class="hero-sub"><strong data-i18n="hero.tagline">Kiểm soát nhiều hơn. Tự do hơn.</strong><br />
           <span data-i18n="hero.subtitle">Mở rộng khung hình. Ghim cửa sổ game. Chọn màn hình chơi.</span>
         </p>
 
@@ -136,13 +136,13 @@
         <div class="hero-meta mono">
           <span data-release-version>v1.4.0</span>
           <span class="sep" aria-hidden="true">·</span>
-          <span>Open source · Portable · Windows x64</span>
+          <span data-i18n="hero.meta">Mã nguồn mở · Portable · Windows x64</span>
           <span class="sep" aria-hidden="true">·</span>
-          <a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer">Changelog ↗</a>
+          <a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer" data-i18n="hero.changelog">Nhật ký thay đổi ↗</a>
           <span class="sep" aria-hidden="true" id="downloads-sep" hidden>·</span>
           <span id="release-downloads" hidden></span>
         </div>
-        <p class="hero-meta mono"><a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64-net10.zip">.NET 10 ZIP ↗</a> · 0.46 MiB · <span data-i18n="hero.runtime">yêu cầu .NET 10 Desktop Runtime</span></p>
+        <p class="hero-meta mono"><a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64-net10.zip" data-i18n="hero.net10Zip">ZIP .NET 10 ↗</a> · 0.46 MiB · <span data-i18n="hero.runtime">Yêu cầu .NET 10 Desktop Runtime</span></p>
       </div>
     </section>
 
@@ -151,15 +151,15 @@
       <div class="compare-shell">
         <div class="compare-header">
           <div class="compare-labels mono">
-            <span class="label-muted">BEFORE · 16:9</span>
-            <span class="label-accent" id="after-label">AFTER · 32:9</span>
+            <span class="label-muted" data-i18n="compare.before">TRƯỚC · 16:9</span>
+            <span class="label-accent" id="after-label">SAU · 32:9</span>
           </div>
 
-          <div class="preset-tabs" role="tablist" aria-label="Comparison presets">
+          <div class="preset-tabs" role="tablist" aria-label="Tỷ lệ so sánh" data-i18n-aria="aria.comparePresets">
             <button type="button" class="preset-tab is-active" role="tab" aria-selected="true" data-preset="pt32">32:9</button>
             <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt64">64:9</button>
             <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="pt163">16:3</button>
-            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="val43">4:3 Stretched</button>
+            <button type="button" class="preset-tab" role="tab" aria-selected="false" data-preset="val43" data-i18n="compare.val43">4:3 Kéo giãn</button>
           </div>
         </div>
 
@@ -243,7 +243,7 @@
             <div class="compare-knob">‹ ›</div>
           </div>
 
-          <input type="range" class="compare-range" id="compare-range" min="8" max="92" value="50" aria-label="Compare before and after aspect ratio" />
+          <input type="range" class="compare-range" id="compare-range" min="8" max="92" value="50" aria-label="So sánh tỷ lệ khung hình trước và sau" data-i18n-aria="aria.compareRange" />
         </div>
 
         <p class="compare-caption" data-i18n="compare.caption">
@@ -271,7 +271,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-mini-size="large" aria-pressed="false" data-i18n="mini.large">Lớn</button>
             <button type="button" class="btn btn-ghost btn-sm" data-mini-size="normal" aria-pressed="true" data-i18n="mini.restore">Khôi phục</button>
           </div>
-          <p class="fh-demo-caption" id="mini-caption" data-i18n="mini.caption">Interactive Feature Preview — minh họa cửa sổ thường, ghim và khôi phục.</p>
+          <p class="fh-demo-caption" id="mini-caption" data-i18n="mini.caption">Minh họa tính năng tương tác — chuyển đổi giữa cửa sổ bình thường, Mini Mode và khôi phục.</p>
         </div>
       </div>
     </section>
@@ -281,9 +281,9 @@
       <div class="fh-shell">
         <div class="fh-grid">
           <div class="fh-copy">
-            <p class="fh-eyebrow mono">NEW FEATURE <span>·</span> v1.3.0</p>
+            <p class="fh-eyebrow mono" data-i18n="fh.eyebrow">TÍNH NĂNG MỚI <span>·</span> v1.3.0</p>
             <h2 class="fh-title">
-              <span class="fh-title-sans">Introducing</span>
+              <span class="fh-title-sans" data-i18n="fh.intro">Giới thiệu</span>
               <span class="fh-title-serif">Frame Hold.</span>
             </h2>
             <p class="fh-slogan" data-i18n="fh.slogan">
@@ -339,7 +339,7 @@
           </div>
 
           <div class="fh-visual">
-            <div class="fh-demo-window" id="fh-demo-window" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle Frame Hold preview">
+            <div class="fh-demo-window" id="fh-demo-window" role="button" tabindex="0" aria-pressed="false" aria-label="Bật hoặc tắt minh họa Frame Hold" data-i18n-aria="aria.fhWindow">
               <div class="fh-win-bar">
                 <div class="fh-win-title">
                   <span class="fh-win-dot" aria-hidden="true"></span>
@@ -395,7 +395,7 @@
                       <line x1="15" y1="6" x2="15" y2="18" />
                     </svg>
                   </div>
-                  <span class="fh-hold-pill mono">II Holding</span>
+                  <span class="fh-hold-pill mono" data-i18n="fh.holdPill">II Đang giữ khung hình</span>
                 </div>
               </div>
             </div>
@@ -435,7 +435,7 @@
             </div>
 
             <p class="fh-demo-caption" data-i18n="fh.demoCaption">
-              Interactive Feature Preview — minh họa cơ chế giữ/nhả cục bộ, không ghi hình từ game thực tế.
+              Minh họa tính năng tương tác — mô phỏng cơ chế giữ/nhả cục bộ, không ghi hình từ game thực tế.
             </p>
           </div>
         </div>
@@ -445,7 +445,7 @@
     <section id="monitor-picker" class="section reveal">
       <div class="card workspace-feature">
         <div>
-          <p class="mono workspace-label">Valorant · Monitor Picker</p>
+          <p class="mono workspace-label" data-i18n="monitor.label">Valorant · Chọn màn hình</p>
           <h2 data-i18n="monitor.title">Chơi đúng màn hình bạn chọn.</h2>
           <p data-i18n="monitor.desc">Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.</p>
         </div>
@@ -460,7 +460,7 @@
               <small>1920 × 1080 · 60 Hz</small>
             </button>
           </div>
-          <p class="workspace-target mono" aria-live="polite"><span data-i18n="monitor.target">Chế độ mục tiêu:</span> <strong id="monitor-target">1440 × 1080 · 144 Hz</strong></p>
+          <p class="workspace-target mono" aria-live="polite"><span data-i18n="monitor.target">Đang chọn · Độ phân giải mục tiêu:</span> <strong id="monitor-target">1440 × 1080 · 144 Hz</strong></p>
           <p class="fh-demo-caption" id="monitor-caption" data-i18n="monitor.caption">Mô phỏng giao diện. Màn hình còn lại giữ nguyên trong minh họa; áp dụng độc lập chỉ khả dụng với cấu hình màn hình được hỗ trợ.</p>
         </div>
       </div>
@@ -468,36 +468,36 @@
 
     <!-- Interactive 3-Window App Showcase -->
     <section id="showcase" class="section reveal">
-      <div class="showcase-tabs" role="tablist" aria-label="PT ViewScale tabs">
+      <div class="showcase-tabs" role="tablist" aria-label="Các tab của PT ViewScale" data-i18n-aria="aria.showcaseTabs">
         <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="0">Play Together</button>
         <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="1">Valorant</button>
         <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="2" data-i18n="showcase.custom">Game khác</button>
       </div>
 
       <div class="fanned-stage" id="fanned-stage">
-        <button type="button" class="fan-card is-focused" data-fan="0" aria-label="Focus Play Together tab">
+        <button type="button" class="fan-card is-focused" data-fan="0" aria-label="Xem tab Play Together" data-i18n-aria="aria.focusPt">
           <picture>
-            <source srcset="./assets/app-playtogether.webp" type="image/webp" />
-            <img src="./assets/app-playtogether.png" alt="PT ViewScale v1.4.0 — Play Together viewport, Frame Hold and Mini Mode" width="1949" height="1334" loading="lazy" />
+            <source srcset="./assets/app-playtogether-vi.webp" type="image/webp" data-shot="playtogether" />
+            <img src="./assets/app-playtogether-vi.png" data-shot="playtogether" alt="PT ViewScale v1.4.0 — Tab Play Together với khung hình, Frame Hold và Mini Mode" width="1949" height="1334" loading="lazy" />
           </picture>
         </button>
-        <button type="button" class="fan-card is-next" data-fan="1" aria-label="Focus Valorant tab">
+        <button type="button" class="fan-card is-next" data-fan="1" aria-label="Xem tab Valorant" data-i18n-aria="aria.focusVal">
           <picture>
-            <source srcset="./assets/app-valorant.webp" type="image/webp" />
-            <img src="./assets/app-valorant.png" alt="PT ViewScale v1.4.0 — Valorant Monitor Picker and target display mode" width="1949" height="1334" loading="lazy" />
+            <source srcset="./assets/app-valorant-vi.webp" type="image/webp" data-shot="valorant" />
+            <img src="./assets/app-valorant-vi.png" data-shot="valorant" alt="PT ViewScale v1.4.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu" width="1949" height="1334" loading="lazy" />
           </picture>
         </button>
-        <button type="button" class="fan-card is-prev" data-fan="2" aria-label="Focus Custom Game tab">
+        <button type="button" class="fan-card is-prev" data-fan="2" aria-label="Xem tab Game khác" data-i18n-aria="aria.focusCustom">
           <picture>
-            <source srcset="./assets/app-custom.webp" type="image/webp" />
-            <img src="./assets/app-custom.png" alt="PT ViewScale v1.4.0 — Custom Game window selector and preview" width="1949" height="1334" loading="lazy" />
+            <source srcset="./assets/app-custom-vi.webp" type="image/webp" data-shot="custom" />
+            <img src="./assets/app-custom-vi.png" data-shot="custom" alt="PT ViewScale v1.4.0 — Tab Game khác với danh sách chọn cửa sổ và xem trước" width="1949" height="1334" loading="lazy" />
           </picture>
         </button>
       </div>
 
       <div class="showcase-footer">
-        <h2 class="showcase-headline" data-i18n="showcase.title">One tool. Three possibilities.</h2>
-        <p class="showcase-sub">Play Together · Valorant · Custom Game</p>
+        <h2 class="showcase-headline" data-i18n="showcase.title">Một công cụ. Ba khả năng.</h2>
+        <p class="showcase-sub">Play Together · Valorant · <span data-i18n="showcase.custom">Game khác</span></p>
         <p class="showcase-hint mono" data-i18n="showcase.hint">Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab</p>
         <div class="hotkey-strip">
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> <em data-i18n="hotkeys.toggle">Bật/Tắt nhanh</em></span>
@@ -568,19 +568,19 @@
           </div>
 
           <div class="spec-item">
-            <div class="spec-val-sm mono">Auto</div>
-            <div class="spec-lbl" data-i18n="spec.watchdog">Independent Watchdog &amp; Auto-Release</div>
+            <div class="spec-val-sm mono" data-i18n="spec.autoVal">Tự động</div>
+            <div class="spec-lbl" data-i18n="spec.watchdog">Watchdog độc lập &amp; Tự nhả an toàn</div>
           </div>
 
           <div class="spec-item">
             <div class="spec-val-sm mono">DPI</div>
-            <div class="spec-lbl" data-i18n="spec.adaptive">Adaptive Startup Layout</div>
+            <div class="spec-lbl" data-i18n="spec.adaptive">Tự căn bố cục theo DPI &amp; màn hình</div>
           </div>
         </div>
         <div class="specs-divider" aria-hidden="true"></div>
         <div class="specs-row specs-bottom">
           <div class="spec-item"><div class="spec-val-sm mono">M</div><div class="spec-lbl">Mini Mode</div></div>
-          <div class="spec-item"><div class="spec-val-sm mono">01 / 02</div><div class="spec-lbl">Monitor Picker</div></div>
+          <div class="spec-item"><div class="spec-val-sm mono">01 / 02</div><div class="spec-lbl" data-i18n="spec.monitor">Chọn màn hình</div></div>
           <div class="spec-item"><div class="spec-val-sm mono">VI / EN</div><div class="spec-lbl" data-i18n="spec.workspace">Cài đặt linh hoạt</div></div>
         </div>
       </div>
@@ -682,13 +682,13 @@
   </main>
 
   <!-- Full-resolution App Preview Lightbox -->
-  <dialog class="lightbox" id="lightbox" aria-label="App screenshot preview">
+  <dialog class="lightbox" id="lightbox" aria-label="Xem trước ảnh ứng dụng" data-i18n-aria="aria.lightbox">
     <div class="lightbox-bar">
-      <span class="lightbox-title mono" id="lightbox-title">Valorant</span>
+      <span class="lightbox-title mono" id="lightbox-title">Play Together</span>
       <div class="lightbox-actions">
-        <button type="button" class="lightbox-btn" id="lightbox-prev" aria-label="Previous preview">←</button>
-        <button type="button" class="lightbox-btn" id="lightbox-next" aria-label="Next preview">→</button>
-        <button type="button" class="lightbox-btn" id="lightbox-close" aria-label="Close preview">✕</button>
+        <button type="button" class="lightbox-btn" id="lightbox-prev" aria-label="Ảnh trước" data-i18n-aria="aria.lbPrev">←</button>
+        <button type="button" class="lightbox-btn" id="lightbox-next" aria-label="Ảnh tiếp theo" data-i18n-aria="aria.lbNext">→</button>
+        <button type="button" class="lightbox-btn" id="lightbox-close" aria-label="Đóng xem trước" data-i18n-aria="aria.lbClose">✕</button>
       </div>
     </div>
     <img id="lightbox-img" src="" alt="" />
@@ -701,7 +701,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <a href="#verify" id="dl-toast-verify" data-i18n="toast.verify">Xác minh SHA-256</a>
     </span>
-    <button type="button" class="dl-toast-close" id="dl-toast-close" aria-label="Dismiss">✕</button>
+    <button type="button" class="dl-toast-close" id="dl-toast-close" aria-label="Đóng" data-i18n-aria="aria.dismiss">✕</button>
   </div>
 
   <!-- Floating Bottom Download Bar (appears when scrolled past Hero) -->
@@ -711,7 +711,7 @@
         <img src="./logo.svg?v=1.4.0" alt="" width="28" height="28" />
         <div>
           <strong>PT ViewScale</strong>
-          <span class="mono"><span data-release-version>v1.4.0</span> · Windows x64 · Free</span>
+          <span class="mono"><span data-release-version>v1.4.0</span> · Windows x64 · <span data-i18n="float.free">Miễn phí</span></span>
         </div>
       </div>
       <a class="btn btn-primary btn-sm" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip">
@@ -731,14 +731,14 @@
       </div>
 
       <div class="footer-links">
-        <a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://github.com/biuham/PT-ViewScale/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">Mã nguồn</a>
+        <a href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Bản phát hành</a>
+        <a href="https://github.com/biuham/PT-ViewScale/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.issues">Báo lỗi</a>
       </div>
     </div>
   </footer>
 
-  <script src="./app.js?v=1.4.0" defer></script>
+  <script src="./app.js?v=1.4.0-i18n" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
