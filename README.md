@@ -29,9 +29,9 @@
   </p>
 </div>
 
-| Play Together — Borderless Ultrawide | Valorant — True Stretched | Custom Game — Any Window |
+| Play Together — Viewport, Frame Hold & Mini Mode | Valorant — Monitor Picker & True Stretched | Custom Game — Window Selector |
 | :---: | :---: | :---: |
-| ![Play Together Tab](web/assets/app-playtogether.png) | ![Valorant Tab](web/assets/app-valorant.png) | ![Custom Game Tab](web/assets/app-custom.png) |
+| ![Play Together viewport, Frame Hold and Mini Mode](web/assets/app-playtogether.png) | ![Valorant Monitor Picker](web/assets/app-valorant.png) | ![Custom Game window selector](web/assets/app-custom.png) |
 
 ---
 

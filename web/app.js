@@ -3,29 +3,63 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.3.0",
-    file: "PTViewScale-v1.3.0-win-x64.zip",
-    sizeBytes: 71713606,
+    version: "v1.4.0",
+    file: "PTViewScale-v1.4.0-win-x64.zip",
+    sizeBytes: 69617449,
     date: "2026-12-01",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/PTViewScale-v1.3.0-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/SHA256SUMS.txt",
-    sha256: "60af84badfbe0042e8abf4cb0d805c92de3ba9e7c3170833d6f0e53f8bc2c7b5"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/SHA256SUMS.txt",
+    sha256: "3d930e88898fabfb85fec8b2563c8a91fa39689becfa8b1d3deb6cdd98f968ea"
   };
 
   const I18N = {
     vi: {
       "nav.skip": "Bỏ qua tới nội dung",
       "nav.compare": "So sánh",
-      "nav.frameHold": "Frame Hold",
+      "nav.features": "Tính năng",
       "nav.app": "Giao diện",
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "MỚI TRONG v1.3.0 — GIỚI THIỆU FRAME HOLD",
-      "hero.subtitle": "Mở rộng khung hình. Tùy chỉnh tỷ lệ. Giữ góc nhìn của bạn.",
+      "hero.badge": "MỚI TRONG v1.4.0 — THE WORKSPACE UPDATE",
+      "hero.subtitle": "Mở rộng khung hình. Ghim cửa sổ game. Chọn màn hình chơi.",
+      "mini.title": "Thu nhỏ cửa sổ. Tương tác trực tiếp.",
+      "mini.desc": "Thu nhỏ và ghim chính cửa sổ Play Together bên trên ứng dụng khác. Dùng chuột và bàn phím trực tiếp khi cửa sổ game có tiêu điểm.",
+      "mini.hotkey": "Bật hoặc khôi phục cửa sổ gốc",
+      "mini.otherApp": "Ứng dụng khác",
+      "mini.pinned": "Đã ghim",
+      "mini.small": "Nhỏ",
+      "mini.medium": "Vừa",
+      "mini.large": "Lớn",
+      "mini.restore": "Khôi phục",
+      "mini.caption": "Interactive Feature Preview — minh họa cửa sổ thường, ghim và khôi phục.",
+      "monitor.title": "Chơi đúng màn hình bạn chọn.",
+      "monitor.desc": "Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.",
+      "monitor.one": "Màn hình chơi game",
+      "monitor.two": "Màn hình phụ",
+      "monitor.target": "Chế độ mục tiêu:",
+      "monitor.caption": "Mô phỏng giao diện. Màn hình còn lại giữ nguyên trong minh họa; áp dụng độc lập chỉ khả dụng với cấu hình màn hình được hỗ trợ.",
+      "spec.workspace": "Cài đặt linh hoạt",
+      "faq.qMini": "Mini Mode là gì?",
+      "faq.aMini": "Thu nhỏ cửa sổ Play Together thật và có thể ghim nổi trên các ứng dụng khác.",
+      "faq.qInput": "Có thể tương tác trực tiếp với cửa sổ nhỏ không?",
+      "faq.aInput": "Có. Bấm vào cửa sổ game để lấy tiêu điểm, rồi dùng chuột và bàn phím như bình thường.",
+      "faq.qWindow": "Mini Mode có yêu cầu chế độ cửa sổ không?",
+      "faq.aWindow": "Có. Chuyển Play Together sang chế độ cửa sổ được hỗ trợ trước khi bật Mini Mode.",
+      "faq.qRestore": "Làm sao khôi phục cửa sổ game?",
+      "faq.aRestore": "Bấm Khôi phục trong thẻ Mini Mode, nhấn lại Ctrl+Alt+M (mặc định), hoặc dùng Ctrl+Alt+R để khôi phục khẩn cấp.",
+      "faq.qWide": "Có thể dùng Mini Mode cùng Wide View không?",
+      "faq.aWide": "Hai chế độ không chạy đồng thời. Khôi phục chế độ đang bật rồi chuyển sang chế độ còn lại.",
+      "faq.qSelect": "Cách chọn màn hình cho Valorant?",
+      "faq.aSelect": "Trong tab Valorant, dùng tự nhận diện hoặc chọn màn hình thủ công rồi chọn độ phân giải và tần số quét.",
+      "faq.qSecondary": "Màn hình phụ có giữ nguyên không?",
+      "faq.aSecondary": "Ứng dụng nhắm tới màn hình đã chọn. Chỉ các cấu hình hỗ trợ áp dụng độc lập mới có hành vi này; kiểm thử đa màn hình vật lý chưa được xác minh đầy đủ.",
+      "faq.qIdentify": "Nhận diện màn hình làm gì?",
+      "faq.aIdentify": "Hiện số trên màn hình để bạn đối chiếu với sơ đồ và danh sách chọn.",
       "hero.download": "Tải xuống cho Windows",
       "hero.downloadsSuffix": "lượt tải",
+      "hero.runtime": "yêu cầu .NET 10 Desktop Runtime",
       "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
       "fh.slogan": "Giữ khung hình. Tiếp tục chỉ với một phím.",
       "fh.keyPrompt": "Nhấn phím <code>`</code> (dưới Esc) để giữ hoặc tiếp tục.",
@@ -67,7 +101,7 @@
       "verify.copied": "Đã chép",
       "verify.hashing": "Đang tính mã băm SHA-256 cục bộ...",
       "verify.match": "✓ Khớp với mã băm tham chiếu của bản phát hành",
-      "verify.mismatch": "✕ Mã băm không khớp với bản phát hành mới nhất",
+      "verify.mismatch": "✕ Mã băm không khớp với tệp ZIP đã công bố",
       "verify.noRef": "Đã tính SHA-256 cục bộ — hãy đối chiếu thủ công với SHA256SUMS.txt",
       "verify.unavailable": "Trình duyệt không hỗ trợ Web Crypto API trong ngữ cảnh này.",
       "toast.smartscreen": "Nếu Windows SmartScreen hiện lên → chọn <strong>More info</strong> → <strong>Run anyway</strong>",
@@ -89,15 +123,49 @@
     en: {
       "nav.skip": "Skip to main content",
       "nav.compare": "Compare",
-      "nav.frameHold": "Frame Hold",
+      "nav.features": "Features",
       "nav.app": "Interface",
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "NEW IN v1.3.0 — INTRODUCING FRAME HOLD",
-      "hero.subtitle": "Expand your viewport. Switch ratios. Hold your view.",
+      "hero.badge": "NEW IN v1.4.0 — THE WORKSPACE UPDATE",
+      "hero.subtitle": "Expand your viewport. Pin your game. Choose your display.",
+      "mini.title": "Mini Mode. Real game. Full interaction.",
+      "mini.desc": "Resize the original Play Together window and pin it above another app. Use your mouse and keyboard directly when the game window has focus.",
+      "mini.hotkey": "Toggle Mini Mode or restore the original window",
+      "mini.otherApp": "Another app",
+      "mini.pinned": "Pinned",
+      "mini.small": "Small",
+      "mini.medium": "Medium",
+      "mini.large": "Large",
+      "mini.restore": "Restore",
+      "mini.caption": "Interactive Feature Preview — switch from the normal window to Mini Mode and back.",
+      "monitor.title": "Your game. Your display.",
+      "monitor.desc": "Automatically detect the Valorant display or select it manually, then choose the resolution and refresh rate for that display.",
+      "monitor.one": "Gaming Display",
+      "monitor.two": "Secondary Display",
+      "monitor.target": "Target mode:",
+      "monitor.caption": "Interface simulation. The other display stays unchanged in this demo; independent mode changes require a supported display configuration.",
+      "spec.workspace": "Responsive Settings",
+      "faq.qMini": "What is Mini Mode?",
+      "faq.aMini": "It resizes the original Play Together window and can pin it above other apps.",
+      "faq.qInput": "Can I interact directly with the small game window?",
+      "faq.aInput": "Yes. Click the game window to focus it, then use your mouse and keyboard as usual.",
+      "faq.qWindow": "Does Mini Mode require windowed mode?",
+      "faq.aWindow": "Yes. Switch Play Together to a supported windowed mode before enabling Mini Mode.",
+      "faq.qRestore": "How do I restore the game window?",
+      "faq.aRestore": "Click Restore in the Mini Mode card, press Ctrl+Alt+M again (default), or use Ctrl+Alt+R for Emergency Restore.",
+      "faq.qWide": "Can I use Mini Mode together with Wide View?",
+      "faq.aWide": "Only one can run at a time. Restore the current mode before switching.",
+      "faq.qSelect": "How do I select a Valorant monitor?",
+      "faq.aSelect": "In the Valorant tab, use auto-detection or pick a display manually, then choose its resolution and refresh rate.",
+      "faq.qSecondary": "Will the secondary display remain unchanged?",
+      "faq.aSecondary": "The app targets the selected display. Independent changes depend on a supported configuration; physical multi-monitor behavior has not been fully verified.",
+      "faq.qIdentify": "What is Monitor Identify?",
+      "faq.aIdentify": "It shows a number on each display so you can match it to the arrangement and picker.",
       "hero.download": "Download for Windows",
       "hero.downloadsSuffix": "downloads",
+      "hero.runtime": "requires .NET 10 Desktop Runtime",
       "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
       "fh.slogan": "Hold your view. Resume with a single key.",
       "fh.keyPrompt": "Press the <code>`</code> key (below Esc) to hold or resume.",
@@ -139,7 +207,7 @@
       "verify.copied": "Copied",
       "verify.hashing": "Computing SHA-256 locally...",
       "verify.match": "✓ Matches the published release reference hash",
-      "verify.mismatch": "✕ Checksum does not match latest release",
+      "verify.mismatch": "✕ Checksum does not match the published ZIP",
       "verify.noRef": "Computed local SHA-256 — compare manually against SHA256SUMS.txt",
       "verify.unavailable": "Web Crypto API is unavailable in this browser context.",
       "toast.smartscreen": "If Windows SmartScreen appears → click <strong>More info</strong> → <strong>Run anyway</strong>",
@@ -179,8 +247,8 @@
     return (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
   }
 
-  function formatMegabytes(bytes) {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  function formatMebibytes(bytes) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
   }
 
   function applyLanguage(lang) {
@@ -273,7 +341,7 @@
   function applyReleaseInfo(info) {
     currentRelease = info;
     document.querySelectorAll("[data-release-version]").forEach((el) => { el.textContent = info.version; });
-    document.querySelectorAll("[data-release-size]").forEach((el) => { el.textContent = formatMegabytes(info.sizeBytes); });
+    document.querySelectorAll("[data-release-size]").forEach((el) => { el.textContent = formatMebibytes(info.sizeBytes); });
     document.querySelectorAll("[data-download-link]").forEach((el) => { el.setAttribute("href", info.downloadUrl); });
     document.querySelectorAll("[data-sums-link]").forEach((el) => { el.setAttribute("href", info.sumsUrl); });
 
@@ -283,17 +351,16 @@
     renderDownloadsCount();
   }
 
-  async function hydrateLatestRelease() {
+  async function hydrateRelease() {
     applyReleaseInfo(FALLBACK_RELEASE);
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${FALLBACK_RELEASE.version}`, {
         headers: { Accept: "application/vnd.github+json" }
       });
       if (!res.ok) return;
       const data = await res.json();
       const assets = Array.isArray(data.assets) ? data.assets : [];
-      const zip = assets.find((a) => /-win-x64\.zip$/i.test(a.name || ""))
-        || assets.find((a) => /\.zip$/i.test(a.name || ""));
+      const zip = assets.find((a) => a.name === FALLBACK_RELEASE.file);
       if (!zip) return;
 
       const sums = assets.find((a) => /SHA256SUMS/i.test(a.name || ""));
@@ -343,6 +410,28 @@
         });
       });
     });
+  }
+
+  function wireWorkspacePreviews() {
+    const miniStage = document.getElementById("mini-stage");
+    const pinned = document.getElementById("mini-pinned");
+    const sizes = document.querySelectorAll("[data-mini-size]");
+    sizes.forEach((button) => button.addEventListener("click", () => {
+      miniStage.dataset.size = button.dataset.miniSize;
+      pinned.hidden = button.dataset.miniSize === "normal";
+      sizes.forEach((size) => size.setAttribute("aria-pressed", String(size === button)));
+    }));
+
+    const target = document.getElementById("monitor-target");
+    const displays = document.querySelectorAll("[data-monitor]");
+    displays.forEach((button) => button.addEventListener("click", () => {
+      target.textContent = button.dataset.monitor;
+      displays.forEach((display) => {
+        const selected = display === button;
+        display.setAttribute("aria-pressed", String(selected));
+        display.querySelector("small").textContent = selected ? display.dataset.monitor : display.dataset.native;
+      });
+    }));
   }
 
   function wireFannedShowcase() {
@@ -562,6 +651,7 @@
   });
 
   wireCompareSlider();
+  wireWorkspacePreviews();
   wireFrameHoldPreview();
   wireFannedShowcase();
   wireDownloadToast();
@@ -570,5 +660,5 @@
   wireCopyButtons();
   wireReveal();
   applyLanguage(currentLang);
-  hydrateLatestRelease();
+  hydrateRelease();
 })();

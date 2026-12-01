@@ -451,7 +451,67 @@ body.is-scrolled .nav-dl {
   color: var(--text-3);
 }
 
-/* NEW v1.3.0: Introducing Frame Hold Section */
+/* Workspace feature previews */
+.workspace-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 5vw, 62px);
+  align-items: center;
+  padding: clamp(18px, 4vw, 42px);
+}
+.workspace-feature h2 { margin: 0 0 12px; line-height: 1.1; font-size: clamp(26px, 4vw, 42px); }
+.workspace-feature p { margin: 0 0 12px; }
+.workspace-feature .workspace-label { color: #A8C5E5; font-size: 13px; }
+.workspace-demo p:last-child { margin-bottom: 0; }
+.mini-stage, .monitor-stage {
+  background-color: #0D1014;
+  border: 1px solid #293440;
+  border-radius: 12px;
+  min-height: 188px;
+  position: relative;
+}
+.mini-desktop, .mini-window {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #617F9D;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.mini-desktop { inset: 20px 20% 20px 16px; background: #151B22; }
+.mini-window { right: 16px; bottom: 16px; width: 78%; height: 80%; border-color: #A8C5E5; background: #293440; transition: width 220ms ease, height 220ms ease; }
+.mini-stage[data-size="normal"] .mini-desktop { visibility: hidden; }
+.mini-window strong { color: #EAF3FC; }
+.mini-stage[data-size="small"] .mini-window { width: 45%; height: 40%; }
+.mini-stage[data-size="medium"] .mini-window { width: 54%; height: 49%; }
+.mini-stage[data-size="large"] .mini-window { width: 65%; height: 59%; }
+.workspace-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.workspace-controls .btn { min-height: 44px; }
+.monitor-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; }
+.monitor-screen {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-height: 106px;
+  padding: 8px;
+  border: 1px solid #617F9D;
+  border-radius: 8px;
+  background: #151B22;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.monitor-screen small { font-size: 11px; }
+.monitor-screen[aria-pressed="true"], .workspace-controls [aria-pressed="true"] { border-color: #A8C5E5; background: #293440; color: #EAF3FC; }
+.workspace-feature .workspace-target { margin: 12px 0; font-size: 13px; }
+@media (max-width: 740px) { .workspace-feature { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .mini-window { transition: none; } }
+
+/* v1.3.0 Frame Hold Section */
 .fh-shell {
   background: linear-gradient(180deg, rgba(168, 197, 229, 0.05), rgba(23, 27, 34, 0.96) 24%);
   border: 1px solid var(--border-soft);
@@ -861,13 +921,12 @@ body.is-scrolled .nav-dl {
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.62);
   cursor: pointer;
   transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, border-color 240ms ease, filter 260ms ease;
-  width: min(860px, 78vw);
+  width: min(860px, 70vw);
 }
 
 .fan-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 1160 / 840;
   object-fit: contain;
   height: auto;
   border-radius: 10px;
@@ -1166,6 +1225,7 @@ body.is-scrolled .float-bar {
   display: flex;
   align-items: center;
   gap: 11px;
+  min-width: 0;
 }
 .float-brand strong { display: block; font-size: 0.9rem; line-height: 1.2; }
 .float-brand > div > span { display: block; font-size: 0.74rem; color: var(--text-3); white-space: nowrap; }
@@ -1325,9 +1385,9 @@ body.is-scrolled .float-bar {
 @media (max-width: 860px) {
   .fh-grid { grid-template-columns: 1fr; gap: 26px; }
   .fh-shell { padding: 24px 20px; }
-  .verify-grid { grid-template-columns: 1fr; }
+  .verify-grid { grid-template-columns: minmax(0, 1fr); }
   .specs-row { grid-template-columns: 1fr; gap: 28px; }
-  .fan-card { width: min(680px, 84vw); }
+  .fan-card { width: min(680px, 82vw); }
   .fan-card.is-prev { transform: translateX(-16%) scale(0.86); }
   .fan-card.is-next { transform: translateX(16%) scale(0.86); }
 }
@@ -1342,4 +1402,5 @@ body.is-scrolled .float-bar {
   .fan-card { width: 100%; padding: 6px; }
   .fan-card.is-prev, .fan-card.is-next { opacity: 0; pointer-events: none; transform: scale(0.96); }
   .fan-card.is-focused { transform: none; opacity: 1; }
+  .float-brand > div > span { white-space: normal; }
 }
