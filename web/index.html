@@ -16,7 +16,7 @@
   <meta name="twitter:title" content="PT ViewScale v1.4.0 — Obsidian Edition" />
   <meta name="twitter:description" content="More control. More freedom. The Workspace Update adds Mini Mode, Monitor Picker and refined Obsidian Settings." />
   <meta name="twitter:image" content="https://pt-viewscale.vercel.app/assets/og-image.png?v=1.4.0" />
-  <meta name="theme-color" content="#0C0E11" />
+  <meta name="theme-color" content="#0D1014" />
   <link rel="canonical" href="https://pt-viewscale.vercel.app/" />
   <link rel="icon" type="image/svg+xml" href="./logo.svg?v=1.4.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,22 +85,43 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero V3: Japanese Eyebrow + Geist Bold / Instrument Serif Italic + Animated Viewport Motif -->
+    <!-- Hero: Obsidian Mountain Backdrop + Nested 16:9 / 21:9 / 32:9 Viewport Frames -->
     <section class="hero reveal" id="hero-section">
-      <svg class="hero-motif" viewBox="0 0 1200 560" fill="none" aria-hidden="true">
-        <g transform="translate(600 280) rotate(-6) translate(-600 -280)">
-          <rect class="motif-rect r1" x="72" y="34" width="1056" height="492" rx="24" stroke="url(#motifStroke)" stroke-opacity="0.24" stroke-width="1.2" />
-          <rect class="motif-rect r2" x="164" y="84" width="872" height="392" rx="18" stroke="url(#motifStroke)" stroke-opacity="0.2" stroke-width="1.2" />
-          <rect class="motif-rect r3" x="262" y="138" width="676" height="284" rx="14" stroke="url(#motifStroke)" stroke-opacity="0.16" stroke-width="1.2" />
-          <rect class="motif-rect r4" x="366" y="194" width="468" height="172" rx="10" stroke="url(#motifStroke)" stroke-opacity="0.12" stroke-width="1" />
-        </g>
+      <div class="obsidian-backdrop hero-backdrop" aria-hidden="true">
+        <svg class="obsidian-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
+          <defs>
+            <linearGradient id="heroMtnFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#182B3C" stop-opacity="0.82" />
+              <stop offset="100%" stop-color="#10151C" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="heroMtnMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#222E3B" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#0D1014" stop-opacity="0.98" />
+            </linearGradient>
+            <linearGradient id="heroMtnFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0D1014" stop-opacity="0" />
+              <stop offset="68%" stop-color="#0D1014" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0D1014" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <path d="M0 310 L130 215 L255 268 L410 148 L565 245 L720 128 L885 238 L1045 156 L1210 252 L1345 188 L1440 235 L1440 420 L0 420 Z" fill="url(#heroMtnFar)" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
+          <path d="M0 345 L175 255 L330 312 L505 205 L675 298 L845 212 L1015 302 L1195 222 L1355 292 L1440 265 L1440 420 L0 420 Z" fill="url(#heroMtnMid)" stroke="#7594B7" stroke-opacity="0.16" stroke-width="1" />
+          <path d="M0 378 L210 318 L430 362 L640 296 L860 356 L1090 308 L1295 358 L1440 332 L1440 420 L0 420 Z" fill="#10151C" />
+          <rect y="220" width="1440" height="200" fill="url(#heroMtnFade)" />
+        </svg>
+      </div>
+
+      <svg class="hero-motif" viewBox="0 0 1440 560" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="motifStroke" x1="72" y1="34" x2="1128" y2="526" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#A8C5E5" />
-            <stop offset="0.5" stop-color="#303945" />
-            <stop offset="1" stop-color="#A8C5E5" stop-opacity="0.28" />
+          <linearGradient id="motifStroke" x1="80" y1="37" x2="1360" y2="523" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#A8C5E5" stop-opacity="0.75" />
+            <stop offset="0.5" stop-color="#394553" stop-opacity="0.55" />
+            <stop offset="1" stop-color="#A8C5E5" stop-opacity="0.45" />
           </linearGradient>
         </defs>
+        <rect class="motif-rect r1" x="288" y="37" width="864" height="486" rx="18" stroke="url(#motifStroke)" stroke-opacity="0.22" stroke-width="1.1" />
+        <rect class="motif-rect r2" x="195" y="55" width="1050" height="450" rx="16" stroke="url(#motifStroke)" stroke-opacity="0.26" stroke-width="1.2" />
+        <rect class="motif-rect r3" x="80" y="100" width="1280" height="360" rx="14" stroke="url(#motifStroke)" stroke-opacity="0.3" stroke-width="1.25" />
       </svg>
 
       <div class="hero-inner">
@@ -283,7 +304,27 @@
 
     <!-- Interactive 3-Window App Showcase -->
     <section id="showcase" class="section reveal">
-      <p class="showcase-lead" data-i18n="showcase.lead">Khám phá giao diện thực tế.</p>
+      <div class="obsidian-backdrop showcase-backdrop" aria-hidden="true">
+        <svg class="obsidian-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
+          <defs>
+            <linearGradient id="scMtnFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0D1014" stop-opacity="0" />
+              <stop offset="72%" stop-color="#0D1014" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#0D1014" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <path d="M0 320 L160 225 L310 280 L480 165 L650 255 L820 150 L990 248 L1160 175 L1320 260 L1440 215 L1440 420 L0 420 Z" fill="#182B3C" fill-opacity="0.55" stroke="#A8C5E5" stroke-opacity="0.1" stroke-width="1" />
+          <path d="M0 355 L210 275 L410 325 L610 230 L810 315 L1020 235 L1230 310 L1440 270 L1440 420 L0 420 Z" fill="#222E3B" fill-opacity="0.62" />
+          <path d="M0 385 L260 335 L520 372 L780 320 L1040 368 L1280 330 L1440 355 L1440 420 L0 420 Z" fill="#10151C" />
+          <rect y="230" width="1440" height="190" fill="url(#scMtnFade)" />
+        </svg>
+      </div>
+
+      <div class="showcase-header">
+        <h2 class="showcase-headline" data-i18n="showcase.title">Thiết kế để làm chủ.</h2>
+        <p class="showcase-lead" data-i18n="showcase.lead">Khám phá giao diện PT ViewScale thực tế.</p>
+      </div>
+
       <div class="showcase-tabs" role="tablist" aria-label="Các tab của PT ViewScale" data-i18n-aria="aria.showcaseTabs">
         <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="0">Play Together</button>
         <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="1">Valorant</button>
@@ -312,7 +353,6 @@
       </div>
 
       <div class="showcase-footer">
-        <h2 class="showcase-headline" data-i18n="showcase.title">Một công cụ. Ba khả năng.</h2>
         <p class="showcase-sub">Play Together · Valorant · <span data-i18n="showcase.custom">Game khác</span></p>
         <p class="showcase-hint mono" data-i18n="showcase.hint">Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab</p>
         <div class="hotkey-strip">
@@ -327,31 +367,68 @@
       </div>
     </section>
 
-    <!-- Technical Capabilities (Compact 6-card grid) -->
+    <!-- Technical Capabilities (Compact 6-card bento grid) -->
     <section id="specs" class="section reveal">
       <div class="specs-shell">
         <div class="specs-grid">
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <path d="M8 12H5m0 0 2-2m-2 2 2 2M16 12h3m0 0-2-2m2 2-2 2" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">64:9</div>
             <div class="spec-card-lbl" data-i18n="spec.ultra">Siêu rộng không viền</div>
           </div>
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M9 5v14M15 5v14" stroke-dasharray="2 2" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">4:3</div>
             <div class="spec-card-lbl" data-i18n="spec.stretch">Kéo giãn thực</div>
           </div>
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">15s</div>
             <div class="spec-card-lbl" data-i18n="spec.rollback">Tự động hoàn tác hiển thị</div>
           </div>
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">MIT</div>
             <div class="spec-card-lbl" data-i18n="spec.oss">Mã nguồn mở</div>
           </div>
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">Windows x64</div>
             <div class="spec-card-lbl" data-i18n="spec.portable">Chạy trực tiếp không cần cài</div>
           </div>
           <div class="spec-card">
+            <span class="spec-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+              </svg>
+            </span>
             <div class="spec-card-val mono">VI / EN</div>
             <div class="spec-card-lbl" data-i18n="spec.bilingual">Giao diện song ngữ</div>
           </div>
@@ -583,6 +660,26 @@
     <!-- Final Download CTA -->
     <section id="final-cta" class="section">
       <div class="final-cta-shell">
+        <div class="obsidian-backdrop final-cta-backdrop" aria-hidden="true">
+          <svg class="obsidian-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
+            <defs>
+              <linearGradient id="ctaMtnFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10151C" stop-opacity="0" />
+                <stop offset="75%" stop-color="#10151C" stop-opacity="0.78" />
+                <stop offset="100%" stop-color="#10151C" stop-opacity="1" />
+              </linearGradient>
+            </defs>
+            <path d="M0 315 L145 220 L290 275 L460 155 L630 250 L790 140 L960 242 L1130 168 L1295 255 L1440 205 L1440 420 L0 420 Z" fill="#182B3C" fill-opacity="0.68" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
+            <path d="M0 350 L195 268 L385 320 L580 220 L775 308 L980 228 L1185 305 L1360 260 L1440 285 L1440 420 L0 420 Z" fill="#222E3B" fill-opacity="0.76" stroke="#7594B7" stroke-opacity="0.14" stroke-width="1" />
+            <path d="M0 382 L240 330 L490 368 L740 312 L990 362 L1240 322 L1440 350 L1440 420 L0 420 Z" fill="#10151C" />
+            <rect y="240" width="1440" height="180" fill="url(#ctaMtnFade)" />
+          </svg>
+          <svg class="final-cta-frames" viewBox="0 0 1200 420" fill="none">
+            <rect x="240" y="30" width="720" height="360" rx="16" stroke="#A8C5E5" stroke-opacity="0.12" stroke-width="1" />
+            <rect x="150" y="52" width="900" height="316" rx="14" stroke="#A8C5E5" stroke-opacity="0.15" stroke-width="1" />
+            <rect x="60" y="84" width="1080" height="252" rx="12" stroke="#A8C5E5" stroke-opacity="0.18" stroke-width="1" />
+          </svg>
+        </div>
         <div class="final-cta-inner">
           <img class="final-cta-logo" src="./logo.svg?v=1.4.0" alt="" width="44" height="44" />
           <p class="final-cta-jp mono">視野を広げる。</p>

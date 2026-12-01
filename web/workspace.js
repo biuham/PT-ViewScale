@@ -41,6 +41,11 @@
     editor: ["Ghi chú dự án", "Project Notes"],
     files: ["Tệp dự án", "Project Files"],
     notes: ["Ghi chú công việc", "Work Notes"],
+    assets: ["Tài nguyên game", "Game Assets"], design: ["Thiết kế", "Design"], references: ["Tham khảo", "References"],
+    overview: ["Tổng quan", "Overview"], checklist: ["Việc cần làm", "Checklist"],
+    notesOutline: ["Lên dàn ý", "Outline the project"], notesAssets: ["Gom tài nguyên", "Collect assets"],
+    notesReview: ["Xem lại bố cục", "Review the layout"], notesExport: ["Xuất bản nháp", "Export the draft"],
+    start: ["Bắt đầu", "Start"], search: ["Tìm kiếm", "Search"],
     focusGame: ["Lấy tiêu điểm cửa sổ Play Together", "Focus the Play Together window"],
     miniControls: ["Kích thước cửa sổ Mini Mode", "Mini Mode window sizes"],
     small: ["Nhỏ", "Small"], medium: ["Vừa", "Medium"], large: ["Lớn", "Large"],
@@ -69,14 +74,15 @@
     ready: ["Sẵn sàng", "Ready"], holding: ["Đang giữ", "Holding"],
     playMotion: ["Bật chuyển động", "Play animation"], stopMotion: ["Tắt chuyển động", "Stop animation"],
     frameCaption: ["Cảnh minh họa tương tác, không phải cảnh quay trong game.", "Interactive illustration, not game footage."],
+    frameHotkey: ["Phím giữ / tiếp tục", "Hotkey (Hold / Resume)"],
     valTitle: ["Game của bạn.", "Your game."], valAccent: ["Màn hình bạn chọn.", "Your display."],
     valIntro: ["Chọn màn hình cho Valorant và mô phỏng True Stretched trên màn hình đó.", "Choose a display for Valorant and preview True Stretched on that display."],
-    displays: ["Chọn màn hình", "Choose a display"],
+    displays: ["Chọn màn hình", "Monitor selection"],
     displayNote: ["Chọn màn hình chơi game; màn hình còn lại giữ nguyên.", "Pick your gaming display; the other display stays unchanged."],
     monitor: ["Màn hình", "Monitor"],
-    valMode: ["Độ phân giải và tần số quét", "Resolution and refresh rate"],
+    valMode: ["Độ phân giải và tần số quét", "Resolution & refresh rate"],
     valModeNote: ["Chọn chế độ mục tiêu cho màn hình chơi game.", "Set the target mode for your gaming display."],
-    valRestore: ["Khôi phục chế độ gốc", "Restore original display mode"],
+    valRestore: ["Tự động khôi phục", "Automatic rollback"],
     valRestoreNote: ["Nếu không xác nhận trong 15 giây, chế độ hiển thị sẽ tự khôi phục.", "The display mode rolls back unless you confirm within 15 seconds."],
     gpu: ["GPU Scaling", "GPU Scaling"],
     gpuNote: ["Kéo giãn toàn màn hình tùy cấu hình GPU và màn hình được hỗ trợ.", "Full-screen stretch depends on your GPU scaling settings and supported display configuration."],
@@ -84,8 +90,14 @@
     selected: ["Đang chọn", "Selected"], applied: ["Đã áp dụng", "Applied"],
     current: ["Hiện tại", "Current"], target: ["Mục tiêu", "Target"],
     resolution: ["Độ phân giải", "Resolution"], refresh: ["Tần số quét", "Refresh"],
-    unchanged: ["Không đổi", "Unchanged"], session: ["Phiên đã áp dụng", "Applied Session"],
-    unaffected: ["Không bị ảnh hưởng", "Unaffected"],
+    unchanged: ["Không đổi", "Unchanged"],
+    displayConfig: ["Cấu hình màn hình", "Display Configuration"],
+    configSummary: ["Tóm tắt cấu hình", "Configuration Summary"],
+    rollback: ["Hoàn tác sau 15 giây", "15s rollback"],
+    selectedDisplay: ["Màn hình đã chọn", "Selected Display"],
+    currentResolution: ["Độ phân giải hiện tại", "Current Resolution"],
+    targetResolution: ["Độ phân giải mục tiêu", "Target Resolution"],
+    unaffected: ["Màn hình giữ nguyên", "Unaffected Display"],
     keep: ["Giữ chế độ mới", "Keep changes"],
     confirm: ["Xác nhận trong 15 giây để giữ chế độ mô phỏng.", "Confirm within 15 seconds to keep the simulated mode."],
     rolledBack: ["Đã tự khôi phục chế độ gốc.", "Original mode restored automatically."],
@@ -105,6 +117,7 @@
     width: ["Rộng", "Width"], height: ["Cao", "Height"],
     widthShort: ["R", "W"], heightShort: ["C", "H"],
     customControls: ["Kích thước đặt trước", "Dimension presets"],
+    presets: ["Đặt trước:", "Presets:"],
     sampleWindow: ["Ứng dụng mẫu", "Sample App"],
     customCaption: ["Mô phỏng kích thước và viền của một cửa sổ mẫu. Không thay đổi cửa sổ thật.", "Resize a sample window and preview its frame. No real window is changed."]
   };
@@ -123,7 +136,17 @@
     last: "M4 8a7 7 0 1 1 0 7M4 4v4h4m3-1v4l3 2",
     pinned: "M8 3h6l-1 5 3 3v2H6v-2l3-3z M11 13v6",
     "64:9": "M2 9h18v4H2z", "16:3": "M2 8h18v6H2z", "32:9": "M2 7h18v8H2z",
-    customDimensions: "M3 6h16v10H3z M8 11h6m-3-3v6"
+    customDimensions: "M3 6h16v10H3z M8 11h6m-3-3v6",
+    display: "M2 4h18v12H2z M7 19h8m-4-3v3",
+    speed: "M4 16a8 8 0 1 1 14 0z M11 14l4-5",
+    shield: "M11 2l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V5z M8 11l2 2 4-4",
+    chip: "M5 5h12v12H5z M8 8h6v6H8z M8 2v3m6-3v3M8 17v3m6-3v3M2 8h3m-3 6h3m12-6h3m-3 6h3",
+    key: "M2 5h18v12H2z M6 9h1m4 0h1m4 0h1M7 13h8",
+    borderless: "M8 3H3v5m11-5h5v5M3 14v5h5m11-5v5h-5",
+    folder: "M2 6h7l2 2h9v10H2z",
+    search: "M15 9a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm-1 4 5 5",
+    wifi: "M3 8a13 13 0 0 1 16 0M6 11a8 8 0 0 1 10 0m-7 3a3 3 0 0 1 4 0m-2 3h.01",
+    audio: "M3 9h4l4-4v12l-4-4H3z m11-1a4 4 0 0 0 0 6m2-8a7 7 0 0 1 0 10"
   };
   const miniSizes = { small: "480 × 270", medium: "640 × 360", large: "960 × 540", normal: "" };
   const positions = { topLeft: [0, 0], topRight: [100, 0], center: [50, 50], bottomLeft: [0, 100], bottomRight: [100, 100] };
@@ -134,6 +157,7 @@
   const nativeMode = "1920 × 1080";
   const nativeRefresh = { "01": "144", "02": "60" };
   const resolutions = ["1440 × 1080", "1280 × 960", "1280 × 1024"];
+  const displayAspect = { [nativeMode]: "16:9", [resolutions[0]]: "4:3", [resolutions[1]]: "4:3", [resolutions[2]]: "5:4" };
   const sizeText = ([width, height]) => `${width} × ${height}`;
   const label = (key) => `<span data-ws-text="${key}"></span>`;
   const icon = (path) => `<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -141,7 +165,7 @@
   const caption = (key) => `<p class="ws-caption" data-ws-text="${key}"></p>`;
   const combo = (key) => `<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>${key}</kbd>`;
   const chrome = (name) => `<span class="sc-titlebar"><span class="sc-game-title">${name}</span><span class="sc-window-controls" aria-hidden="true">− □ ×</span></span>`;
-  const taskbar = '<div class="sc-taskbar" aria-hidden="true"><span class="sc-win-icon"></span><span></span><span></span><span></span></div>';
+  const taskbar = `<div class="sc-taskbar" aria-hidden="true"><i class="sc-win-icon" data-ws-text="start"></i><div class="sc-task-search">${icon(icons.search)}${label("search")}</div><div class="sc-task-apps">${icon(icons.folder)}${icon(icons.display)}${icon(icons.playtogether)}</div><div class="sc-task-tray">${icon(icons.wifi)}${icon(icons.audio)}<time>10:42</time></div></div>`;
   const art = (mode = "still", content = "") => `<span class="sc-viewport" data-scene="${mode}">${content}</span>`;
   const tabs = (items, group) => `<div class="ws-tabs ws-${group}" role="tablist" data-ws-aria="${group}">
     ${items.map((key) => `<button type="button" role="tab" id="ws-tab-${key}" aria-controls="ws-panel-${key}" data-${group}="${key}"${group === "features" ? ' class="ws-feature-tab"' : ""}>
@@ -151,8 +175,9 @@
   const panelHead = (title, intro, accent) => `<div class="ws-panel-head">
     <h3>${label(title)}${accent ? ` <em data-ws-text="${accent}"></em>` : ""}</h3>
     <p class="ws-panel-desc" data-ws-text="${intro}"></p></div>`;
-  const meta = (points, note, extra = "") => `<div class="ws-meta-footer">${extra}
+  const meta = (points, note) => `<div class="ws-meta-footer">
     <dl class="ws-points">${points.map(([term, description]) => `<div><dt data-ws-text="${term}"></dt><dd data-ws-text="${description}"></dd></div>`).join("")}</dl>${caption(note)}</div>`;
+  const cards = (points) => `<dl class="ws-cards">${points.map(([term, description, graphic]) => `<div><dt>${icon(icons[graphic])}${label(term)}</dt><dd data-ws-text="${description}"></dd></div>`).join("")}</dl>`;
   const toolbar = (status, actions, attrs = 'class="ws-actions"') => `<div class="ws-toolbar"><div class="ws-status-cluster">${status}</div><div ${attrs}>${actions}</div></div>`;
   const canvas = (content) => `<div class="ws-canvas">${content}</div>`;
   const toggle = (id, checked = false) => `<span class="ws-toggle-switch"><input type="checkbox" id="${id}"${checked ? " checked" : ""}><span class="ws-toggle-track" aria-hidden="true"></span></span>`;
@@ -167,7 +192,7 @@
     if (!root || window.PTVWorkspace) return;
     const landscape = document.getElementById("sc-landscape");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const compact = matchMedia("(max-width: 859px)");
+    const compact = matchMedia("(max-width: 860px)");
     const state = {
       game: "playtogether", feature: "mini-mode", lang: "",
       mini: { size: "medium", position: positions.bottomRight, last: positions.bottomRight, magnetic: true },
@@ -181,7 +206,6 @@
       ${action("position", 'id="ws-position" aria-expanded="false" aria-controls="ws-snap-panel"', icon(icons.position))}
       <div id="ws-snap-panel" class="ws-snap-panel" role="group" aria-labelledby="ws-snap-title" hidden>
         <div class="ws-snap-head">${icon(icons.position)}<strong id="ws-snap-title" data-ws-text="smartSnap"></strong><button type="button" class="ws-snap-close" id="ws-snap-close" data-ws-aria="close">×</button></div>
-        <p class="ws-snap-sub" data-ws-text="position"></p>
         <div class="ws-snap-monitor"><div class="ws-snap-screen">
           ${Object.entries(positions).map(([key, [x, y]]) => action(key, `data-position="${key}"`, icon(`M2 4h18v14H2z M${4 + x * .1} ${6 + y * .07}h5v3h-5z`))).join("")}
         </div><div class="ws-snap-stand" aria-hidden="true"></div></div>
@@ -189,18 +213,20 @@
         <div class="ws-snap-magnetic"><label class="ws-toggle-row">${label("magnetic")}${toggle("ws-magnetic", true)}</label><p class="ws-snap-magnetic-desc" data-ws-text="magneticDesc"></p></div>
       </div></div>` : "";
     const wide = panelHead("wideTitle", "wideIntro") + canvas(`
-      <div class="ws-ratio-stage" data-motion><span class="ws-ratio-corner ws-corner-tl mono">${nativeMode}</span><div id="ws-ratio-view">${art("motion")}</div><span id="ws-ratio-mark" class="mono" role="status"></span></div>`) + toolbar(
-      `<a href="#compare" class="ws-compare">${label("compare")} <span aria-hidden="true">↗</span></a>`, `
-      ${Object.keys(ratios).map((ratio) => ratio === "customDimensions" ? action(ratio, `data-ratio="${ratio}"`, icon(icons[ratio])) : `<button type="button" class="ws-button" data-ratio="${ratio}">${icon(icons[ratio])}<span>${ratio}</span></button>`).join("")}
-      <div id="ws-wide-fields" hidden>${numberFields("wide", state.wide.custom)}</div>`, 'class="ws-actions" role="group" data-ws-aria="widePresets"')
+      <div class="ws-ratio-stage" data-motion><span class="ws-ratio-corner ws-corner-tl mono">${nativeMode}</span><div id="ws-ratio-view">${art("motion")}</div><span id="ws-ratio-mark" class="mono" role="status"></span></div>`) + `<div class="ws-toolbar">
+      <div class="ws-actions" role="group" data-ws-aria="widePresets">${Object.keys(ratios).map((ratio) => ratio === "customDimensions" ? action(ratio, `data-ratio="${ratio}"`, icon(icons[ratio])) : `<button type="button" class="ws-button" data-ratio="${ratio}">${icon(icons[ratio])}<span>${ratio}</span></button>`).join("")}</div>
+      <a href="#compare" class="ws-compare">${label("compare")} <span aria-hidden="true">↗</span></a>
+      <div id="ws-wide-fields" hidden>${numberFields("wide", state.wide.custom)}</div></div>`
       + meta([["widePresets", "widePresetsNote"], ["customDimensions", "wideCustomNote"]], "wideCaption");
 
     const mini = panelHead("miniTitle", "miniIntro", "miniAccent") + canvas(`
       <div class="sc-desktop ws-mini-stage" id="mini-stage" data-size="${state.mini.size}" data-motion${SMART_SNAP_ENABLED ? " data-snap-enabled" : ""}>
         <div class="sc-editor" aria-hidden="true">
           ${chrome(label("editor"))}
-          <div class="sc-editor-body"><div class="sc-sidebar"><b data-ws-text="files"></b><span></span><span></span><span></span><span></span></div>
-            <div class="sc-document"><b data-ws-text="notes"></b><span></span><span></span><span></span><div class="sc-editor-code"><span></span><span></span><span></span></div><span></span><span></span></div>
+          <div class="sc-editor-body"><div class="sc-sidebar"><b data-ws-text="files"></b><ul>${["notes", "assets", "design", "references"].map((key) => `<li>${icon(icons.folder)}${label(key)}</li>`).join("")}</ul></div>
+            <div class="sc-document"><b data-ws-text="notes"></b><div class="sc-notes-section" data-ws-text="overview"></div><span></span><span></span><span></span>
+              <div class="sc-notes-section" data-ws-text="checklist"></div><ul>${["notesOutline", "notesAssets", "notesReview", "notesExport"].map((key, index) => `<li><i${index < 2 ? ' class="is-checked"' : ""}></i>${label(key)}</li>`).join("")}</ul>
+              <div class="sc-editor-code"><span></span><span></span><span></span></div></div>
           </div>
         </div>${taskbar}
         <button type="button" class="sc-mini-window" data-ws-aria="focusGame">
@@ -208,48 +234,54 @@
         </button>
       </div>`) + toolbar(`<span class="ws-pill ws-pill-accent" id="mini-status" role="status">${icon(icons.pinned)}<span></span></span>
         <span class="ws-pill ws-pill-mono mono" id="mini-dimensions"></span><span class="ws-keycaps" data-ws-aria="miniHotkey">${combo("M")}</span><span class="ws-divider" aria-hidden="true"></span>`, `
-        ${Object.keys(miniSizes).filter((size) => size !== "normal").map((size) => action(size, `data-mini-size="${size}"`)).join("")}
-        ${smartSnap}${action("restore", 'data-mini-size="normal"', icon(icons.restore))}`, 'class="ws-actions ws-mini-actions" role="group" data-ws-aria="miniControls"')
+        ${Object.entries(miniSizes).filter(([, dimensions]) => dimensions).map(([size, dimensions]) => `<button type="button" class="ws-button" data-mini-size="${size}">${label(size)}<small class="mono">${dimensions}</small></button>`).join("")}
+        ${action("restore", 'data-mini-size="normal"', icon(icons.restore))}${smartSnap}`, 'class="ws-actions ws-mini-actions" role="group" data-ws-aria="miniControls"')
       + meta([["miniInput", "miniInputNote"], ["miniWindow", "miniWindowNote"]], "miniCaption");
 
-    const frame = panelHead("frameTitle", "frameIntro", "frameAccent") + canvas(`
+    const frame = panelHead("frameTitle", "frameIntro", "frameAccent") + `<div class="ws-frame-layout">
+      ${cards([["frameControl", "frameControlNote", "key"], ["frameRelease", "frameReleaseNote", "restore"], ["frameRecovery", "frameRecoveryNote", "shield"]])}` + canvas(`
       <div id="fh-preview" data-motion>
         <button type="button" class="sc-frame-window" id="fh-demo-window">
           ${chrome(label("playtogether"))}${art("motion", `<span class="sc-hold-overlay" hidden aria-hidden="true"><span class="sc-badge">Ⅱ ${label("holding")}</span></span>`)}
         </button>
-      </div>`) + toolbar(`<span class="ws-pill" id="fh-demo-status-text" role="status"></span><span class="ws-keycaps">${combo("R")} ${label("emergency")}</span>`, `
-        <button type="button" class="ws-button" id="fh-demo-toggle" aria-keyshortcuts="&#96;"><span></span> <kbd class="fh-keycap-face">&#96;</kbd></button>
+      </div>`) + `</div>` + toolbar(`<span class="ws-keycaps">${label("frameHotkey")} <kbd>&#96;</kbd></span><span class="ws-divider" aria-hidden="true"></span>`, `
+        <button type="button" class="ws-button" id="fh-demo-toggle" aria-keyshortcuts="&#96;"><span></span></button>
+        <span class="ws-pill" id="fh-demo-status-text" role="status"></span><span class="ws-divider" aria-hidden="true"></span>
+        <span class="ws-keycaps">${label("emergency")} ${combo("R")}</span>
         <button type="button" class="ws-button" id="fh-motion-opt-in" hidden></button>`)
-      + meta([["frameControl", "frameControlNote"], ["frameRelease", "frameReleaseNote"], ["frameRecovery", "frameRecoveryNote"]], "frameCaption");
+      + caption("frameCaption");
 
-    const valorant = panelHead("valTitle", "valIntro", "valAccent") + canvas(`
+    const valTiles = [["selected", "selectedDisplay", "display"], ["current", "currentResolution", "wide-view"], ["target", "targetResolution", "customDimensions"], ["refresh", "refresh", "speed"], ["unaffected", "unaffected", "display"]];
+    const valorant = `<div class="ws-intro-column">${panelHead("valTitle", "valIntro", "valAccent")}
+      ${cards([["displays", "displayNote", "display"], ["valMode", "valModeNote", "speed"], ["valRestore", "valRestoreNote", "restore"], ["gpu", "gpuNote", "chip"]])}</div><div class="ws-playground">` + canvas(`
       <div class="sc-displays" role="group" data-ws-aria="displays">
         ${Object.entries(displayNames).map(([id, name]) => `<button type="button" class="sc-monitor" data-monitor="${id}">
           <span class="sc-bezel">${art()}</span><span class="sc-stand" aria-hidden="true"></span>
-          <span class="sc-monitor-name"><span class="mono">${label("monitor")} ${id}</span> ${label(name)}</span><span class="sc-monitor-mode mono"></span>
+           <span class="sc-monitor-name"><span class="mono">${label("monitor")} ${id}</span> — ${label(name)}</span><span class="sc-monitor-mode mono"></span>
           <span class="sc-monitor-badges"><span class="sc-badge sc-selected" data-ws-text="selected"></span><span class="sc-badge sc-applied" data-ws-text="applied"></span><span class="sc-badge sc-unchanged" data-ws-text="unchanged"></span></span>
         </button>`).join("")}
-      </div>`) + toolbar(`<div id="ws-val-status"><span role="status"></span><span class="mono" role="timer" hidden></span></div>`, `
+       </div>`) + toolbar(`<strong class="ws-toolbar-label" data-ws-text="displayConfig"></strong>`, `
         <div class="ws-fields">${select("resolution", resolutions)}${select("refresh", ["144", "165", "240"].map((rate) => `${rate} Hz`))}</div>
         ${action("apply", 'id="sc-monitor-apply"')}${action("restore", 'id="sc-monitor-restore"')}${action("keep", 'id="ws-val-keep" hidden')}`)
-      + meta([["displays", "displayNote"], ["valMode", "valModeNote"], ["valRestore", "valRestoreNote"], ["gpu", "gpuNote"]], "monitorCaption", `
-        <dl class="ws-val-grid" aria-live="polite">
-          ${["selected", "current", "target", "refresh", "unaffected"].map((key) => `<div><dt${key === "unaffected" ? ' id="ws-val-context"' : ` data-ws-text="${key}"`}></dt><dd class="mono" id="ws-val-read-${key}"></dd></div>`).join("")}
-        </dl>`);
+       + `<section class="ws-val-summary"><header><h4 data-ws-text="configSummary"></h4><span class="ws-pill ws-rollback" data-ws-text="rollback"></span>
+           <div id="ws-val-status"><span role="status"></span><span class="mono" role="timer" hidden></span></div></header>
+         <dl class="ws-val-grid" aria-live="polite">
+           ${valTiles.map(([key, title, graphic]) => `<div><dt>${icon(icons[graphic])}${label(title)}</dt><dd><strong class="mono" id="ws-val-read-${key}"></strong><small id="ws-val-sub-${key}"></small></dd></div>`).join("")}
+         </dl></section>${caption("monitorCaption")}</div>`;
 
-    const custom = panelHead("customTitle", "customIntro", "customAccent") + canvas(`
+    const custom = `<div class="ws-intro-column">${panelHead("customTitle", "customIntro", "customAccent")}
+      ${cards([["windowSelector", "windowSelectorNote", "custom"], ["customDimensions", "dimensionsNote", "customDimensions"], ["borderless", "borderlessNote", "borderless"], ["displayMode", "displayModeNote", "speed"], ["restore", "customRestoreNote", "restore"]])}</div><div class="ws-playground">` + canvas(`
       <div class="sc-desktop ws-custom-stage" aria-hidden="true">
-        <div id="ws-custom-window">${chrome(label("sampleWindow"))}<div class="ws-sample-body"><span></span><div><i></i><i></i><i></i></div></div></div>
+        <div id="ws-custom-window">${chrome(label("sampleWindow"))}<div class="ws-sample-body"><span></span>${art()}</div></div>
         <div id="ws-custom-outline"><span class="sc-dimension-width mono"></span><span class="sc-dimension-height mono"></span></div>
-        ${taskbar}
-      </div>`) + toolbar(`<div class="ws-custom-readout" role="status"><span>${label("current")} <b class="mono" id="ws-custom-current"></b></span><span>${label("target")} <b class="mono" id="ws-custom-target"></b></span></div>`, `
-      <div class="ws-actions ws-custom-presets" role="group" data-ws-aria="customControls">
+      </div>`) + `<div class="ws-toolbar ws-custom-bar">
+       <div class="ws-actions ws-custom-presets" role="group" data-ws-aria="customControls">${label("presets")}
         ${dimensions.map((size, i) => `<button type="button" class="ws-button mono" data-custom-preset="${i}">${sizeText(size)}</button>`).join("")}</div>
       <form id="ws-custom-form" class="ws-actions">
         ${numberFields("custom", state.custom.target)}
         <label class="ws-toggle-row">${label("borderlessShort")}${toggle("ws-custom-borderless")}</label>
         <button type="submit" class="ws-button">${label("apply")}</button>${action("restore", 'id="ws-custom-restore"')}
-      </form>`) + meta([["windowSelector", "windowSelectorNote"], ["customDimensions", "dimensionsNote"], ["borderless", "borderlessNote"], ["displayMode", "displayModeNote"], ["restore", "customRestoreNote"]], "customCaption");
+       </form></div><div class="ws-custom-readout" role="status"><span>${label("current")} <b class="mono" id="ws-custom-current"></b></span><span>${label("target")} <b class="mono" id="ws-custom-target"></b></span></div>${caption("customCaption")}</div>`;
 
     root.setAttribute("aria-labelledby", "ws-heading");
     root.innerHTML = `<header class="ws-header">
@@ -416,7 +448,7 @@
 
     function renderValorant() {
       const { selected, resolution, refresh, applied } = state.valorant;
-      const displayName = (code) => `${code} · ${text(displayNames[code])}`;
+      const displayName = (code) => `${text("monitor")} ${code}`;
       const current = (code) => applied?.monitor === code ? [applied.resolution, applied.refresh] : [nativeMode, nativeRefresh[code]];
       all("[data-monitor]").forEach((button) => {
         const code = button.dataset.monitor;
@@ -435,12 +467,16 @@
       const [currentResolution, currentRefresh] = current(selected);
       const unchanged = (applied?.monitor ?? selected) === "01" ? "02" : "01";
       const readout = {
-        selected: displayName(selected), current: `${currentResolution} · ${currentRefresh} Hz`,
-        target: resolution, refresh: `${refresh} Hz`,
-        unaffected: applied ? `${displayName(applied.monitor)} · ${applied.resolution} · ${applied.refresh} Hz` : displayName(unchanged)
+        selected: [displayName(selected), text(displayNames[selected])],
+        current: [currentResolution, `(${displayAspect[currentResolution]}) · ${currentRefresh} Hz`],
+        target: [resolution, `(${displayAspect[resolution]})`],
+        refresh: [`${refresh} Hz`, text("target")],
+        unaffected: [displayName(unchanged), `${nativeMode} · ${nativeRefresh[unchanged]} Hz`]
       };
-      id("ws-val-context").textContent = text(applied ? "session" : "unaffected");
-      Object.entries(readout).forEach(([key, value]) => { id(`ws-val-read-${key}`).textContent = value; });
+      Object.entries(readout).forEach(([key, [value, sub]]) => {
+        id(`ws-val-read-${key}`).textContent = value;
+        id(`ws-val-sub-${key}`).textContent = sub;
+      });
       id("sc-monitor-apply").disabled = !!applied;
       id("sc-monitor-restore").disabled = !applied;
       keepButton.hidden = !applied?.pending;
@@ -467,12 +503,12 @@
 
     function drawCustomWindow(node, [width, height], scale) {
       node.style.setProperty("--window-width", `${100 * width * scale / 2560}%`);
-      node.style.setProperty("--window-height", `${100 * height * scale * 1.54 / 2560}%`);
+      node.style.setProperty("--window-height", `${100 * height * scale / 2560}cqw`);
     }
 
     function renderCustom() {
       const { current, target, borderless } = state.custom;
-      const scale = Math.min(.86, 2180 / Math.max(current[0], target[0]), 1170 / Math.max(current[1], target[1]));
+      const scale = Math.min(.86, 2180 / Math.max(current[0], target[0]), 820 / Math.max(current[1], target[1]));
       drawCustomWindow(id("ws-custom-window"), current, scale);
       drawCustomWindow(id("ws-custom-outline"), target, scale);
       id("ws-custom-window").toggleAttribute("data-borderless", borderless);
