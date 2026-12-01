@@ -1,19 +1,41 @@
 /* PT ViewScale v1.4.0 — Layout, Typography, Support, Final CTA & Footer Refinement */
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   padding-bottom: 0;
 }
 
 /* Balanced section rhythm & sticky-nav scroll offsets */
-.section {
-  padding: 40px 0;
-  scroll-margin-top: 88px;
-}
-
+.section,
+section[id],
+#features,
+#compare,
+#showcase,
+#specs,
+#verify,
 #quick-start,
 #faq,
 #final-cta {
   scroll-margin-top: 88px;
+}
+
+.section {
+  padding: 40px 0;
+}
+
+/* Allow #features workspace controls & Smart Snap popup to stack above .float-bar */
+main.container {
+  z-index: auto;
+}
+
+#features {
+  position: relative;
+  z-index: 30;
 }
 
 /* Unified Obsidian Feature Shell (#mini-mode, #frame-hold, #monitor-picker) */
@@ -96,6 +118,54 @@ html[lang="vi"] .fh-title-serif {
   flex-wrap: wrap;
   gap: 6px;
   font-size: 0.84rem;
+  color: var(--text-2);
+}
+
+/* Interface Showcase Subtitle */
+.showcase-lead {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--text-2);
+  letter-spacing: -0.01em;
+}
+
+/* Compact 6-card Technical Capabilities Grid (#specs) */
+#specs .specs-shell {
+  padding: clamp(16px, 2.4vw, 24px);
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.spec-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  min-width: 0;
+}
+
+.spec-card-val {
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.spec-card-lbl {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  line-height: 1.4;
   color: var(--text-2);
 }
 
@@ -504,8 +574,9 @@ html[lang="vi"] .final-cta-title .title-serif {
   text-align: center;
 }
 
-/* Floating Download Bar smooth hide/show */
+/* Floating Download Bar smooth hide/show (below #features workspace & .nav-wrap) */
 .float-bar {
+  z-index: 20;
   bottom: max(14px, env(safe-area-inset-bottom));
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
@@ -545,15 +616,38 @@ body.is-scrolled.float-bar-hidden .float-bar {
 }
 
 @media (max-width: 720px) {
-  .section {
-    padding: 26px 0;
-    scroll-margin-top: 76px;
-  }
-
+  .section,
+  section[id],
+  #features,
+  #compare,
+  #showcase,
+  #specs,
+  #verify,
   #quick-start,
   #faq,
   #final-cta {
     scroll-margin-top: 76px;
+  }
+
+  .section {
+    padding: 26px 0;
+  }
+
+  .specs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .spec-card {
+    padding: 16px 10px;
+  }
+
+  .spec-card-val {
+    font-size: clamp(1.02rem, 4.2vw, 1.35rem);
+  }
+
+  .spec-card-lbl {
+    font-size: 0.78rem;
   }
 
   .feature-shell {

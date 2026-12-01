@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./styles.css?v=1.4.0" />
   <link rel="stylesheet" href="./layout-refinement.css?v=1.4.0" />
   <link rel="stylesheet" href="./showcases.css?v=1.4.0" />
+  <link rel="stylesheet" href="./workspace.css?v=1.4.0" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,7 +60,7 @@
 
       <div class="nav-links">
         <a href="#compare" data-i18n="nav.compare">So sánh</a>
-        <a href="#mini-mode" data-i18n="nav.features">Tính năng</a>
+        <a href="#features" data-i18n="nav.features">Tính năng</a>
         <a href="#showcase" data-i18n="nav.app">Giao diện</a>
         <a href="#specs" data-i18n="nav.specs">Thông số</a>
         <a href="#verify" data-i18n="nav.verify">Xác minh</a>
@@ -103,7 +104,7 @@
       </svg>
 
       <div class="hero-inner">
-        <a class="hero-badge mono" href="#mini-mode">
+        <a class="hero-badge mono" href="#features">
           <span class="hero-badge-dot" aria-hidden="true"></span>
           <span data-i18n="hero.badge">MỚI TRONG v1.4.0 — BẢN CẬP NHẬT KHÔNG GIAN CHƠI GAME</span>
         </a>
@@ -254,201 +255,35 @@
       </div>
     </section>
 
-    <section id="mini-mode" class="section reveal">
-      <div class="feature-shell">
-        <div class="feature-grid">
-          <div class="fh-copy">
-            <p class="fh-eyebrow mono" data-i18n="mini.eyebrow">PLAY TOGETHER <span>·</span> MINI MODE</p>
-            <h2 class="fh-title">
-              <span class="fh-title-sans" data-i18n="mini.titleSans">Thu nhỏ cửa sổ.</span>
-              <span class="fh-title-serif" data-i18n="mini.titleSerif">Tương tác trực tiếp.</span>
-            </h2>
-            <p class="feature-desc" data-i18n="mini.desc">Thu nhỏ và ghim chính cửa sổ Play Together bên trên ứng dụng khác. Dùng chuột và bàn phím trực tiếp khi cửa sổ game có tiêu điểm.</p>
-            <p class="feature-hotkey-note"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> <span class="sep" aria-hidden="true">·</span> <span data-i18n="mini.hotkey">Bật hoặc khôi phục cửa sổ gốc</span></p>
-          </div>
-          <div class="workspace-demo">
-            <div class="sc-desktop" id="mini-stage" data-size="normal" data-motion>
-              <div class="sc-editor" aria-hidden="true">
-                <div class="sc-titlebar"><span data-sc-text="editor">Ghi chú dự án</span><span class="sc-window-controls">− □ ×</span></div>
-                <div class="sc-editor-body">
-                  <div class="sc-sidebar"><b data-sc-text="files">Tệp dự án</b><span></span><span></span><span></span></div>
-                  <div class="sc-document">
-                    <b data-sc-text="notes">Ghi chú công việc</b>
-                    <span></span><span></span><span></span><span></span><span></span>
-                    <div class="sc-editor-code"><span></span><span></span><span></span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="sc-taskbar" aria-hidden="true"><span class="sc-win-icon"></span><span></span><span></span><span></span></div>
-              <button type="button" class="sc-mini-window" data-sc-aria="focusGame">
-                <span class="sc-titlebar"><span class="sc-game-title">Play Together</span><span class="sc-window-controls" aria-hidden="true">− □ ×</span></span>
-                <span class="sc-viewport" data-scene="motion"><span class="sc-pointer" aria-hidden="true"></span></span>
-              </button>
-            </div>
-            <div class="sc-mini-readout" role="status"><span class="sc-badge" id="mini-status">CỬA SỔ BÌNH THƯỜNG</span> <span class="mono" id="mini-dimensions"></span></div>
-            <div class="workspace-controls" role="group" data-sc-aria="miniControls">
-              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="small" aria-pressed="false"><span data-sc-text="small">Nhỏ</span><small>480 × 270</small></button>
-              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="medium" aria-pressed="false"><span data-sc-text="medium">Vừa</span><small>640 × 360</small></button>
-              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="large" aria-pressed="false"><span data-sc-text="large">Lớn</span><small>960 × 540</small></button>
-              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="normal" aria-pressed="true" data-sc-text="restore">Khôi phục</button>
-            </div>
-            <p class="fh-demo-caption" data-sc-text="miniCaption">Mô phỏng tương tác. Chọn kích thước rồi bấm cửa sổ Play Together để minh họa trạng thái lấy tiêu điểm.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- v1.3.0 Frame Hold Section + Interactive Preview -->
-    <section id="frame-hold" class="section reveal">
-      <div class="fh-shell feature-shell">
-        <div class="fh-grid feature-grid">
-          <div class="fh-copy">
-            <p class="fh-eyebrow mono" data-i18n="fh.eyebrow">PLAY TOGETHER <span>·</span> FRAME HOLD <span>·</span> v1.3.0+</p>
-            <h2 class="fh-title">
-              <span class="fh-title-sans" data-i18n="fh.titleSans">Giữ khung hình.</span>
-              <span class="fh-title-serif" data-i18n="fh.titleSerif">Tiếp tục khi muốn.</span>
-            </h2>
-            <p class="feature-desc" data-i18n="fh.desc">
-              Giữ khung hình cục bộ của cửa sổ Play Together (Steam) và tiếp tục ngay chỉ với một phím tắt.
-            </p>
-
-            <div class="fh-trigger-row">
-              <button type="button" class="fh-keycap-btn" id="fh-demo-toggle" aria-pressed="false" aria-describedby="fh-demo-hint" data-sc-aria="frameToggle">
-                <span class="fh-keycap-face mono" aria-hidden="true">`</span>
-              </button>
-              <div class="fh-trigger-copy">
-                <span class="fh-trigger-label" id="fh-demo-hint" data-i18n="fh.keyPrompt">Nhấn phím <code>`</code> (dưới Esc) để giữ hoặc tiếp tục.</span>
-                <span class="fh-trigger-sub mono" data-i18n="fh.clickHint">Bấm vào phím hoặc cửa sổ bên phải để thử</span>
-              </div>
-            </div>
-
-            <div class="fh-highlights">
-              <div class="fh-hl">
-                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="6 4 20 12 6 20 6 4" />
-                </svg>
-                <div>
-                  <strong data-i18n="fh.hl1Title">One-key Control</strong>
-                  <span data-i18n="fh.hl1Desc">Giữ và tiếp tục bằng phím tắt tùy chỉnh.</span>
-                </div>
-              </div>
-              <div class="fh-hl">
-                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                  <polyline points="2 12 12 17 22 12" />
-                  <polyline points="2 17 12 22 22 17" />
-                </svg>
-                <div>
-                  <strong data-i18n="fh.hl2Title">Automatic Release</strong>
-                  <span data-i18n="fh.hl2Desc">Tự nhả khi chuyển ứng dụng, thu nhỏ hoặc đóng game.</span>
-                </div>
-              </div>
-              <div class="fh-hl">
-                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <polyline points="9 12 11 14 15 10" />
-                </svg>
-                <div>
-                  <strong data-i18n="fh.hl3Title">Independent Recovery</strong>
-                  <span data-i18n="fh.hl3Desc">Watchdog độc lập và Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>).</span>
-                </div>
-              </div>
-            </div>
-
-            <p class="fh-scope-note" data-i18n="fh.scopeNote">
-              Mặc định tắt. Chỉ khả dụng trên <strong>Play Together (Steam)</strong> ở chế độ cửa sổ có thanh tiêu đề hợp lệ.
-            </p>
-          </div>
-
-          <div class="fh-visual" id="fh-preview" data-motion>
-            <button type="button" class="sc-frame-window" id="fh-demo-window" aria-pressed="false" data-sc-aria="frameToggle">
-              <span class="sc-titlebar"><span class="sc-game-title">Play Together</span><span class="sc-window-controls" aria-hidden="true">− □ ×</span></span>
-              <span class="sc-viewport" data-scene="motion">
-                <span class="sc-hold-overlay" aria-hidden="true" hidden><span class="sc-badge"><span class="sc-pause-symbol">Ⅱ</span> <span data-sc-text="frameHeld">ĐANG GIỮ KHUNG HÌNH</span></span></span>
-              </span>
-            </button>
-            <div class="sc-frame-readout">
-              <span class="sc-badge" id="fh-demo-status-text" role="status">Sẵn sàng</span>
-              <span class="sc-frame-restore"><span data-sc-text="emergency">Khôi phục khẩn cấp</span> <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></span>
-              <button type="button" class="btn btn-ghost btn-sm" id="fh-motion-opt-in" hidden>Phát chuyển động</button>
-            </div>
-            <p class="fh-demo-caption" data-sc-text="frameCaption">Mô phỏng giữ và tiếp tục khung hình tại chỗ. Đây là cảnh minh họa, không phải cảnh quay trong game.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="monitor-picker" class="section reveal">
-      <div class="feature-shell">
-        <div class="feature-grid">
-          <div class="fh-copy">
-            <p class="fh-eyebrow mono" data-i18n="monitor.eyebrow">VALORANT <span>·</span> MONITOR PICKER</p>
-            <h2 class="fh-title">
-              <span class="fh-title-sans" data-i18n="monitor.titleSans">Game của bạn.</span>
-              <span class="fh-title-serif" data-i18n="monitor.titleSerif">Màn hình bạn chọn.</span>
-            </h2>
-            <p class="feature-desc" data-i18n="monitor.desc">Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.</p>
-          </div>
-          <div class="workspace-demo">
-            <div class="sc-displays" role="group" data-sc-aria="displayControls">
-              <button type="button" class="sc-monitor" data-monitor="01" aria-pressed="true">
-                <span class="sc-bezel"><span class="sc-viewport" data-scene="still"></span></span>
-                <span class="sc-stand" aria-hidden="true"></span>
-                <span class="sc-monitor-name"><span class="mono">01</span> <span data-sc-text="gaming">Màn hình chơi game</span></span>
-                <span class="sc-monitor-mode mono">1920 × 1080 · 144 Hz</span>
-                <span class="sc-monitor-badges"><span class="sc-badge sc-selected" data-sc-text="selected">ĐANG CHỌN</span><span class="sc-badge sc-applied" data-sc-text="applied" hidden>ĐÃ ÁP DỤNG</span></span>
-              </button>
-              <button type="button" class="sc-monitor" data-monitor="02" aria-pressed="false">
-                <span class="sc-bezel"><span class="sc-viewport" data-scene="still"></span></span>
-                <span class="sc-stand" aria-hidden="true"></span>
-                <span class="sc-monitor-name"><span class="mono">02</span> <span data-sc-text="secondary">Màn hình phụ</span></span>
-                <span class="sc-monitor-mode mono">1920 × 1080 · 60 Hz</span>
-                <span class="sc-monitor-badges"><span class="sc-badge sc-selected" data-sc-text="selected" hidden>ĐANG CHỌN</span><span class="sc-badge sc-applied" data-sc-text="applied" hidden>ĐÃ ÁP DỤNG</span></span>
-              </button>
-            </div>
-            <dl class="sc-monitor-readout" aria-live="polite">
-              <div><dt data-sc-text="selectedDisplay">Màn hình đang chọn</dt><dd id="sc-display">01 · Màn hình chơi game</dd></div>
-              <div><dt data-sc-text="currentMode">Độ phân giải hiện tại</dt><dd id="sc-current" class="mono">1920 × 1080</dd></div>
-              <div><dt data-sc-text="targetMode">Độ phân giải mục tiêu</dt><dd id="sc-target" class="mono">1440 × 1080</dd></div>
-              <div><dt data-sc-text="refresh">Tần số quét</dt><dd id="sc-refresh" class="mono">144 Hz</dd></div>
-              <div><dt data-sc-text="unchangedDisplay">Màn hình không đổi</dt><dd id="sc-unchanged">02 · KHÔNG ĐỔI</dd></div>
-              <div><dt data-sc-text="activeDisplay">Phiên đã áp dụng</dt><dd id="sc-active">Không có</dd></div>
-            </dl>
-            <div class="workspace-controls" role="group" data-sc-aria="monitorActions">
-              <button type="button" class="btn btn-ghost btn-sm" id="sc-monitor-apply" data-sc-text="apply">Áp dụng</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="sc-monitor-restore" data-sc-text="restore" disabled>Khôi phục</button>
-            </div>
-            <p class="fh-demo-caption" data-sc-text="monitorCaption">Mô phỏng kéo giãn 4:3. Chỉ một màn hình thay đổi mỗi lần; áp dụng trên màn hình thật tùy cấu hình được hỗ trợ.</p>
-            <template id="sc-landscape">
-              <svg class="sc-landscape" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-                <circle cx="484" cy="84" r="34" fill="#F2E7CA" />
-                <path class="sc-layer sc-cloud-far" fill="var(--accent)" fill-opacity=".23" d="M45 106h184l-25-5h-67l-17-5H74z" />
-                <path class="sc-layer sc-cloud-near" fill="var(--accent)" fill-opacity=".30" d="M288 70h118l-19-6h-47l-14-6h-16z M440 123h121l-22-5h-32l-13-4h-30z" />
-                <path fill="#354962" d="M0 184 63 149l38 22 76-64 37 35 35-20 103 91 61-41 48 37 80-66 38 31 61-34v118H0z" />
-                <path fill="#25384D" d="M0 202l58-26 51 24 37-25 79-11 78 51 56-35 30 12 28-12 59 44 72-37 43 12 49-28v90H0z" />
-                <path fill="#1B2939" d="M0 221l63-18 67 30 73-16 42 20 93 6 53-21 48 10 53-16 39 11 109-24v59H0z" />
-                <path fill="#131F2D" d="M0 244l104 19 97-6 86 9 50-6 84 3 85-8 82 9 52-5v101H0z" />
-                <path fill="#0D1723" d="M0 327l120 8 193-11 163 14 164-12v34H0z" />
-                <path class="sc-layer sc-reflection" fill="none" stroke="#F2E7CA" stroke-width="2" stroke-linecap="round" d="M466 267h36m-52 8h66m-53 8h41m-60 7h76m-60 8h50m-38 12h22m-36 7h46m-30 9h15" />
-                <path class="sc-layer sc-water" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M-5 274h86m21 12h50m-57 26h154m-216 17h37m84 13h55m26-54h95m-43 40h86m-48-20h46m22 38h64m90-36h96m-125 18h70m-31-57h42m-28 76h40" />
-                <g class="sc-layer sc-boat-crossing">
-                  <g class="sc-layer sc-boat-bob">
-                    <path class="sc-layer sc-wake" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M122 297h46m-30 6h18m37-3h14" />
-                    <path fill="var(--accent)" d="M153 288h48l-9 8h-28z" />
-                    <path fill="#F2E7CA" d="M176 250v34h-22z" />
-                    <path fill="var(--accent)" d="M181 258l17 26h-17z" />
-                    <path stroke="#F2E7CA" stroke-width="1.5" d="M178 248v41" />
-                  </g>
-                </g>
-              </svg>
-            </template>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Interactive Workspace (Play Together · Valorant · Custom Game) -->
+    <section id="features" class="section reveal" data-workspace-root></section>
+    <template id="sc-landscape">
+      <svg class="sc-landscape" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <circle cx="484" cy="84" r="34" fill="#F2E7CA" />
+        <path class="sc-layer sc-cloud-far" fill="var(--accent)" fill-opacity=".23" d="M45 106h184l-25-5h-67l-17-5H74z" />
+        <path class="sc-layer sc-cloud-near" fill="var(--accent)" fill-opacity=".30" d="M288 70h118l-19-6h-47l-14-6h-16z M440 123h121l-22-5h-32l-13-4h-30z" />
+        <path fill="#354962" d="M0 184 63 149l38 22 76-64 37 35 35-20 103 91 61-41 48 37 80-66 38 31 61-34v118H0z" />
+        <path fill="#25384D" d="M0 202l58-26 51 24 37-25 79-11 78 51 56-35 30 12 28-12 59 44 72-37 43 12 49-28v90H0z" />
+        <path fill="#1B2939" d="M0 221l63-18 67 30 73-16 42 20 93 6 53-21 48 10 53-16 39 11 109-24v59H0z" />
+        <path fill="#131F2D" d="M0 244l104 19 97-6 86 9 50-6 84 3 85-8 82 9 52-5v101H0z" />
+        <path fill="#0D1723" d="M0 327l120 8 193-11 163 14 164-12v34H0z" />
+        <path class="sc-layer sc-reflection" fill="none" stroke="#F2E7CA" stroke-width="2" stroke-linecap="round" d="M466 267h36m-52 8h66m-53 8h41m-60 7h76m-60 8h50m-38 12h22m-36 7h46m-30 9h15" />
+        <path class="sc-layer sc-water" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M-5 274h86m21 12h50m-57 26h154m-216 17h37m84 13h55m26-54h95m-43 40h86m-48-20h46m22 38h64m90-36h96m-125 18h70m-31-57h42m-28 76h40" />
+        <g class="sc-layer sc-boat-crossing">
+          <g class="sc-layer sc-boat-bob">
+            <path class="sc-layer sc-wake" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M122 297h46m-30 6h18m37-3h14" />
+            <path fill="var(--accent)" d="M153 288h48l-9 8h-28z" />
+            <path fill="#F2E7CA" d="M176 250v34h-22z" />
+            <path fill="var(--accent)" d="M181 258l17 26h-17z" />
+            <path stroke="#F2E7CA" stroke-width="1.5" d="M178 248v41" />
+          </g>
+        </g>
+      </svg>
+    </template>
 
     <!-- Interactive 3-Window App Showcase -->
     <section id="showcase" class="section reveal">
+      <p class="showcase-lead" data-i18n="showcase.lead">Khám phá giao diện thực tế.</p>
       <div class="showcase-tabs" role="tablist" aria-label="Các tab của PT ViewScale" data-i18n-aria="aria.showcaseTabs">
         <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="0">Play Together</button>
         <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="1">Valorant</button>
@@ -492,77 +327,34 @@
       </div>
     </section>
 
-    <!-- Architectural Spec Strip (Big Numbers replacing wordy cards) -->
+    <!-- Technical Capabilities (Compact 6-card grid) -->
     <section id="specs" class="section reveal">
       <div class="specs-shell">
-        <div class="specs-row specs-top">
-          <div class="spec-item">
-            <div class="wireframe" aria-hidden="true">
-              <div class="wire-inner wire-64"></div>
-            </div>
-            <div class="spec-val mono">64:9</div>
-            <div class="spec-lbl" data-i18n="spec.ultra">Ultrawide Borderless</div>
+        <div class="specs-grid">
+          <div class="spec-card">
+            <div class="spec-card-val mono">64:9</div>
+            <div class="spec-card-lbl" data-i18n="spec.ultra">Siêu rộng không viền</div>
           </div>
-
-          <div class="spec-item">
-            <div class="wireframe" aria-hidden="true">
-              <div class="wire-inner wire-43"></div>
-            </div>
-            <div class="spec-val mono">4:3</div>
-            <div class="spec-lbl" data-i18n="spec.stretch">True Stretched</div>
+          <div class="spec-card">
+            <div class="spec-card-val mono">4:3</div>
+            <div class="spec-card-lbl" data-i18n="spec.stretch">Kéo giãn thực</div>
           </div>
-
-          <div class="spec-item">
-            <div class="wireframe" aria-hidden="true">
-              <div class="wire-inner wire-custom"></div>
-            </div>
-            <div class="spec-val mono">∞</div>
-            <div class="spec-lbl" data-i18n="spec.custom">Custom Profiles</div>
+          <div class="spec-card">
+            <div class="spec-card-val mono">15s</div>
+            <div class="spec-card-lbl" data-i18n="spec.rollback">Tự động hoàn tác hiển thị</div>
           </div>
-        </div>
-
-        <div class="specs-divider" aria-hidden="true"></div>
-
-        <div class="specs-row specs-bottom">
-          <div class="spec-item">
-            <div class="spec-val-sm mono">MIT</div>
-            <div class="spec-lbl" data-i18n="spec.oss">Open source · Native API</div>
+          <div class="spec-card">
+            <div class="spec-card-val mono">MIT</div>
+            <div class="spec-card-lbl" data-i18n="spec.oss">Mã nguồn mở</div>
           </div>
-
-          <div class="spec-item">
-            <div class="spec-val-sm mono">15s</div>
-            <div class="spec-lbl" data-i18n="spec.rollback">Auto Display Rollback</div>
+          <div class="spec-card">
+            <div class="spec-card-val mono">Windows x64</div>
+            <div class="spec-card-lbl" data-i18n="spec.portable">Chạy trực tiếp không cần cài</div>
           </div>
-
-          <div class="spec-item">
-            <div class="spec-val-sm mono">$0</div>
-            <div class="spec-lbl" data-i18n="spec.free">Free &amp; Portable</div>
+          <div class="spec-card">
+            <div class="spec-card-val mono">VI / EN</div>
+            <div class="spec-card-lbl" data-i18n="spec.bilingual">Giao diện song ngữ</div>
           </div>
-        </div>
-
-        <div class="specs-divider" aria-hidden="true"></div>
-
-        <div class="specs-row specs-bottom">
-          <div class="spec-item">
-            <div class="spec-val-sm mono">`</div>
-            <div class="spec-lbl" data-i18n="spec.frameHold">Frame Hold · One-key Control</div>
-          </div>
-
-          <div class="spec-item">
-            <div class="spec-val-sm mono" data-i18n="spec.autoVal">Tự động</div>
-            <div class="spec-lbl" data-i18n="spec.watchdog">Watchdog độc lập &amp; Tự nhả an toàn</div>
-          </div>
-
-          <div class="spec-item">
-            <div class="spec-val-sm mono">DPI</div>
-            <div class="spec-lbl" data-i18n="spec.adaptive">Tự căn bố cục theo DPI &amp; màn hình</div>
-          </div>
-        </div>
-        <div class="specs-divider" aria-hidden="true"></div>
-        <div class="specs-row specs-bottom">
-          <div class="spec-item"><div class="spec-val-sm mono">M</div><div class="spec-lbl">Mini Mode</div></div>
-          <div class="spec-item"><div class="spec-val-sm mono">01 / 02</div><div class="spec-lbl" data-i18n="spec.monitor">Chọn màn hình</div></div>
-          <div class="spec-item"><div class="spec-val-sm mono">VI / EN</div><div class="spec-lbl" data-i18n="spec.workspace">Cài đặt linh hoạt</div></div>
         </div>
       </div>
     </section>
@@ -875,7 +667,7 @@
           <div>
             <p class="footer-col-title mono" data-i18n="footer.colProduct">SẢN PHẨM</p>
             <ul class="footer-col-list">
-              <li><a href="#mini-mode" data-i18n="nav.features">Tính năng</a></li>
+              <li><a href="#features" data-i18n="nav.features">Tính năng</a></li>
               <li><a href="#showcase" data-i18n="nav.app">Giao diện</a></li>
               <li><a data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip" data-i18n="nav.download">Tải xuống</a></li>
             </ul>
@@ -906,7 +698,7 @@
   </footer>
 
   <script src="./app.js?v=1.4.0-i18n" defer></script>
-  <script src="./showcases.js?v=1.4.0" defer></script>
+  <script src="./workspace.js?v=1.4.0" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
