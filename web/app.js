@@ -51,7 +51,9 @@
       "compare.val43": "4:3 Kéo giãn",
       "compare.val43After": "SAU · 4:3 KÉO GIÃN",
       "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
-      "mini.title": "Thu nhỏ cửa sổ. Tương tác trực tiếp.",
+      "mini.eyebrow": "PLAY TOGETHER <span>·</span> MINI MODE",
+      "mini.titleSans": "Thu nhỏ cửa sổ.",
+      "mini.titleSerif": "Tương tác trực tiếp.",
       "mini.desc": "Thu nhỏ và ghim chính cửa sổ Play Together bên trên ứng dụng khác. Dùng chuột và bàn phím trực tiếp khi cửa sổ game có tiêu điểm.",
       "mini.hotkey": "Bật hoặc khôi phục cửa sổ gốc",
       "mini.otherApp": "Ứng dụng khác",
@@ -61,9 +63,10 @@
       "mini.large": "Lớn",
       "mini.restore": "Khôi phục",
       "mini.caption": "Minh họa tính năng tương tác — chuyển đổi giữa cửa sổ bình thường, Mini Mode và khôi phục.",
-      "fh.eyebrow": "TÍNH NĂNG MỚI <span>·</span> v1.3.0",
-      "fh.intro": "Giới thiệu",
-      "fh.slogan": "Giữ khung hình. Tiếp tục chỉ với một phím.",
+      "fh.eyebrow": "PLAY TOGETHER <span>·</span> FRAME HOLD <span>·</span> v1.3.0+",
+      "fh.titleSans": "Giữ khung hình.",
+      "fh.titleSerif": "Tiếp tục khi muốn.",
+      "fh.desc": "Giữ khung hình cục bộ của cửa sổ Play Together (Steam) và tiếp tục ngay chỉ với một phím tắt.",
       "fh.keyPrompt": "Nhấn phím <code>`</code> (dưới Esc) để giữ hoặc tiếp tục.",
       "fh.clickHint": "Bấm vào phím, cửa sổ bên phải hoặc nhấn ` trên bàn phím",
       "fh.hl1Title": "Điều khiển một phím",
@@ -81,8 +84,9 @@
       "fh.statusHolding": "Đang giữ khung hình",
       "fh.holdPill": "II Đang giữ khung hình",
       "fh.demoCaption": "Minh họa tính năng tương tác — mô phỏng cơ chế giữ/nhả cục bộ, không ghi hình từ game thực tế.",
-      "monitor.label": "Valorant · Chọn màn hình",
-      "monitor.title": "Chơi đúng màn hình bạn chọn.",
+      "monitor.eyebrow": "VALORANT <span>·</span> MONITOR PICKER",
+      "monitor.titleSans": "Game của bạn.",
+      "monitor.titleSerif": "Màn hình bạn chọn.",
       "monitor.desc": "Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.",
       "monitor.one": "Màn hình chơi game",
       "monitor.two": "Màn hình phụ",
@@ -123,10 +127,35 @@
       "toast.smartscreen": "Nếu Windows SmartScreen hiện lên → chọn <strong>More info</strong> → <strong>Run anyway</strong>",
       "toast.verify": "Xác minh SHA-256",
       "float.free": "Miễn phí",
+      "qs.title": "Bắt đầu trong 3 bước.",
+      "qs.tag": "3 BƯỚC",
+      "qs.s1Title": "Tải xuống &amp; giải nén",
+      "qs.s1Desc": "Tải tệp ZIP portable và giải nén vào một thư mục bất kỳ.",
+      "qs.s2Title": "Mở game của bạn",
+      "qs.s2Desc": "Mở Play Together, Valorant hoặc game khác rồi chạy <code>PTViewScale.exe</code>.",
+      "qs.s3Title": "Chọn chế độ phù hợp",
+      "qs.s3Desc": "Chọn tỷ lệ khung hình, Mini Mode, Frame Hold hoặc màn hình mục tiêu.",
+      "qs.hotkeysTitle": "Phím tắt mặc định",
+      "qs.hotkeysNote": "Đây là các phím tắt mặc định và có thể tùy chỉnh trong Cài đặt.",
+      "compat.title": "Tương thích &amp; Khôi phục",
+      "compat.win": "<strong>Windows x64:</strong> Tối ưu cho Windows 11 x64; bản ZIP mặc định chạy portable, không cần cài thêm runtime.",
+      "compat.windowed": "<strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.",
+      "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả khi thoát.",
+      "compat.limits": "<strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.",
+      "finalCta.sub": "Miễn phí. Mã nguồn mở. Portable.",
+      "finalCta.github": "Xem trên GitHub ↗",
+      "footer.desc": "Công cụ điều chỉnh khung hình, ghim cửa sổ và chọn màn hình chơi game mã nguồn mở cho Windows x64.",
+      "footer.colProduct": "SẢN PHẨM",
+      "footer.colResources": "TÀI NGUYÊN",
+      "footer.colOss": "MÃ NGUỒN MỞ",
+      "footer.quickStart": "Hướng dẫn nhanh",
+      "footer.changelog": "Nhật ký thay đổi",
       "footer.repo": "Mã nguồn",
       "footer.releases": "Bản phát hành",
       "footer.issues": "Báo lỗi",
-      "faq.title": "Hướng dẫn nhanh & FAQ",
+      "faq.title": "Câu hỏi thường gặp",
+      "faq.groupStart": "BẮT ĐẦU",
+      "faq.groupSafety": "AN TOÀN &amp; KHÔI PHỤC",
       "faq.q0": "Cách dùng nhanh trong 3 bước?",
       "faq.a0": "<strong>Khung hình:</strong> 1. Giải nén ZIP · 2. Mở game &amp; chạy <code>PTViewScale.exe</code> · 3. Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.<br /><strong>Frame Hold:</strong> 1. Mở Play Together Steam ở chế độ cửa sổ · 2. Bật <strong>Frame Hold</strong> · 3. Nhấn <code>`</code> để giữ hoặc tiếp tục khung hình.",
       "faq.qFhWhat": "Frame Hold là gì? Có tạm dừng máy chủ game không?",
@@ -193,7 +222,9 @@
       "compare.val43": "4:3 Stretched",
       "compare.val43After": "AFTER · 4:3 STRETCHED",
       "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
-      "mini.title": "Mini Mode. Real game. Full interaction.",
+      "mini.eyebrow": "PLAY TOGETHER <span>·</span> MINI MODE",
+      "mini.titleSans": "Small window.",
+      "mini.titleSerif": "Full interaction.",
       "mini.desc": "Resize the original Play Together window and pin it above another app. Use your mouse and keyboard directly when the game window has focus.",
       "mini.hotkey": "Toggle Mini Mode or restore the original window",
       "mini.otherApp": "Another app",
@@ -203,9 +234,10 @@
       "mini.large": "Large",
       "mini.restore": "Restore",
       "mini.caption": "Interactive Feature Preview — switch from Normal Window to Mini Mode and back.",
-      "fh.eyebrow": "NEW FEATURE <span>·</span> v1.3.0",
-      "fh.intro": "Introducing",
-      "fh.slogan": "Hold your view. Resume with a single key.",
+      "fh.eyebrow": "PLAY TOGETHER <span>·</span> FRAME HOLD <span>·</span> v1.3.0+",
+      "fh.titleSans": "Hold your view.",
+      "fh.titleSerif": "Resume anytime.",
+      "fh.desc": "Hold the local Play Together (Steam) window view and resume immediately with a single hotkey.",
       "fh.keyPrompt": "Press the <code>`</code> key (below Esc) to hold or resume.",
       "fh.clickHint": "Click the keycap, preview window, or press ` on your keyboard",
       "fh.hl1Title": "One-key Control",
@@ -223,8 +255,9 @@
       "fh.statusHolding": "Holding",
       "fh.holdPill": "II Holding",
       "fh.demoCaption": "Interactive Feature Preview — conceptual local hold/resume demo, not live game footage.",
-      "monitor.label": "Valorant · Monitor Picker",
-      "monitor.title": "Your game. Your display.",
+      "monitor.eyebrow": "VALORANT <span>·</span> MONITOR PICKER",
+      "monitor.titleSans": "Your game.",
+      "monitor.titleSerif": "Your display.",
       "monitor.desc": "Automatically detect the Valorant display or select it manually, then choose the resolution and refresh rate for that display.",
       "monitor.one": "Gaming Display",
       "monitor.two": "Secondary Display",
@@ -265,10 +298,35 @@
       "toast.smartscreen": "If Windows SmartScreen appears → click <strong>More info</strong> → <strong>Run anyway</strong>",
       "toast.verify": "Verify SHA-256",
       "float.free": "Free",
+      "qs.title": "Get started in 3 steps.",
+      "qs.tag": "3 STEPS",
+      "qs.s1Title": "Download &amp; extract",
+      "qs.s1Desc": "Download the portable ZIP archive and extract it to any folder.",
+      "qs.s2Title": "Open your game",
+      "qs.s2Desc": "Launch Play Together, Valorant, or another game, then run <code>PTViewScale.exe</code>.",
+      "qs.s3Title": "Choose your mode",
+      "qs.s3Desc": "Pick an aspect ratio, Mini Mode, Frame Hold, or your target display.",
+      "qs.hotkeysTitle": "Default hotkeys",
+      "qs.hotkeysNote": "These are default hotkeys and can be customized in Settings.",
+      "compat.title": "Compatibility &amp; Recovery",
+      "compat.win": "<strong>Windows x64:</strong> Built for Windows 11 x64; the default ZIP runs portable with no extra runtime required.",
+      "compat.windowed": "<strong>Windowed mode:</strong> Mini Mode and Frame Hold require Play Together (Steam) in windowed mode with a valid title bar.",
+      "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog.",
+      "compat.limits": "<strong>Known limits:</strong> Windows 10 and physical multi-monitor setups are not yet fully verified; no absolute anti-cheat guarantee is claimed.",
+      "finalCta.sub": "Free. Open source. Portable.",
+      "finalCta.github": "View on GitHub ↗",
+      "footer.desc": "Open-source viewport scaling, window pinning, and display selection utility for Windows x64.",
+      "footer.colProduct": "PRODUCT",
+      "footer.colResources": "RESOURCES",
+      "footer.colOss": "OPEN SOURCE",
+      "footer.quickStart": "Quick Start",
+      "footer.changelog": "Changelog",
       "footer.repo": "Repository",
       "footer.releases": "Releases",
-      "footer.issues": "Issues",
-      "faq.title": "Quick Start & FAQ",
+      "footer.issues": "Report an issue",
+      "faq.title": "Frequently Asked Questions",
+      "faq.groupStart": "GETTING STARTED",
+      "faq.groupSafety": "SAFETY &amp; RECOVERY",
       "faq.q0": "How to use in 3 steps?",
       "faq.a0": "<strong>Viewport:</strong> 1. Extract ZIP · 2. Open your game &amp; run <code>PTViewScale.exe</code> · 3. Pick a ratio or press <code>Ctrl+Alt+Z</code>.<br /><strong>Frame Hold:</strong> 1. Open Play Together Steam in windowed mode · 2. Enable <strong>Frame Hold</strong> · 3. Press <code>`</code> to hold or resume.",
       "faq.qFhWhat": "What is Frame Hold? Does it pause the game server?",
@@ -315,7 +373,6 @@
 
   let currentLang = resolveInitialLang();
   let currentRelease = { ...FALLBACK_RELEASE };
-  let isFrameHolding = false;
   let activeComparePreset = "pt32";
   let lastHashState = null;
   let syncLightboxRef = null;
@@ -384,6 +441,9 @@
     document.documentElement.lang = lang;
     try { localStorage.setItem("ptv_lang", lang); } catch (_) {}
 
+    const faqDetails = [...document.querySelectorAll("#faq details")];
+    const openStates = faqDetails.map((d) => d.open);
+
     const dict = I18N[lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
@@ -394,6 +454,8 @@
       if (dict[key]) el.setAttribute("aria-label", dict[key]);
     });
 
+    faqDetails.forEach((d, i) => { d.open = openStates[i]; });
+
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       const active = btn.getAttribute("data-lang") === lang;
       btn.classList.toggle("is-active", active);
@@ -403,59 +465,8 @@
     syncCompareLabel();
     syncShowcaseMedia(lang);
     renderDownloadsCount();
-    syncFrameHoldPreview();
     renderHashResult();
-  }
-
-  function syncFrameHoldPreview() {
-    const win = document.getElementById("fh-demo-window");
-    const btn = document.getElementById("fh-demo-toggle");
-    const status = document.getElementById("fh-demo-status");
-    const statusText = document.getElementById("fh-demo-status-text");
-    if (!win || !btn) return;
-
-    win.classList.toggle("is-holding", isFrameHolding);
-    win.setAttribute("aria-pressed", String(isFrameHolding));
-    btn.classList.toggle("is-holding", isFrameHolding);
-    btn.setAttribute("aria-pressed", String(isFrameHolding));
-
-    if (status) {
-      status.classList.toggle("is-holding", isFrameHolding);
-      status.classList.toggle("is-ready", !isFrameHolding);
-    }
-    if (statusText) {
-      statusText.textContent = I18N[currentLang][isFrameHolding ? "fh.statusHolding" : "fh.statusReady"];
-    }
-  }
-
-  function wireFrameHoldPreview() {
-    const win = document.getElementById("fh-demo-window");
-    const btn = document.getElementById("fh-demo-toggle");
-    if (!win || !btn) return;
-
-    const toggle = () => {
-      isFrameHolding = !isFrameHolding;
-      syncFrameHoldPreview();
-    };
-
-    btn.addEventListener("click", toggle);
-    win.addEventListener("click", toggle);
-    win.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "`" || e.ctrlKey || e.altKey || e.metaKey) return;
-      const t = e.target;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-      e.preventDefault();
-      toggle();
-    });
-
-    syncFrameHoldPreview();
+    document.dispatchEvent(new CustomEvent("ptv:langchange", { detail: { lang } }));
   }
 
   function renderDownloadsCount() {
@@ -547,28 +558,6 @@
         });
       });
     });
-  }
-
-  function wireWorkspacePreviews() {
-    const miniStage = document.getElementById("mini-stage");
-    const pinned = document.getElementById("mini-pinned");
-    const sizes = document.querySelectorAll("[data-mini-size]");
-    sizes.forEach((button) => button.addEventListener("click", () => {
-      miniStage.dataset.size = button.dataset.miniSize;
-      pinned.hidden = button.dataset.miniSize === "normal";
-      sizes.forEach((size) => size.setAttribute("aria-pressed", String(size === button)));
-    }));
-
-    const target = document.getElementById("monitor-target");
-    const displays = document.querySelectorAll("[data-monitor]");
-    displays.forEach((button) => button.addEventListener("click", () => {
-      target.textContent = button.dataset.monitor;
-      displays.forEach((display) => {
-        const selected = display === button;
-        display.setAttribute("aria-pressed", String(selected));
-        display.querySelector("small").textContent = selected ? display.dataset.monitor : display.dataset.native;
-      });
-    }));
   }
 
   function wireFannedShowcase() {
@@ -677,19 +666,45 @@
   }
 
   function wireFloatingBar() {
-    const hero = document.getElementById("hero-section");
+    const heroTarget = document.querySelector("#hero-section .hero-cta") || document.getElementById("hero-section");
+    const finalCta = document.getElementById("final-cta");
+    const lightbox = document.getElementById("lightbox");
     const bar = document.getElementById("float-bar");
-    if (!hero || !bar || !("IntersectionObserver" in window)) return;
+    if (!heroTarget || !bar || !("IntersectionObserver" in window)) return;
+
+    let heroVisible = true;
+    let finalCtaVisible = false;
+
+    const syncBar = () => {
+      const lightboxOpen = Boolean(lightbox && lightbox.open);
+      const pastHero = !heroVisible;
+      const showBar = pastHero && !finalCtaVisible && !lightboxOpen;
+      document.body.classList.toggle("is-scrolled", pastHero);
+      document.body.classList.toggle("float-bar-hidden", !showBar);
+      bar.setAttribute("aria-hidden", String(!showBar));
+      bar.inert = !showBar;
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
-        const pastHero = !entries[0].isIntersecting;
-        document.body.classList.toggle("is-scrolled", pastHero);
-        bar.setAttribute("aria-hidden", String(!pastHero));
-        bar.inert = !pastHero;
+        entries.forEach((entry) => {
+          if (entry.target === heroTarget) heroVisible = entry.isIntersecting;
+          if (entry.target === finalCta) finalCtaVisible = entry.isIntersecting;
+        });
+        syncBar();
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
-    io.observe(hero);
+
+    io.observe(heroTarget);
+    if (finalCta) io.observe(finalCta);
+
+    if (lightbox) {
+      lightbox.addEventListener("close", syncBar);
+      if ("MutationObserver" in window) {
+        new MutationObserver(syncBar).observe(lightbox, { attributes: true, attributeFilter: ["open"] });
+      }
+    }
   }
 
   async function verifyLocalFile(file) {
@@ -782,8 +797,6 @@
   });
 
   wireCompareSlider();
-  wireWorkspacePreviews();
-  wireFrameHoldPreview();
   wireFannedShowcase();
   wireDownloadToast();
   wireFloatingBar();
