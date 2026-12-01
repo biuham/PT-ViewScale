@@ -1111,7 +1111,17 @@
                                         </StackPanel>
                                     </Border>
                                 </Grid>
-                                <Border x:Name="FrameHoldCard" Style="{StaticResource CardPanel}" Padding="16,12"
+                                <Grid x:Name="PtUtilityRow">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="50*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="50*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                <Border x:Name="FrameHoldCard" Grid.Column="0" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
                                         AutomationProperties.AutomationId="FrameHoldCard">
                                     <Border.Resources>
                                         <ResourceDictionary Source="Themes/ObsidianTokens.xaml" />
@@ -1124,26 +1134,26 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <Border Width="32" Height="32" CornerRadius="16"
+                                            <Border Width="30" Height="30" CornerRadius="15"
                                                     Background="#1F2D3D" BorderBrush="#384759" BorderThickness="1"
-                                                    VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <Path Data="M 4,3 L 4,11 M 10,3 L 10,11"
                                                       Stroke="#A8C5E5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Width="14" Height="14" Stretch="Uniform"
+                                                      Width="13" Height="13" Stretch="Uniform"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <TextBlock x:Name="FrameHoldHeader" Text="Giữ khung hình"
-                                                               FontSize="16" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                               FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                                     <Border Background="#121821" BorderBrush="#2A3442" BorderThickness="1"
-                                                            CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                        <TextBlock x:Name="FrameHoldTargetPill" Text="Play Together · Steam"
-                                                                   FontSize="10.5" FontWeight="SemiBold" Foreground="#949CAD" />
+                                                            CornerRadius="10" Padding="7,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="FrameHoldTargetPill" Text="Steam"
+                                                                   FontSize="10" FontWeight="SemiBold" Foreground="#949CAD" />
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock x:Name="FrameHoldSubtitle" Foreground="{StaticResource SecondaryTextBrush}"
-                                                           FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                           FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <CheckBox x:Name="FrameHoldCardToggle" Grid.Column="2" VerticalAlignment="Center"
                                                       Style="{StaticResource ObsidianToggleSwitch}"
@@ -1152,7 +1162,7 @@
                                                       AutomationProperties.LabeledBy="{Binding ElementName=FrameHoldHeader}" />
                                         </Grid>
 
-                                        <Border Height="1" Background="#242B35" Margin="0,10,0,10" />
+                                        <Border Height="1" Background="#242B35" Margin="0,9,0,9" />
 
                                         <!-- 3-Column Horizontal Info Bar: Hotkey | Status | Emergency Restore -->
                                         <Grid x:Name="FrameHoldBodyGrid">
@@ -1171,46 +1181,138 @@
 
                                             <!-- Column 1: Hotkey -->
                                             <StackPanel x:Name="FrameHoldColHotkey" Grid.Column="0" Grid.Row="0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="FrameHoldKeyLabel" Style="{StaticResource SectionLabel}" Text="PHÍM TẮT" Margin="0,0,0,6" />
-                                                <StackPanel x:Name="FrameHoldKeycapPanel" Orientation="Horizontal" VerticalAlignment="Center" MinHeight="32" />
+                                                <TextBlock x:Name="FrameHoldKeyLabel" Style="{StaticResource SectionLabel}" Text="PHÍM TẮT" Margin="0,0,0,5" />
+                                                <StackPanel x:Name="FrameHoldKeycapPanel" Orientation="Horizontal" VerticalAlignment="Center" MinHeight="28" />
                                             </StackPanel>
 
-                                            <Border x:Name="FrameHoldDiv1" Grid.Column="1" Grid.Row="0" Width="1" Background="#242B35" Margin="14,2" />
+                                            <Border x:Name="FrameHoldDiv1" Grid.Column="1" Grid.Row="0" Width="1" Background="#242B35" Margin="10,2" />
 
                                             <!-- Column 2: Status -->
                                             <StackPanel x:Name="FrameHoldColStatus" Grid.Column="2" Grid.Row="0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="FrameHoldStatusLabel" Style="{StaticResource SectionLabel}" Text="TRẠNG THÁI" Margin="0,0,0,6" />
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" MinHeight="32">
-                                                    <Border x:Name="FrameHoldStatusIconBorder" Width="22" Height="22" CornerRadius="11"
+                                                <TextBlock x:Name="FrameHoldStatusLabel" Style="{StaticResource SectionLabel}" Text="TRẠNG THÁI" Margin="0,0,0,5" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" MinHeight="28">
+                                                    <Border x:Name="FrameHoldStatusIconBorder" Width="20" Height="20" CornerRadius="10"
                                                             Background="Transparent" BorderBrush="#949CAD" BorderThickness="1.5"
-                                                            VerticalAlignment="Center" Margin="0,0,8,0">
+                                                            VerticalAlignment="Center" Margin="0,0,6,0">
                                                         <Path x:Name="FrameHoldStatusIconPath" Data="M 4,7 L 10,7"
                                                               Stroke="#949CAD" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                              Width="11" Height="11" Stretch="Uniform"
+                                                              Width="10" Height="10" Stretch="Uniform"
                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock x:Name="FrameHoldStatus" FontSize="14" FontWeight="SemiBold"
+                                                        <TextBlock x:Name="FrameHoldStatus" FontSize="13" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    AutomationProperties.AutomationId="FrameHoldStatus"
                                                                    AutomationProperties.LiveSetting="Polite"
                                                                    ToolTipService.ShowDuration="10000" />
                                                         <TextBlock x:Name="FrameHoldResumeHint" Foreground="{StaticResource WarningBrush}"
-                                                                   Visibility="Collapsed" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                                                   Visibility="Collapsed" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </StackPanel>
 
-                                            <Border x:Name="FrameHoldDiv2" Grid.Column="3" Grid.Row="0" Width="1" Background="#242B35" Margin="14,2" />
+                                            <Border x:Name="FrameHoldDiv2" Grid.Column="3" Grid.Row="0" Width="1" Background="#242B35" Margin="10,2" />
 
                                             <!-- Column 3: Emergency Restore -->
                                             <StackPanel x:Name="FrameHoldColRestore" Grid.Column="4" Grid.Row="0" VerticalAlignment="Center">
-                                                <TextBlock x:Name="FrameHoldRestoreLabel" Style="{StaticResource SectionLabel}" Text="KHÔI PHỤC KHẨN CẤP" Margin="0,0,0,6" />
-                                                <StackPanel x:Name="FrameHoldRestoreKeycaps" Orientation="Horizontal" VerticalAlignment="Center" MinHeight="32" />
+                                                <TextBlock x:Name="FrameHoldRestoreLabel" Style="{StaticResource SectionLabel}" Text="KHÔI PHỤC KHẨN CẤP" Margin="0,0,0,5" />
+                                                <StackPanel x:Name="FrameHoldRestoreKeycaps" Orientation="Horizontal" VerticalAlignment="Center" MinHeight="28" />
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
+
+                                <!-- Track A: Mini View Card (Play Together Steam) -->
+                                <Border x:Name="MiniViewCard" Grid.Column="2" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
+                                        AutomationProperties.AutomationId="MiniViewCard">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="30" Height="30" CornerRadius="15"
+                                                    Background="#122726" BorderBrush="#265A54" BorderThickness="1"
+                                                    VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <Path Data="M 1.5,2.5 L 14.5,2.5 L 14.5,12.5 L 1.5,12.5 Z M 8,7 L 13,7 L 13,11 L 8,11 Z"
+                                                      Stroke="#5EEAD4" StrokeThickness="1.4" Fill="Transparent"
+                                                      Width="14" Height="12" Stretch="Uniform"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="MiniViewHeader" Text="Mini View"
+                                                               FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                    <Border x:Name="MiniViewStatusPill" Background="#121821" BorderBrush="#2A3442" BorderThickness="1"
+                                                            CornerRadius="10" Padding="7,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Ellipse x:Name="MiniViewStatusDot" Width="6" Height="6" Fill="#949CAD" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                            <TextBlock x:Name="MiniViewStatusText" Text="Sẵn sàng" FontSize="10" FontWeight="SemiBold" Foreground="#949CAD"
+                                                                       AutomationProperties.AutomationId="MiniViewStatusText" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock x:Name="MiniViewSubtitle" Foreground="#949CAD"
+                                                           Text="Cửa sổ nổi xem trực tiếp Play Together qua DWM."
+                                                           FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <Button x:Name="MiniViewToggleButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
+                                                    MinHeight="28" Padding="10,4" FontSize="11.5" VerticalAlignment="Center"
+                                                    AutomationProperties.AutomationId="MiniViewToggleButton"
+                                                    Content="Mở Mini View" Click="MiniViewToggleClick" />
+                                        </Grid>
+
+                                        <Border Height="1" Background="#242B35" Margin="0,9,0,9" />
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="MiniViewSizeLabel" Style="{StaticResource SectionLabel}" Text="KÍCH THƯỚC" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                <Button x:Name="MiniViewSizeSmall" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Margin="0,0,4,0" Content="Nhỏ" Tag="Small" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeSmall" />
+                                                <Button x:Name="MiniViewSizeMedium" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Margin="0,0,4,0" Content="Vừa" Tag="Medium" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeMedium" />
+                                                <Button x:Name="MiniViewSizeLarge" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Content="Lớn" Tag="Large" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeLarge" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="MiniViewOpacityLabel" Style="{StaticResource SectionLabel}" Text="ĐỘ MỜ" VerticalAlignment="Center" Margin="8,0,6,0" />
+                                                <Button x:Name="MiniViewOpacity50" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Margin="0,0,3,0" Content="50%" Tag="50" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity50" />
+                                                <Button x:Name="MiniViewOpacity75" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Margin="0,0,3,0" Content="75%" Tag="75" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity75" />
+                                                <Button x:Name="MiniViewOpacity100" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Content="100%" Tag="100" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity100" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <CheckBox x:Name="MiniViewAlwaysOnTopCheck" Style="{StaticResource DarkCheckBox}" IsChecked="True"
+                                                          Content="Luôn nổi" FontSize="11.5" Margin="0,0,12,0"
+                                                          AutomationProperties.AutomationId="MiniViewAlwaysOnTopCheck"
+                                                          Checked="MiniViewOptionChanged" Unchecked="MiniViewOptionChanged" />
+                                                <CheckBox x:Name="MiniViewClickThroughCheck" Style="{StaticResource DarkCheckBox}" IsChecked="False"
+                                                          Content="Xuyên chuột" FontSize="11.5" Margin="0,0,8,0"
+                                                          AutomationProperties.AutomationId="MiniViewClickThroughCheck"
+                                                          Checked="MiniViewOptionChanged" Unchecked="MiniViewOptionChanged" />
+                                            </WrapPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button x:Name="MiniViewReturnButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                        MinHeight="24" Padding="8,2" FontSize="11" Margin="0,0,6,0"
+                                                        AutomationProperties.AutomationId="MiniViewReturnButton"
+                                                        Content="Về game" Click="MiniViewReturnClick" />
+                                                <Border Background="#121720" BorderBrush="#364152" BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="MiniViewHotkeyChip" Text="Ctrl+Alt+M" FontSize="10.5" FontWeight="SemiBold" Foreground="#C5D1DE" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock x:Name="MiniViewHintText" Visibility="Collapsed" FontSize="11" Foreground="#F5B971" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                </Grid>
                             </StackPanel>
                         </TabItem>
 
@@ -1253,21 +1355,39 @@
 
                                 <Grid Margin="0,0,0,6">
                                     <TextBlock x:Name="ValMonitorHeader" Style="{StaticResource SectionLabel}"
-                                               Text="MÀN HÌNH ĐANG DÙNG" VerticalAlignment="Center" />
-                                    <Button x:Name="ScanDisplayButton" Style="{StaticResource SecondaryOutlineButton}"
-                                            HorizontalAlignment="Right"
-                                            AutomationProperties.AutomationId="ScanDisplay"
-                                            Content="Quét màn hình" Click="ScanDisplayClick" />
+                                               Text="CHỌN MÀN HÌNH" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <CheckBox x:Name="ValAutoDetectCheck" Style="{StaticResource DarkCheckBox}" IsChecked="True"
+                                                  Content="Tự nhận Valorant" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                  AutomationProperties.AutomationId="ValAutoDetectCheck"
+                                                  Checked="ValAutoDetectChanged" Unchecked="ValAutoDetectChanged" />
+                                        <Button x:Name="IdentifyMonitorsButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                MinHeight="24" Padding="8,2" FontSize="11" Margin="0,0,6,0"
+                                                AutomationProperties.AutomationId="IdentifyMonitorsButton"
+                                                Content="Nhận diện" Click="IdentifyMonitorsClick" />
+                                        <Button x:Name="ScanDisplayButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                MinHeight="24" Padding="8,2" FontSize="11"
+                                                AutomationProperties.AutomationId="ScanDisplay"
+                                                Content="Quét lại" Click="ScanDisplayClick" />
+                                    </StackPanel>
                                 </Grid>
                                 <ComboBox x:Name="ValMonitorCombo" Style="{StaticResource DarkComboBox}"
                                           DisplayMemberPath="Label" Visibility="Collapsed" Margin="0,0,0,8"
                                           AutomationProperties.AutomationId="ValMonitorCombo"
                                           AutomationProperties.Name="Chọn màn hình"
                                           SelectionChanged="ValMonitorChanged" />
-                                <TextBlock x:Name="ValMonitorInfo" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5"
+                                <StackPanel x:Name="ValMonitorCardsPanel" Margin="0,0,0,8"
+                                            AutomationProperties.AutomationId="ValMonitorCardsPanel" />
+                                <Border x:Name="ValMonitorWarningBanner" Visibility="Collapsed"
+                                        Background="#1C150A" BorderBrush="#F5B971" BorderThickness="1"
+                                        CornerRadius="7" Padding="9,6" Margin="0,0,0,8"
+                                        AutomationProperties.AutomationId="ValMonitorWarningBanner">
+                                    <TextBlock x:Name="ValMonitorWarningText" FontSize="11.5" Foreground="#FDE68A" TextWrapping="Wrap" />
+                                </Border>
+                                <TextBlock x:Name="ValMonitorInfo" FontSize="12" FontWeight="SemiBold" Foreground="#C5D1DE"
                                            Typography.NumeralAlignment="Tabular"
                                            AutomationProperties.AutomationId="ValMonitorInfo"
-                                           TextWrapping="Wrap" Margin="0,0,0,10" />
+                                           TextWrapping="Wrap" Margin="0,0,0,8" />
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -2085,6 +2205,26 @@
                                         <Button x:Name="ResetFrameHoldHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
                                                 HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,3" MinHeight="24"
                                                 AutomationProperties.AutomationId="ResetFrameHoldHotkey" Click="ResetFrameHoldHotkeyClick" />
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,13">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button x:Name="EditMiniViewHotkeyButton" DockPanel.Dock="Right" Style="{StaticResource HotkeyButton}"
+                                                    Click="EditMiniViewHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
+                                                    AutomationProperties.AutomationId="EditMiniViewHotkey"
+                                                    AutomationProperties.LabeledBy="{Binding ElementName=SettingsMiniViewKeyLabel}">
+                                                <StackPanel x:Name="MiniViewHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
+                                            </Button>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <TextBlock x:Name="SettingsMiniViewKeyLabel" Text="Phím tắt Mini View" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                <TextBlock x:Name="SettingsMiniViewKeyHint" Text="Bật hoặc tắt cửa sổ nổi Mini View cho Play Together" Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Button x:Name="ResetMiniViewHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,3" MinHeight="24"
+                                                Content="Đặt lại mặc định"
+                                                AutomationProperties.AutomationId="ResetMiniViewHotkey" Click="ResetMiniViewHotkeyClick" />
                                     </StackPanel>
                                 </Border>
                                 <Border x:Name="HotkeyWarningBanner" Visibility="Collapsed"

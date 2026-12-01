@@ -107,6 +107,7 @@ public partial class MainWindow
         RenderValProfiles();
         if (customWindows.Count == 0)
             PopulateCustomWindowCombo(applySavedSelection: false);
+        ApplyLanguageV14();
     }
 
     void RefreshFrameHoldStatus()
