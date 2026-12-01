@@ -260,18 +260,18 @@ static T Prop<T>(object obj, string name) => (T)obj.GetType().GetProperty(name)!
 
 var updateSvc = asm.GetType("PTViewScale.UpdateService", throwOnError: true)!;
 var checkUpdate = updateSvc.GetMethod("CheckForUpdatesAsync", BindingFlags.Public | BindingFlags.Static)!;
-Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.2.0");
-var tNew = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.1.0", System.Threading.CancellationToken.None])!;
+Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.4.0");
+var tNew = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.3.0", System.Threading.CancellationToken.None])!;
 tNew.GetAwaiter().GetResult();
 object updNew = tNew.GetType().GetProperty("Result")!.GetValue(tNew)!;
-if (!Prop<bool>(updNew, "Success") || !Prop<bool>(updNew, "UpdateAvailable") || Prop<string>(updNew, "LatestVersion") != "v1.2.0")
-    throw new Exception("UpdateService mock v1.2.0 check failed");
-Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.1.0");
-var tSame = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.1.0", System.Threading.CancellationToken.None])!;
+if (!Prop<bool>(updNew, "Success") || !Prop<bool>(updNew, "UpdateAvailable") || Prop<string>(updNew, "LatestVersion") != "v1.4.0")
+    throw new Exception("UpdateService mock v1.4.0 check failed");
+Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", "v1.3.0");
+var tSame = (System.Threading.Tasks.Task)checkUpdate.Invoke(null, ["1.3.0", System.Threading.CancellationToken.None])!;
 tSame.GetAwaiter().GetResult();
 object updSame = tSame.GetType().GetProperty("Result")!.GetValue(tSame)!;
 if (!Prop<bool>(updSame, "Success") || Prop<bool>(updSame, "UpdateAvailable"))
-    throw new Exception("UpdateService mock v1.1.0 check failed");
+    throw new Exception("UpdateService mock v1.3.0 check failed");
 Environment.SetEnvironmentVariable("PTVIEWSCALE_UPDATE_MOCK_TAG", null);
 
 // v1.1.0: GpuDiagnostics & CustomWindowScanner offline checks
@@ -402,7 +402,7 @@ try {
         $null -eq $panel.Element.FindFirst([Windows.Automation.TreeScope]::Descendants, $cond)
     } 'PtProfileChip_0 deleted'
 
-    $env:PTVIEWSCALE_UPDATE_MOCK_TAG = 'v1.2.0'
+    $env:PTVIEWSCALE_UPDATE_MOCK_TAG = 'v1.4.0'
     $env:PTVIEWSCALE_NO_EXPLORER = '1'
     Invoke-Button $panel 'SettingsButton'
     Invoke-Button $panel 'SettingsNavGeneral'
@@ -416,8 +416,8 @@ try {
     Invoke-Button $panel 'CheckUpdateButton'
     $updStatus = Wait-Until {
         $el = Find-Control $panel 'UtilityStatusText'
-        if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*1.2.0*') { $el.Current.Name }
-    } 'UtilityStatusText shows v1.2.0 update'
+        if (!$el.Current.IsOffscreen -and $el.Current.Name -like '*1.4.0*') { $el.Current.Name }
+    } 'UtilityStatusText shows v1.4.0 update'
     Invoke-Button $panel 'SettingsNavDiag'
     Invoke-Button $panel 'ExportDiagnosticsButton'
     $diagStatus = Wait-Until {

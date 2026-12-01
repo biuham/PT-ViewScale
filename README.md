@@ -39,9 +39,17 @@
 
 | Mode | What it does | Safety & Recovery |
 |---|---|---|
-| **Play Together** | Applies a centered borderless ultrawide viewport without touching desktop resolution. Auto-scales 3 presets (`64:9`, `16:3`, `32:9`) to your monitor width, plus custom `Width × Height` and live preview. | Snapshots original window style, rect, and placement; `--viewport-watchdog` restores the window on exit or crash. |
+| **Play Together** | Applies a centered borderless ultrawide viewport without touching desktop resolution (`64:9`, `16:3`, `32:9`, custom `Width × Height`, live preview). Includes **Frame Hold** (opt-in, default OFF) to hold and resume the windowed game frame with a single hotkey (default `` ` ``). | Snapshots original window style, rect, and placement; `--viewport-watchdog` and independent `--frame-hold-watchdog` automatically restore on exit, focus change, or crash. |
 | **Valorant** | Multi-monitor scan, `CDS_TEST`-verified `4:3` / `5:4` / `16:10` modes at highest `Hz`, temporary switch (no registry writes), and built-in **NVIDIA / AMD / Intel** GPU scaling guide. | 15-second confirm countdown with auto-revert, `--display-watchdog` crash rollback, and optional auto-restore on game exit. |
 | **Custom Game** | Lists running windows with automatic Admin/UIPI detection. Supports **Borderless Viewport** or **Display Resolution + Hz** with optional auto-restore on exit. | Strict 3-tab mutual exclusion (one active session at a time) and global emergency restore (`Ctrl+Alt+R`). |
+
+### New in v1.3.0 — Introducing Frame Hold
+
+- **One-Key Frame Hold (Play Together · Steam):** Hold and resume the game window frame with a single configurable hotkey (default `` ` `` — key below `Esc`, customizable in **Settings → Shortcuts**). Disabled by default.
+- **Windowed Mode Only:** Available exclusively when Play Together (Steam) is running in windowed mode with a standard title bar (not fullscreen or borderless). Frame Hold is a local window control and does not pause the game server.
+- **Automatic Release & Emergency Restore:** Automatically releases when switching applications (`Alt+Tab`), minimizing, or closing the game; also integrated with global **Emergency Restore** (`Ctrl+Alt+R`).
+- **Independent Recovery Watchdog:** Dedicated `--frame-hold-watchdog` process ensures clean release even if the UI terminates unexpectedly.
+- **Adaptive Startup Layout:** DPI-aware startup sizing fits the full Obsidian interface cleanly without clipping or scrolling, with backward-compatible window bounds persistence.
 
 ### Highlights
 
@@ -55,17 +63,18 @@
 
 ## Quick Start
 
-1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.2.0-win-x64.zip`** *(recommended, 66.2 MB portable ZIP)*, **`PTViewScale.exe`** *(direct portable EXE, no extraction)*, or **`PTViewScale-v1.2.0-win-x64-net10.zip`** *(0.35 MB, requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
+1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.3.0-win-x64.zip`** *(recommended, portable single-file ZIP with `PTViewScale.exe`, `README.md`, and `LICENSE`)* or **`PTViewScale-v1.3.0-win-x64-net10.zip`** *(requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
 2. *(Optional)* Verify the download against `SHA256SUMS.txt`:
    ```powershell
-   Get-FileHash .\PTViewScale-v1.2.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\PTViewScale-v1.3.0-win-x64.zip -Algorithm SHA256
    ```
-3. Run **`PTViewScale.exe`** (portable single-file executable — no .NET install needed).
+3. Extract and run **`PTViewScale.exe`** (portable single-file executable — no .NET install needed).
    > **SmartScreen notice:** Because this open-source release is unsigned, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
 
 ### Usage
 
-- **Play Together:** Open the game in Windowed mode → pick a preset or enter custom dimensions → click **Enable wide view** (or `Ctrl+Alt+Z`).
+- **Play Together (Viewport):** Open the game in Windowed mode → pick a preset or enter custom dimensions → click **Enable wide view** (or `Ctrl+Alt+Z`).
+- **Play Together (Frame Hold):** Keep Play Together (Steam) in Windowed mode with a title bar → turn on **Frame Hold** → press `` ` `` (or your custom hotkey) to hold or resume. Press `Ctrl+Alt+R` anytime for Emergency Restore.
 - **Valorant:** Pick monitor, resolution (`4:3` / `5:4`), and highest `Hz` → click **Apply** → confirm within 15 seconds.
 - **Custom Game:** Click **Rescan**, pick a running game window, choose **Borderless** or **Resolution + Hz**, and apply.
 

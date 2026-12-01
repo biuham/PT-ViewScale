@@ -2106,7 +2106,7 @@
                                     <Grid>
                                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                                             <TextBlock x:Name="SettingsCurrentVersionLabel" Text="Phiên bản hiện tại" FontSize="12" Foreground="#949CAD" />
-                                            <TextBlock x:Name="SettingsUpdatesVersionVal" Text="v1.2.0 · Obsidian Edition" FontSize="14.5" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,3,0,0" />
+                                            <TextBlock x:Name="SettingsUpdatesVersionVal" Text="v1.3.0 · Obsidian Edition" FontSize="14.5" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,3,0,0" />
                                         </StackPanel>
                                         <Button x:Name="CheckUpdateButton" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34"
                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -2293,7 +2293,7 @@
             <Grid>
                 <TextBlock x:Name="SettingsFooterStatus" Text="PT ViewScale · Obsidian Edition" Foreground="#949CAD" VerticalAlignment="Center" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <TextBlock x:Name="HeaderVersionText" Text="v1.2.0 · MIT License" Foreground="#949CAD" VerticalAlignment="Center" AutomationProperties.AutomationId="HeaderVersion" />
+                    <TextBlock x:Name="HeaderVersionText" Text="v1.3.0 · MIT License" Foreground="#949CAD" VerticalAlignment="Center" AutomationProperties.AutomationId="HeaderVersion" />
                     <Button x:Name="SettingsEmergencyRestore" Visibility="Collapsed" Margin="12,0,0,0" Style="{StaticResource SecondaryCtaButton}" Content="Khôi phục ngay" Click="SettingsEmergencyRestoreClick" />
                 </StackPanel>
             </Grid>
