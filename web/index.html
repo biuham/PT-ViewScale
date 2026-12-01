@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PT ViewScale — Your screen. Your rules.</title>
-  <meta name="description" content="Mở rộng khung hình Play Together, True Stretched cho Valorant và tùy chỉnh tỷ lệ cho mọi tựa game Windows — gọn nhẹ, mã nguồn mở, chỉ dùng Windows API chuẩn." />
-  <meta property="og:title" content="PT ViewScale — Your screen. Your rules." />
-  <meta property="og:description" content="Portable Windows utility for Play Together ultrawide viewports, Valorant True Stretched, and custom game aspect ratios." />
+  <title>PT ViewScale v1.3.0 — Obsidian Edition | Your screen. Your rules.</title>
+  <meta name="description" content="Free, open-source Windows viewport utility featuring ultrawide presets, true stretched display modes and Frame Hold for Play Together Steam." />
+  <meta property="og:title" content="PT ViewScale v1.3.0 — Obsidian Edition | Your screen. Your rules." />
+  <meta property="og:description" content="Free, open-source Windows viewport utility featuring ultrawide presets, true stretched display modes and Frame Hold for Play Together Steam." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pt-viewscale.vercel.app/" />
   <meta property="og:image" content="https://pt-viewscale.vercel.app/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PT ViewScale v1.3.0 — Obsidian Edition | Your screen. Your rules." />
+  <meta name="twitter:description" content="Free, open-source Windows viewport utility featuring ultrawide presets, true stretched display modes and Frame Hold for Play Together Steam." />
   <meta name="twitter:image" content="https://pt-viewscale.vercel.app/assets/og-image.png" />
   <meta name="theme-color" content="#0C0E11" />
   <link rel="canonical" href="https://pt-viewscale.vercel.app/" />
@@ -28,10 +30,10 @@
       "name": "PT ViewScale",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.2.0",
+      "softwareVersion": "1.3.0",
       "license": "https://opensource.org/licenses/MIT",
       "url": "https://pt-viewscale.vercel.app/",
-      "downloadUrl": "https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/PTViewScale-v1.2.0-win-x64.zip",
+      "downloadUrl": "https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/PTViewScale-v1.3.0-win-x64.zip",
       "screenshot": "https://pt-viewscale.vercel.app/assets/og-image.png",
       "offers": {
         "@type": "Offer",
@@ -55,6 +57,7 @@
 
       <div class="nav-links">
         <a href="#compare" data-i18n="nav.compare">So sánh</a>
+        <a href="#frame-hold" data-i18n="nav.frameHold">Frame Hold</a>
         <a href="#showcase" data-i18n="nav.app">Giao diện</a>
         <a href="#specs" data-i18n="nav.specs">Thông số</a>
         <a href="#verify" data-i18n="nav.verify">Xác minh</a>
@@ -66,7 +69,7 @@
           <button type="button" class="lang-btn is-active" data-lang="vi" aria-pressed="true">VI</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <a class="btn btn-primary btn-sm nav-dl" id="nav-dl-btn" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/PTViewScale-v1.2.0-win-x64.zip">
+        <a class="btn btn-primary btn-sm nav-dl" id="nav-dl-btn" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/PTViewScale-v1.3.0-win-x64.zip">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -98,6 +101,11 @@
       </svg>
 
       <div class="hero-inner">
+        <a class="hero-badge mono" href="#frame-hold">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.badge">NEW IN v1.3.0 — INTRODUCING FRAME HOLD</span>
+        </a>
+
         <p class="hero-jp mono">視野を広げる。 <span>/</span> EXPAND YOUR VIEW</p>
 
         <h1 class="hero-title">
@@ -106,18 +114,18 @@
         </h1>
 
         <p class="hero-sub" data-i18n="hero.subtitle">
-          Mở rộng khung hình. Thay đổi tỷ lệ. Chơi theo cách của bạn.
+          Mở rộng khung hình. Tùy chỉnh tỷ lệ. Giữ góc nhìn của bạn.
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/PTViewScale-v1.2.0-win-x64.zip">
+          <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/PTViewScale-v1.3.0-win-x64.zip">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
             <span data-i18n="hero.download">Tải xuống cho Windows</span>
-            <span class="btn-meta mono" data-release-size>66.2 MB</span>
+            <span class="btn-meta mono" data-release-size>68.4 MB</span>
           </a>
 
           <a class="btn btn-ghost btn-lg" href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer">
@@ -126,9 +134,9 @@
         </div>
 
         <div class="hero-meta mono">
-          <span data-release-version>v1.2.0</span>
+          <span data-release-version>v1.3.0</span>
           <span class="sep" aria-hidden="true">·</span>
-          <span>Open source · Portable · Windows 10/11 x64</span>
+          <span>Open source · Portable · Windows x64</span>
           <span class="sep" aria-hidden="true">·</span>
           <a class="hero-meta-link" href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer">Changelog ↗</a>
           <span class="sep" aria-hidden="true" id="downloads-sep" hidden>·</span>
@@ -243,31 +251,197 @@
       </div>
     </section>
 
+    <!-- NEW v1.3.0: Introducing Frame Hold Section + Interactive Preview -->
+    <section id="frame-hold" class="section reveal">
+      <div class="fh-shell">
+        <div class="fh-grid">
+          <div class="fh-copy">
+            <p class="fh-eyebrow mono">NEW FEATURE <span>·</span> v1.3.0</p>
+            <h2 class="fh-title">
+              <span class="fh-title-sans">Introducing</span>
+              <span class="fh-title-serif">Frame Hold.</span>
+            </h2>
+            <p class="fh-slogan" data-i18n="fh.slogan">
+              Giữ khung hình. Tiếp tục chỉ với một phím.
+            </p>
+
+            <div class="fh-trigger-row">
+              <button type="button" class="fh-keycap-btn" id="fh-demo-toggle" aria-pressed="false" aria-describedby="fh-demo-hint">
+                <span class="fh-keycap-face mono">`</span>
+              </button>
+              <div class="fh-trigger-copy">
+                <span class="fh-trigger-label" id="fh-demo-hint" data-i18n="fh.keyPrompt">Nhấn phím <code>`</code> (dưới Esc) để giữ hoặc tiếp tục.</span>
+                <span class="fh-trigger-sub mono" data-i18n="fh.clickHint">Bấm vào phím hoặc cửa sổ bên phải để thử</span>
+              </div>
+            </div>
+
+            <div class="fh-highlights">
+              <div class="fh-hl">
+                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <div>
+                  <strong data-i18n="fh.hl1Title">One-key Control</strong>
+                  <span data-i18n="fh.hl1Desc">Giữ và tiếp tục bằng phím tắt tùy chỉnh.</span>
+                </div>
+              </div>
+              <div class="fh-hl">
+                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 12 12 17 22 12" />
+                  <polyline points="2 17 12 22 22 17" />
+                </svg>
+                <div>
+                  <strong data-i18n="fh.hl2Title">Automatic Release</strong>
+                  <span data-i18n="fh.hl2Desc">Tự nhả khi chuyển ứng dụng, thu nhỏ hoặc đóng game.</span>
+                </div>
+              </div>
+              <div class="fh-hl">
+                <svg class="fh-hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+                <div>
+                  <strong data-i18n="fh.hl3Title">Independent Recovery</strong>
+                  <span data-i18n="fh.hl3Desc">Watchdog độc lập và Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>).</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="fh-scope-note" data-i18n="fh.scopeNote">
+              Mặc định tắt. Chỉ khả dụng trên <strong>Play Together (Steam)</strong> ở chế độ cửa sổ có thanh tiêu đề hợp lệ.
+            </p>
+          </div>
+
+          <div class="fh-visual">
+            <div class="fh-demo-window" id="fh-demo-window" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle Frame Hold preview">
+              <div class="fh-win-bar">
+                <div class="fh-win-title">
+                  <span class="fh-win-dot" aria-hidden="true"></span>
+                  <span>Play Together (Steam)</span>
+                </div>
+                <div class="fh-win-controls" aria-hidden="true">
+                  <span>—</span><span>□</span><span>✕</span>
+                </div>
+              </div>
+
+              <div class="fh-win-viewport">
+                <svg class="fh-scene-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="fhSky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E2C3E" />
+                      <stop offset="58%" stop-color="#2D425A" />
+                      <stop offset="100%" stop-color="#1A2635" />
+                    </linearGradient>
+                    <linearGradient id="fhLake" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1B2A3A" />
+                      <stop offset="100%" stop-color="#0E1620" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="360" fill="url(#fhSky)" />
+                  <circle class="fh-anim-moon" cx="500" cy="86" r="28" fill="#F2E7CA" fill-opacity="0.92" />
+                  <g class="fh-anim-cloud-1" fill="#A8C5E5" fill-opacity="0.16">
+                    <rect x="40" y="64" width="136" height="14" rx="7" />
+                    <rect x="74" y="54" width="76" height="12" rx="6" />
+                  </g>
+                  <g class="fh-anim-cloud-2" fill="#A8C5E5" fill-opacity="0.12">
+                    <rect x="330" y="96" width="112" height="12" rx="6" />
+                  </g>
+                  <path d="M0 232 L92 146 L178 198 L286 112 L396 196 L496 140 L592 190 L640 164 L640 264 L0 264 Z" fill="#233447" />
+                  <path d="M0 256 L124 182 L244 232 L366 168 L484 226 L640 184 L640 272 L0 272 Z" fill="#182635" />
+                  <rect y="264" width="640" height="96" fill="url(#fhLake)" />
+                  <g class="fh-anim-ripples" stroke="#A8C5E5" stroke-opacity="0.26" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="446" y1="284" x2="548" y2="284" />
+                    <line x1="464" y1="298" x2="534" y2="298" />
+                    <line x1="454" y1="314" x2="542" y2="314" />
+                    <line x1="476" y1="330" x2="522" y2="330" />
+                  </g>
+                  <g class="fh-anim-boat">
+                    <path d="M210 286 L254 286 L246 296 L218 296 Z" fill="#A8C5E5" fill-opacity="0.72" />
+                    <line x1="232" y1="286" x2="232" y2="262" stroke="#E5ECF6" stroke-width="1.5" />
+                    <polygon points="232,263 250,280 232,282" fill="#F4F4F5" fill-opacity="0.82" />
+                  </g>
+                </svg>
+
+                <div class="fh-hold-overlay" aria-hidden="true">
+                  <div class="fh-pause-ring">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <line x1="9" y1="6" x2="9" y2="18" />
+                      <line x1="15" y1="6" x2="15" y2="18" />
+                    </svg>
+                  </div>
+                  <span class="fh-hold-pill mono">II Holding</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Synchronized Obsidian Mini Frame Hold Card -->
+            <div class="fh-mini-card" id="fh-mini-card" aria-live="polite">
+              <div class="fh-mini-head">
+                <div class="fh-mini-title-group">
+                  <span class="fh-mini-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="5.5" y1="3.5" x2="5.5" y2="12.5" />
+                      <line x1="10.5" y1="3.5" x2="10.5" y2="12.5" />
+                    </svg>
+                  </span>
+                  <strong data-i18n="fh.cardTitle">Frame Hold</strong>
+                  <span class="fh-mini-pill">Play Together · Steam</span>
+                </div>
+                <span class="fh-mini-switch is-on" aria-hidden="true"></span>
+              </div>
+              <div class="fh-mini-cols">
+                <div class="fh-mini-col">
+                  <span class="fh-mini-lbl mono" data-i18n="fh.colHotkey">HOTKEY</span>
+                  <kbd>`</kbd>
+                </div>
+                <div class="fh-mini-col">
+                  <span class="fh-mini-lbl mono" data-i18n="fh.colStatus">STATUS</span>
+                  <span class="fh-mini-status is-ready" id="fh-demo-status">
+                    <span class="fh-status-dot" aria-hidden="true"></span>
+                    <span id="fh-demo-status-text" data-i18n="fh.statusReady">Ready</span>
+                  </span>
+                </div>
+                <div class="fh-mini-col">
+                  <span class="fh-mini-lbl mono" data-i18n="fh.colRestore">EMERGENCY RESTORE</span>
+                  <span class="fh-mini-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></span>
+                </div>
+              </div>
+            </div>
+
+            <p class="fh-demo-caption" data-i18n="fh.demoCaption">
+              Interactive Feature Preview — minh họa cơ chế giữ/nhả cục bộ, không ghi hình từ game thực tế.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Apple-style Interactive Spotlight 3-Window Real App Showcase -->
     <section id="showcase" class="section reveal">
       <div class="showcase-tabs" role="tablist" aria-label="PT ViewScale tabs">
-        <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="0">Play Together</button>
-        <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="1">Valorant</button>
+        <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true" data-fan="0">Play Together</button>
+        <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="1">Valorant</button>
         <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-fan="2" data-i18n="showcase.custom">Game khác</button>
       </div>
 
       <div class="fanned-stage" id="fanned-stage">
-        <button type="button" class="fan-card is-prev" data-fan="0" aria-label="Focus Play Together tab">
+        <button type="button" class="fan-card is-focused" data-fan="0" aria-label="Focus Play Together tab">
           <picture>
             <source srcset="./assets/app-playtogether.webp" type="image/webp" />
-            <img src="./assets/app-playtogether.png" alt="PT ViewScale Obsidian Edition — Play Together tab" width="880" height="680" loading="lazy" />
+            <img src="./assets/app-playtogether.png" alt="PT ViewScale v1.3.0 Obsidian Edition — Play Together tab with Frame Hold" width="1160" height="840" loading="lazy" />
           </picture>
         </button>
-        <button type="button" class="fan-card is-focused" data-fan="1" aria-label="Focus Valorant tab">
+        <button type="button" class="fan-card is-next" data-fan="1" aria-label="Focus Valorant tab">
           <picture>
             <source srcset="./assets/app-valorant.webp" type="image/webp" />
-            <img src="./assets/app-valorant.png" alt="PT ViewScale Obsidian Edition — Valorant tab" width="880" height="680" loading="lazy" />
+            <img src="./assets/app-valorant.png" alt="PT ViewScale v1.3.0 Obsidian Edition — Valorant tab" width="1160" height="840" loading="lazy" />
           </picture>
         </button>
-        <button type="button" class="fan-card is-next" data-fan="2" aria-label="Focus Custom Game tab">
+        <button type="button" class="fan-card is-prev" data-fan="2" aria-label="Focus Custom Game tab">
           <picture>
             <source srcset="./assets/app-custom.webp" type="image/webp" />
-            <img src="./assets/app-custom.png" alt="PT ViewScale Obsidian Edition — Custom Game tab" width="880" height="680" loading="lazy" />
+            <img src="./assets/app-custom.png" alt="PT ViewScale v1.3.0 Obsidian Edition — Custom Game tab" width="1160" height="840" loading="lazy" />
           </picture>
         </button>
       </div>
@@ -278,6 +452,8 @@
         <p class="showcase-hint mono" data-i18n="showcase.hint">Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab</p>
         <div class="hotkey-strip">
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> <em data-i18n="hotkeys.toggle">Bật/Tắt nhanh</em></span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span><kbd>`</kbd> <em data-i18n="hotkeys.frameHold">Giữ khung hình</em></span>
           <span class="sep" aria-hidden="true">·</span>
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> <em data-i18n="hotkeys.restore">Khôi phục gốc</em></span>
         </div>
@@ -323,12 +499,31 @@
 
           <div class="spec-item">
             <div class="spec-val-sm mono">15s</div>
-            <div class="spec-lbl" data-i18n="spec.rollback">Auto display rollback</div>
+            <div class="spec-lbl" data-i18n="spec.rollback">Auto Display Rollback</div>
           </div>
 
           <div class="spec-item">
             <div class="spec-val-sm mono">$0</div>
             <div class="spec-lbl" data-i18n="spec.free">Free &amp; Portable</div>
+          </div>
+        </div>
+
+        <div class="specs-divider" aria-hidden="true"></div>
+
+        <div class="specs-row specs-bottom">
+          <div class="spec-item">
+            <div class="spec-val-sm mono">`</div>
+            <div class="spec-lbl" data-i18n="spec.frameHold">Frame Hold · One-key Control</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-val-sm mono">Auto</div>
+            <div class="spec-lbl" data-i18n="spec.watchdog">Independent Watchdog &amp; Auto-Release</div>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-val-sm mono">DPI</div>
+            <div class="spec-lbl" data-i18n="spec.adaptive">Adaptive Startup Layout</div>
           </div>
         </div>
       </div>
@@ -340,7 +535,7 @@
         <div class="card">
           <div class="verify-top">
             <h3 data-i18n="verify.shaTitle">Xác minh SHA-256 trên trình duyệt</h3>
-            <a class="text-link mono" data-sums-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
+            <a class="text-link mono" data-sums-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
           </div>
 
           <label class="dropzone" id="hash-dropzone">
@@ -356,26 +551,48 @@
           <div class="hash-result" id="hash-result" hidden></div>
 
           <div class="code-box" style="margin-top: 12px;">
-            <code class="mono" id="sha256-value">6774f6d21171c11236dc7bded99408227c9dba519343b200055371a360a08970</code>
+            <code class="mono" id="sha256-value">60af84badfbe0042e8abf4cb0d805c92de3ba9e7c3170833d6f0e53f8bc2c7b5</code>
             <button type="button" class="copy-btn" data-copy-target="sha256-value" data-i18n="verify.copy">Sao chép</button>
           </div>
 
           <p class="trust-strip" data-i18n="verify.trust">
-            Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs" target="_blank" rel="noopener noreferrer">ViewportSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeService.cs" target="_blank" rel="noopener noreferrer">DisplayModeService.cs</a>
+            Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs" target="_blank" rel="noopener noreferrer">ViewportSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs" target="_blank" rel="noopener noreferrer">FrameHoldSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs" target="_blank" rel="noopener noreferrer">DisplayModeSession.cs</a>
           </p>
         </div>
 
         <div class="card">
           <div class="verify-top">
             <h3 data-i18n="faq.title">Hướng dẫn nhanh &amp; FAQ</h3>
-            <span class="tag mono" data-release-version>v1.2.0</span>
+            <span class="tag mono" data-release-version>v1.3.0</span>
           </div>
 
           <div class="faq-list">
             <details open>
-              <summary data-i18n="faq.q0">Cách dùng trong 3 bước?</summary>
+              <summary data-i18n="faq.q0">Cách dùng nhanh trong 3 bước?</summary>
               <p data-i18n="faq.a0">
-                <strong>1.</strong> Tải và giải nén ZIP · <strong>2.</strong> Mở game &amp; chạy <code>PTViewScale.exe</code> · <strong>3.</strong> Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.
+                <strong>Viewport:</strong> 1. Giải nén ZIP · 2. Mở game &amp; chạy <code>PTViewScale.exe</code> · 3. Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.<br />
+                <strong>Frame Hold:</strong> 1. Mở Play Together Steam ở chế độ cửa sổ · 2. Bật <strong>Frame Hold</strong> · 3. Nhấn <code>`</code> để giữ hoặc tiếp tục khung hình.
+              </p>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.qFhWhat">Frame Hold là gì? Có tạm dừng máy chủ game không?</summary>
+              <p data-i18n="faq.aFhWhat">
+                Frame Hold giúp bạn giữ và tiếp tục khung hình cục bộ của cửa sổ Play Together (Steam) chỉ với một phím tắt. Tính năng này <strong>không</strong> tạm dừng máy chủ game và không can thiệp dữ liệu hay bộ nhớ game.
+              </p>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.qFhAvail">Cách bật Frame Hold? Vì sao có lúc hiển thị Không khả dụng?</summary>
+              <p data-i18n="faq.aFhAvail">
+                Frame Hold mặc định <strong>tắt</strong> — bật công tắc ngay trong thẻ Frame Hold ở tab Play Together hoặc trong <strong>Cài đặt → Phím tắt</strong>. Trạng thái sẽ là <em>Không khả dụng</em> nếu Play Together Steam chưa mở, hoặc game đang ở chế độ Fullscreen / Borderless không có thanh tiêu đề hợp lệ.
+              </p>
+            </details>
+
+            <details>
+              <summary data-i18n="faq.qFhKeys">Có đổi phím tắt được không? Khi Alt+Tab hoặc cần khôi phục khẩn cấp thì sao?</summary>
+              <p data-i18n="faq.aFhKeys">
+                Bạn có thể đổi phím tắt bất kỳ lúc nào trong <strong>Cài đặt → Phím tắt</strong> (mặc định là phím <code>`</code> dưới <code>Esc</code>). Khi bạn <code>Alt+Tab</code>, thu nhỏ hoặc đóng game, Frame Hold sẽ <strong>tự động nhả</strong>. Luôn có thể nhấn <code>Ctrl+Alt+R</code> để khôi phục khẩn cấp, kèm Watchdog độc lập tự nhả nếu app thoát đột ngột.
               </p>
             </details>
 
@@ -428,12 +645,12 @@
         <img src="./logo.svg" alt="" width="28" height="28" />
         <div>
           <strong>PT ViewScale</strong>
-          <span class="mono"><span data-release-version>v1.2.0</span> · Windows x64 · Free</span>
+          <span class="mono"><span data-release-version>v1.3.0</span> · Windows x64 · Free</span>
         </div>
       </div>
-      <a class="btn btn-primary btn-sm" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.2.0/PTViewScale-v1.2.0-win-x64.zip">
+      <a class="btn btn-primary btn-sm" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.3.0/PTViewScale-v1.3.0-win-x64.zip">
         <span data-i18n="nav.download">Tải xuống</span>
-        <span class="btn-meta mono" data-release-size>66.2 MB</span>
+        <span class="btn-meta mono" data-release-size>68.4 MB</span>
       </a>
     </div>
   </div>
@@ -444,7 +661,7 @@
         <img src="./logo.svg" alt="" width="20" height="20" />
         <span>PT ViewScale</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span class="mono" data-release-version>v1.2.0</span>
+        <span class="mono" data-release-version>v1.3.0</span>
       </div>
 
       <div class="footer-links">
