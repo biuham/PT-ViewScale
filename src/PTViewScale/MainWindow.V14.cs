@@ -41,6 +41,9 @@ public partial class MainWindow
         var preset = Enum.TryParse<MiniModeSizePreset>(saved.MiniModeSizePreset, ignoreCase: true, out var parsedPreset)
             ? parsedPreset
             : MiniModeSizePreset.Medium;
+        var snapPos = Enum.TryParse<MiniModeSnapPosition>(saved.MiniModeSnapPosition, ignoreCase: true, out var parsedSnap)
+            ? parsedSnap
+            : MiniModeSnapPosition.BottomRight;
 
         miniModeSession = new MiniModeSession();
         miniModeSession.UpdateConfig(new MiniModeConfig(
@@ -49,7 +52,10 @@ public partial class MainWindow
             CustomHeight: saved.MiniModeCustomHeight,
             AlwaysOnTop: saved.MiniModeAlwaysOnTop,
             SavedLeft: saved.MiniModeLeft,
-            SavedTop: saved.MiniModeTop), applyIfActive: false);
+            SavedTop: saved.MiniModeTop,
+            SnapPosition: snapPos,
+            MagneticSnap: saved.MiniModeMagneticSnap,
+            SavedMonitorId: saved.MiniModeMonitorId), applyIfActive: false);
         miniModeSession.StatusChanged += (_, _) => Dispatcher.BeginInvoke(RefreshMiniModeUi);
         miniModeSession.ConfigChanged += (_, _) => Dispatcher.BeginInvoke(() =>
         {
@@ -82,6 +88,19 @@ public partial class MainWindow
         MiniModeApplyCustomButton.Content = Localization.T("Áp dụng", "Apply");
         MiniModeAlwaysOnTopCheck.Content = Localization.T("Luôn nổi", "Always on Top");
         MiniModeRestoreButton.Content = Localization.T("Khôi phục", "Restore");
+        MiniModeSmartSnapButtonText.Text = Localization.T("Vị trí", "Position");
+        SmartSnapPopupTitle.Text = "Smart Snap";
+        SmartSnapPositionLabel.Text = Localization.T("Vị trí cửa sổ", "Position");
+        SmartSnapTopLeftText.Text = Localization.T("Góc trên trái", "Top Left");
+        SmartSnapTopRightText.Text = Localization.T("Góc trên phải", "Top Right");
+        SmartSnapCenterText.Text = Localization.T("Chính giữa", "Center");
+        SmartSnapBottomLeftText.Text = Localization.T("Góc dưới trái", "Bottom Left");
+        SmartSnapBottomRightText.Text = Localization.T("Góc dưới phải", "Bottom Right");
+        SmartSnapLastPositionText.Text = Localization.T("Vị trí cuối cùng", "Last Position");
+        SmartSnapMagneticLabel.Text = Localization.T("Tự căn sát mép", "Magnetic Snap");
+        SmartSnapMagneticHint.Text = Localization.T(
+            "Tự động hít sát mép màn hình khi kéo thả cửa sổ lại gần.",
+            "Automatically snaps to screen edges when dragged nearby.");
 
         SettingsMiniModeKeyLabel.Text = Localization.T("Phím tắt Mini Mode", "Mini Mode Hotkey");
         SettingsMiniModeKeyHint.Text = Localization.T(
@@ -263,6 +282,32 @@ public partial class MainWindow
         RefreshMiniModeUi();
     }
 
+    void MiniModeSmartSnapButtonClick(object sender, RoutedEventArgs e)
+    {
+        SmartSnapPopup.IsOpen = !SmartSnapPopup.IsOpen;
+    }
+
+    void SmartSnapCloseClick(object sender, RoutedEventArgs e)
+    {
+        SmartSnapPopup.IsOpen = false;
+    }
+
+    void SmartSnapPositionClick(object sender, RoutedEventArgs e)
+    {
+        if (miniModeSession == null || sender is not Button { Tag: string tag }) return;
+        if (!Enum.TryParse<MiniModeSnapPosition>(tag, ignoreCase: true, out var pos)) return;
+        miniModeErrorHint = null;
+        miniModeSession.SetSnapPosition(pos);
+        RefreshMiniModeUi();
+    }
+
+    void SmartSnapMagneticChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing || updatingMiniModeUi || miniModeSession == null) return;
+        miniModeSession.SetMagneticSnap(SmartSnapMagneticToggle.IsChecked == true);
+        RefreshMiniModeUi();
+    }
+
     void EditMiniModeHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.MiniMode, EditMiniModeHotkeyButton);
 
     void ResetMiniModeHotkeyClick(object sender, RoutedEventArgs e) => SaveMiniModeHotkey(HotkeyBinding.DefaultMiniMode);
@@ -302,7 +347,15 @@ public partial class MainWindow
 
         updatingMiniModeUi = true;
         MiniModeAlwaysOnTopCheck.IsChecked = cfg.AlwaysOnTop;
+        SmartSnapMagneticToggle.IsChecked = cfg.MagneticSnap;
         updatingMiniModeUi = false;
+
+        StyleMiniModeChipButton(SmartSnapTopLeftBtn, cfg.SnapPosition == MiniModeSnapPosition.TopLeft);
+        StyleMiniModeChipButton(SmartSnapTopRightBtn, cfg.SnapPosition == MiniModeSnapPosition.TopRight);
+        StyleMiniModeChipButton(SmartSnapCenterBtn, cfg.SnapPosition == MiniModeSnapPosition.Center);
+        StyleMiniModeChipButton(SmartSnapBottomLeftBtn, cfg.SnapPosition == MiniModeSnapPosition.BottomLeft);
+        StyleMiniModeChipButton(SmartSnapBottomRightBtn, cfg.SnapPosition == MiniModeSnapPosition.BottomRight);
+        StyleMiniModeChipButton(SmartSnapLastPositionBtn, cfg.SnapPosition == MiniModeSnapPosition.LastPosition);
 
         StyleMiniModeChipButton(MiniModeSizeSmall, cfg.SizePreset == MiniModeSizePreset.Small);
         StyleMiniModeChipButton(MiniModeSizeMedium, cfg.SizePreset == MiniModeSizePreset.Medium);

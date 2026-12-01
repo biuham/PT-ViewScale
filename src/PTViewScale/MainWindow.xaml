@@ -1244,7 +1244,161 @@
                                                            Text="Thu nhỏ và ghim cửa sổ game thật, tương tác trực tiếp trong khi đa nhiệm."
                                                            FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
+                                            <Button x:Name="MiniModeSmartSnapButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
+                                                    MinHeight="26" Padding="8,3" VerticalAlignment="Top"
+                                                    AutomationProperties.AutomationId="MiniModeSmartSnapButton"
+                                                    Click="MiniModeSmartSnapButtonClick">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Path Data="M 1.5,1.5 L 14.5,1.5 L 14.5,14.5 L 1.5,14.5 Z M 9,9 L 13,9 L 13,13 L 9,13 Z"
+                                                          Stroke="#A8C5E5" StrokeThickness="1.2" Fill="Transparent"
+                                                          Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                    <TextBlock x:Name="MiniModeSmartSnapButtonText" Text="Vị trí" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
                                         </Grid>
+
+                                        <Popup x:Name="SmartSnapPopup"
+                                               PlacementTarget="{Binding ElementName=MiniModeSmartSnapButton}"
+                                               Placement="Bottom" HorizontalOffset="-215" VerticalOffset="6"
+                                               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                                            <Border Width="312" Margin="10" Padding="14,12" CornerRadius="12"
+                                                    Background="#14181F" BorderBrush="#2C3545" BorderThickness="1"
+                                                    AutomationProperties.AutomationId="SmartSnapPopupPanel">
+                                                <Border.Effect>
+                                                    <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.55" Color="#000000" />
+                                                </Border.Effect>
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Path Data="M 2,5 L 2,2 L 5,2 M 11,2 L 14,2 L 14,5 M 14,11 L 14,14 L 11,14 M 5,14 L 2,14 L 2,11"
+                                                                  Stroke="#60A5FA" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                            <TextBlock x:Name="SmartSnapPopupTitle" Text="Smart Snap"
+                                                                       FontSize="13.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <Button x:Name="SmartSnapCloseButton" Grid.Column="1" Content="✕"
+                                                                Width="24" Height="24" Padding="0" FontSize="11"
+                                                                Background="Transparent" BorderBrush="Transparent" Foreground="#949CAD"
+                                                                Cursor="Hand" Click="SmartSnapCloseClick"
+                                                                AutomationProperties.AutomationId="SmartSnapCloseButton" />
+                                                    </Grid>
+
+                                                    <TextBlock x:Name="SmartSnapPositionLabel" Text="Vị trí cửa sổ"
+                                                               FontSize="11.5" FontWeight="SemiBold" Foreground="#949CAD" Margin="0,10,0,7" />
+
+                                                    <!-- Row 1: Top Left / Top Right -->
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="6" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button x:Name="SmartSnapTopLeftBtn" Grid.Column="0" Style="{StaticResource SecondaryOutlineButton}"
+                                                                MinHeight="34" Padding="8,5" HorizontalContentAlignment="Left"
+                                                                Tag="TopLeft" Click="SmartSnapPositionClick"
+                                                                AutomationProperties.AutomationId="SmartSnapTopLeftBtn">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="16" Height="12" CornerRadius="2" BorderBrush="#526075" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                    <Border Width="6" Height="4" CornerRadius="1" Background="#60A5FA" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="1.5" />
+                                                                </Border>
+                                                                <TextBlock x:Name="SmartSnapTopLeftText" Text="Góc trên trái" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button x:Name="SmartSnapTopRightBtn" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
+                                                                MinHeight="34" Padding="8,5" HorizontalContentAlignment="Left"
+                                                                Tag="TopRight" Click="SmartSnapPositionClick"
+                                                                AutomationProperties.AutomationId="SmartSnapTopRightBtn">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="16" Height="12" CornerRadius="2" BorderBrush="#526075" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                    <Border Width="6" Height="4" CornerRadius="1" Background="#60A5FA" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="1.5" />
+                                                                </Border>
+                                                                <TextBlock x:Name="SmartSnapTopRightText" Text="Góc trên phải" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <!-- Row 2: Center -->
+                                                    <Button x:Name="SmartSnapCenterBtn" Style="{StaticResource SecondaryOutlineButton}"
+                                                            Width="138" MinHeight="34" Padding="8,5" Margin="0,6,0,6"
+                                                            HorizontalAlignment="Center" HorizontalContentAlignment="Center"
+                                                            Tag="Center" Click="SmartSnapPositionClick"
+                                                            AutomationProperties.AutomationId="SmartSnapCenterBtn">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Border Width="16" Height="12" CornerRadius="2" BorderBrush="#526075" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                <Border Width="6" Height="4" CornerRadius="1" Background="#60A5FA" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <TextBlock x:Name="SmartSnapCenterText" Text="Chính giữa" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <!-- Row 3: Bottom Left / Bottom Right -->
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="6" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button x:Name="SmartSnapBottomLeftBtn" Grid.Column="0" Style="{StaticResource SecondaryOutlineButton}"
+                                                                MinHeight="34" Padding="8,5" HorizontalContentAlignment="Left"
+                                                                Tag="BottomLeft" Click="SmartSnapPositionClick"
+                                                                AutomationProperties.AutomationId="SmartSnapBottomLeftBtn">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="16" Height="12" CornerRadius="2" BorderBrush="#526075" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                    <Border Width="6" Height="4" CornerRadius="1" Background="#60A5FA" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="1.5" />
+                                                                </Border>
+                                                                <TextBlock x:Name="SmartSnapBottomLeftText" Text="Góc dưới trái" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button x:Name="SmartSnapBottomRightBtn" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
+                                                                MinHeight="34" Padding="8,5" HorizontalContentAlignment="Left"
+                                                                Tag="BottomRight" Click="SmartSnapPositionClick"
+                                                                AutomationProperties.AutomationId="SmartSnapBottomRightBtn">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="16" Height="12" CornerRadius="2" BorderBrush="#526075" BorderThickness="1" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                    <Border Width="6" Height="4" CornerRadius="1" Background="#60A5FA" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="1.5" />
+                                                                </Border>
+                                                                <TextBlock x:Name="SmartSnapBottomRightText" Text="Góc dưới phải" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <!-- Row 4: Last Position -->
+                                                    <Button x:Name="SmartSnapLastPositionBtn" Style="{StaticResource SecondaryOutlineButton}"
+                                                            MinHeight="34" Padding="10,5" Margin="0,8,0,0" HorizontalContentAlignment="Center"
+                                                            Tag="LastPosition" Click="SmartSnapPositionClick"
+                                                            AutomationProperties.AutomationId="SmartSnapLastPositionBtn">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Path Data="M 3,8 A 5,5 0 1 1 5.5,12.3 M 3,4.5 L 3,8 L 6.5,8"
+                                                                  Stroke="#A8C5E5" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                            <TextBlock x:Name="SmartSnapLastPositionText" Text="Vị trí cuối cùng" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <Border Height="1" Background="#242B35" Margin="0,11,0,10" />
+
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="SmartSnapMagneticLabel" Grid.Column="0" Text="Tự căn sát mép"
+                                                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                        <CheckBox x:Name="SmartSnapMagneticToggle" Grid.Column="1" Style="{StaticResource ObsidianToggleSwitch}"
+                                                                  Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                                  AutomationProperties.AutomationId="SmartSnapMagneticToggle"
+                                                                  Checked="SmartSnapMagneticChanged" Unchecked="SmartSnapMagneticChanged" />
+                                                    </Grid>
+                                                    <TextBlock x:Name="SmartSnapMagneticHint"
+                                                               Text="Tự động hít sát mép màn hình khi kéo thả cửa sổ lại gần."
+                                                               FontSize="11" Foreground="#7E889B" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Popup>
 
                                         <Border Height="1" Background="#242B35" Margin="0,6,0,6" />
 

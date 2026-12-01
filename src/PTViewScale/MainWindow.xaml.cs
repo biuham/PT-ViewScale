@@ -893,6 +893,9 @@ public partial class MainWindow : Window
             MiniModeAlwaysOnTop: mmCfg?.AlwaysOnTop ?? current.MiniModeAlwaysOnTop,
             MiniModeLeft: mmCfg?.SavedLeft ?? current.MiniModeLeft,
             MiniModeTop: mmCfg?.SavedTop ?? current.MiniModeTop,
+            MiniModeSnapPosition: mmCfg?.SnapPosition.ToString() ?? current.MiniModeSnapPosition,
+            MiniModeMagneticSnap: mmCfg?.MagneticSnap ?? current.MiniModeMagneticSnap,
+            MiniModeMonitorId: mmCfg?.SavedMonitorId ?? current.MiniModeMonitorId,
             ValMonitorStableKey: stableKey,
             ValMonitorSelectionMode: valMonitorAutoDetect ? "AutoDetect" : "Manual"));
     }

@@ -251,6 +251,9 @@ static class ViewportSession
         bool MiniModeAlwaysOnTop = true,
         int? MiniModeLeft = null,
         int? MiniModeTop = null,
+        string? MiniModeSnapPosition = null,
+        bool MiniModeMagneticSnap = true,
+        string? MiniModeMonitorId = null,
         string? MiniViewHotkey = null,
         string? ValMonitorStableKey = null,
         string? ValMonitorSelectionMode = null);
