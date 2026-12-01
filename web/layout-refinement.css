@@ -20,8 +20,9 @@ section[id],
 #verify,
 #quick-start,
 #faq,
-#final-cta {
-  scroll-margin-top: 88px;
+#final-cta,
+[data-workspace-root] {
+  scroll-margin-top: 108px;
 }
 
 .section {
@@ -625,8 +626,9 @@ body.is-scrolled.float-bar-hidden .float-bar {
   #verify,
   #quick-start,
   #faq,
-  #final-cta {
-    scroll-margin-top: 76px;
+  #final-cta,
+  [data-workspace-root] {
+    scroll-margin-top: 108px;
   }
 
   .section {
