@@ -87,12 +87,46 @@ public partial class MainWindow
         SettingsMiniModeKeyHint.Text = Localization.T(
             "Thu nhỏ và ghim cửa sổ game Play Together thật, bấm lần nữa để khôi phục.",
             "Resize and pin the actual Play Together window; press again to restore.");
-        ResetMiniModeHotkeyButton.Content = Localization.T("Đặt lại mặc định", "Reset to Default");
+        ResetMiniModeHotkeyButton.Content = "↺";
+        ResetMiniModeHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to Default");
+        ResetFrameHoldHotkeyButton.Content = "↺";
+        ResetFrameHoldHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to Default");
+
+        SettingsGeneralSubtitle.Text = Localization.T("Quản lý trải nghiệm PT ViewScale.", "Manage your PT ViewScale experience.");
+        SettingsStartupSectionLabel.Text = Localization.T("Khởi động & hoạt động", "Startup & Behavior");
+        SettingsAppearanceSectionLabel.Text = Localization.T("Giao diện & ngôn ngữ", "Appearance & Language");
+
+        SettingsHotkeysSubtitle.Text = Localization.T("Quản lý các tổ hợp phím điều khiển PT ViewScale.", "Manage global and game hotkeys.");
+        SettingsGlobalControlsLabel.Text = Localization.T("ĐIỀU KHIỂN CHUNG", "GLOBAL CONTROLS");
+        SettingsPtShortcutsLabel.Text = "PLAY TOGETHER";
+        SettingsFrameHoldEnableHint.Text = Localization.T("Cho phép giữ và tiếp tục khung hình bằng phím tắt.", "Allow holding and resuming the game frame via hotkey.");
+        SettingsFrameHoldKeyHint.Text = Localization.T("Mặc định: phím ` (dưới Esc)", "Default: grave accent (`) below Esc");
+        SettingsHotkeysConflictNote.Text = Localization.T("Các phím tắt được kiểm tra xung đột trước khi lưu.", "Hotkeys are checked for conflicts before saving.");
+
+        SettingsUpdatesSubtitle.Text = Localization.T("Kiểm tra bản phát hành mới và xem thay đổi trên GitHub Releases.", "Check for new releases and view changes on GitHub Releases.");
+        SettingsUpdatesVersionVal.Text = $"v{AppLogger.AppVersion}";
+        ViewChangelogButton.Content = Localization.T("Ghi chú phát hành ↗", "View Changelog ↗");
+
+        SettingsDiagDesc.Text = Localization.T("Thông tin hệ thống và công cụ hỗ trợ xử lý sự cố.", "System information and troubleshooting tools.");
+        SettingsDiagOverviewHeader.Text = Localization.T("Tổng quan hệ thống", "System Overview");
+        SettingsDiagToolsHeader.Text = Localization.T("Công cụ chẩn đoán", "Diagnostic Tools");
+        DiagLabelApp.Text = Localization.T("Ứng dụng", "Application");
+        DiagLabelOs.Text = "Windows";
+        DiagLabelGpu.Text = "GPU";
+        DiagLabelDisplays.Text = Localization.T("Màn hình", "Displays");
+        DiagLabelRes.Text = Localization.T("Độ phân giải", "Resolution");
+        SettingsDiagPrivacyNote.Text = Localization.T(
+            "Mọi dữ liệu chỉ được xử lý cục bộ trên máy, không gửi ra ngoài.",
+            "All data stays local on your PC. No telemetry or uploads.");
+        RefreshDiagnosticsOverview();
 
         ValMonitorHeader.Text = Localization.T("CHỌN MÀN HÌNH", "SELECT MONITOR");
         ValAutoDetectCheck.Content = Localization.T("Tự nhận Valorant", "Auto detect Valorant");
         IdentifyMonitorsButton.Content = Localization.T("Nhận diện", "Identify");
         ScanDisplayButton.Content = Localization.T("Quét lại", "Rescan");
+        ValDisplayLayoutNote.Text = Localization.T(
+            "Chỉ áp dụng thay đổi cho màn hình được chọn trong cấu hình đa màn hình được hỗ trợ.",
+            "Changes apply only to the selected display in supported multi-monitor configurations.");
 
         RefreshMiniModeUi();
         if (lastMonitorSnapshot != null)
@@ -457,6 +491,120 @@ public partial class MainWindow
 
         ValMonitorWarningText.Text = warning ?? "";
         ValMonitorWarningBanner.Visibility = string.IsNullOrWhiteSpace(warning) ? Visibility.Collapsed : Visibility.Visible;
+
+        RenderMultiMonitorLayout(snapshot);
+    }
+
+    void RenderMultiMonitorLayout(MonitorPickerSnapshot snapshot)
+    {
+        if (!snapshot.ScanOk || snapshot.Monitors.Length < 2)
+        {
+            ValDisplayLayoutCard.Visibility = Visibility.Collapsed;
+            ValDisplayLayoutCanvas.Children.Clear();
+            return;
+        }
+
+        ValDisplayLayoutCard.Visibility = Visibility.Visible;
+        ValDisplayLayoutHeader.Text = Localization.T(
+            $"SƠ ĐỒ MÀN HÌNH ({snapshot.Monitors.Length} màn hình)",
+            $"DISPLAY ARRANGEMENT ({snapshot.Monitors.Length} displays)");
+        ValDisplayLayoutCanvas.Children.Clear();
+
+        int minX = snapshot.Monitors.Min(m => m.PositionX);
+        int minY = snapshot.Monitors.Min(m => m.PositionY);
+        int maxX = snapshot.Monitors.Max(m => m.PositionX + Math.Max(1, m.CurrentWidth));
+        int maxY = snapshot.Monitors.Max(m => m.PositionY + Math.Max(1, m.CurrentHeight));
+        double totalW = Math.Max(1, maxX - minX);
+        double totalH = Math.Max(1, maxY - minY);
+
+        double canvasW = ValDisplayLayoutCanvas.ActualWidth > 120 ? ValDisplayLayoutCanvas.ActualWidth : 460;
+        double canvasH = ValDisplayLayoutCanvas.Height;
+        double scale = Math.Min((canvasW - 16) / totalW, (canvasH - 12) / totalH);
+        double offsetX = (canvasW - totalW * scale) / 2.0;
+        double offsetY = (canvasH - totalH * scale) / 2.0;
+
+        foreach (var mon in snapshot.Monitors)
+        {
+            double x = offsetX + (mon.PositionX - minX) * scale;
+            double y = offsetY + (mon.PositionY - minY) * scale;
+            double w = Math.Max(86, mon.CurrentWidth * scale - 4);
+            double h = Math.Max(56, mon.CurrentHeight * scale - 4);
+            bool selected = mon.IsSelected;
+
+            var tile = new Border
+            {
+                Width = w,
+                Height = h,
+                Background = selected ? PresetSelectedBg : PresetBg,
+                BorderBrush = selected ? PresetSelectedBorder : PresetBorder,
+                BorderThickness = new Thickness(selected ? 1.5 : 1),
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(6, 4, 6, 4),
+                Cursor = Cursors.Hand
+            };
+
+            var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+            string topLine = mon.ValorantDetected ? $"#{mon.DisplayNumber} · VAL" : $"#{mon.DisplayNumber}";
+            content.Children.Add(new TextBlock
+            {
+                Text = topLine,
+                FontSize = 11.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = selected ? Brush("#F4F4F5") : Brush("#C5D1DE"),
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            content.Children.Add(new TextBlock
+            {
+                Text = $"{mon.CurrentWidth}×{mon.CurrentHeight} @ {mon.CurrentHz} Hz",
+                FontSize = 9.5,
+                Foreground = selected ? Brush("#A8C5E5") : Brush("#949CAD"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            });
+            string role = mon.IsPrimary ? Localization.T("Chính", "Primary") : Localization.T("Phụ", "Secondary");
+            if (selected) role += " · " + Localization.T("Đang chọn", "Selected");
+            content.Children.Add(new TextBlock
+            {
+                Text = role,
+                FontSize = 9,
+                Foreground = selected ? Brush("#5EEAD4") : Brush("#788596"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            });
+
+            tile.Child = content;
+            var captured = mon;
+            tile.MouseLeftButtonUp += (_, _) => SelectMonitorFromCard(captured);
+            Canvas.SetLeft(tile, x);
+            Canvas.SetTop(tile, y);
+            ValDisplayLayoutCanvas.Children.Add(tile);
+        }
+    }
+
+    void RefreshDiagnosticsOverview()
+    {
+        string unknown = Localization.T("Không xác định", "Unknown");
+        DiagValApp.Text = $"v{AppLogger.AppVersion} (Obsidian Edition)";
+
+        var osVer = Environment.OSVersion.Version;
+        string winName = osVer.Build >= 22000 ? "Windows 11" : osVer.Major >= 10 ? "Windows 10" : $"Windows {osVer.Major}.{osVer.Minor}";
+        string arch = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+        DiagValOs.Text = $"{winName} (Build {osVer.Build}, {arch})";
+
+        DiagValGpu.Text = !string.IsNullOrWhiteSpace(gpuInfo?.AdapterName) ? gpuInfo.AdapterName : unknown;
+
+        if (lastScan is { Ok: true, Monitors.Length: > 0 })
+        {
+            int count = lastScan.Monitors.Length;
+            DiagValDisplays.Text = Localization.T($"{count} màn hình đang hoạt động", $"{count} active display{(count > 1 ? "s" : "")}");
+            var primary = lastScan.Monitors.FirstOrDefault(m => m.IsPrimary) ?? lastScan.Monitors[0];
+            DiagValRes.Text = $"{primary.CurrentWidth} × {primary.CurrentHeight} @ {primary.CurrentHz} Hz";
+        }
+        else
+        {
+            DiagValDisplays.Text = unknown;
+            DiagValRes.Text = unknown;
+        }
     }
 
     static Border BuildMonitorBadge(string text, Brush bg, Brush border, Brush fg) => new()

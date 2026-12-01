@@ -265,7 +265,7 @@ public partial class MainWindow : Window
         bool narrow = ActualWidth > 0 && ActualWidth < 720;
         bool compactHeight = ActualHeight > 0 && ActualHeight < 740;
 
-        foreach (var (grid, preview) in new[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
+        foreach (var (grid, preview) in new (Grid, FrameworkElement)[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
         {
             grid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 42, GridUnitType.Star);
             grid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 58, GridUnitType.Star);
@@ -381,6 +381,7 @@ public partial class MainWindow : Window
             navButtons[i].Background = active ? SegActiveBg : Brushes.Transparent;
             navButtons[i].BorderBrush = active ? SegActiveBorder : Brushes.Transparent;
         }
+        if (settingsSectionIndex == 3) RefreshDiagnosticsOverview();
         FadeIn(sections[settingsSectionIndex]);
         UtilityStatusButton.Visibility = settingsSectionIndex == 2 && !string.IsNullOrEmpty(UtilityStatusText.Text)
             ? Visibility.Visible
