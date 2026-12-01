@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="./layout-refinement.css?v=1.4.0" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -253,41 +254,46 @@
     </section>
 
     <section id="mini-mode" class="section reveal">
-      <div class="card workspace-feature">
-        <div>
-          <p class="mono workspace-label">Play Together · Mini Mode</p>
-          <h2 data-i18n="mini.title">Thu nhỏ cửa sổ. Tương tác trực tiếp.</h2>
-          <p data-i18n="mini.desc">Thu nhỏ và ghim chính cửa sổ Play Together bên trên ứng dụng khác. Dùng chuột và bàn phím trực tiếp khi cửa sổ game có tiêu điểm.</p>
-          <p><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> · <span data-i18n="mini.hotkey">Bật hoặc khôi phục cửa sổ gốc</span></p>
-        </div>
-        <div class="workspace-demo">
-          <div class="mini-stage" id="mini-stage" data-size="normal" aria-hidden="true">
-            <span class="mini-desktop mono" data-i18n="mini.otherApp">Ứng dụng khác</span>
-            <div class="mini-window"><span class="mono">Play Together</span><strong id="mini-pinned" hidden data-i18n="mini.pinned">Đã ghim</strong></div>
+      <div class="feature-shell">
+        <div class="feature-grid">
+          <div class="fh-copy">
+            <p class="fh-eyebrow mono" data-i18n="mini.eyebrow">PLAY TOGETHER <span>·</span> MINI MODE</p>
+            <h2 class="fh-title">
+              <span class="fh-title-sans" data-i18n="mini.titleSans">Thu nhỏ cửa sổ.</span>
+              <span class="fh-title-serif" data-i18n="mini.titleSerif">Tương tác trực tiếp.</span>
+            </h2>
+            <p class="feature-desc" data-i18n="mini.desc">Thu nhỏ và ghim chính cửa sổ Play Together bên trên ứng dụng khác. Dùng chuột và bàn phím trực tiếp khi cửa sổ game có tiêu điểm.</p>
+            <p class="feature-hotkey-note"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> <span class="sep" aria-hidden="true">·</span> <span data-i18n="mini.hotkey">Bật hoặc khôi phục cửa sổ gốc</span></p>
           </div>
-          <div class="workspace-controls" role="group" aria-labelledby="mini-caption">
-            <button type="button" class="btn btn-ghost btn-sm" data-mini-size="small" aria-pressed="false" data-i18n="mini.small">Nhỏ</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-mini-size="medium" aria-pressed="false" data-i18n="mini.medium">Vừa</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-mini-size="large" aria-pressed="false" data-i18n="mini.large">Lớn</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-mini-size="normal" aria-pressed="true" data-i18n="mini.restore">Khôi phục</button>
+          <div class="workspace-demo">
+            <div class="mini-stage" id="mini-stage" data-size="normal" aria-hidden="true">
+              <span class="mini-desktop mono" data-i18n="mini.otherApp">Ứng dụng khác</span>
+              <div class="mini-window"><span class="mono">Play Together</span><strong id="mini-pinned" hidden data-i18n="mini.pinned">Đã ghim</strong></div>
+            </div>
+            <div class="workspace-controls" role="group" aria-labelledby="mini-caption">
+              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="small" aria-pressed="false" data-i18n="mini.small">Nhỏ</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="medium" aria-pressed="false" data-i18n="mini.medium">Vừa</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="large" aria-pressed="false" data-i18n="mini.large">Lớn</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mini-size="normal" aria-pressed="true" data-i18n="mini.restore">Khôi phục</button>
+            </div>
+            <p class="fh-demo-caption" id="mini-caption" data-i18n="mini.caption">Minh họa tính năng tương tác — chuyển đổi giữa cửa sổ bình thường, Mini Mode và khôi phục.</p>
           </div>
-          <p class="fh-demo-caption" id="mini-caption" data-i18n="mini.caption">Minh họa tính năng tương tác — chuyển đổi giữa cửa sổ bình thường, Mini Mode và khôi phục.</p>
         </div>
       </div>
     </section>
 
     <!-- v1.3.0 Frame Hold Section + Interactive Preview -->
     <section id="frame-hold" class="section reveal">
-      <div class="fh-shell">
-        <div class="fh-grid">
+      <div class="fh-shell feature-shell">
+        <div class="fh-grid feature-grid">
           <div class="fh-copy">
-            <p class="fh-eyebrow mono" data-i18n="fh.eyebrow">TÍNH NĂNG MỚI <span>·</span> v1.3.0</p>
+            <p class="fh-eyebrow mono" data-i18n="fh.eyebrow">PLAY TOGETHER <span>·</span> FRAME HOLD <span>·</span> v1.3.0+</p>
             <h2 class="fh-title">
-              <span class="fh-title-sans" data-i18n="fh.intro">Giới thiệu</span>
-              <span class="fh-title-serif">Frame Hold.</span>
+              <span class="fh-title-sans" data-i18n="fh.titleSans">Giữ khung hình.</span>
+              <span class="fh-title-serif" data-i18n="fh.titleSerif">Tiếp tục khi muốn.</span>
             </h2>
-            <p class="fh-slogan" data-i18n="fh.slogan">
-              Giữ khung hình. Tiếp tục chỉ với một phím.
+            <p class="feature-desc" data-i18n="fh.desc">
+              Giữ khung hình cục bộ của cửa sổ Play Together (Steam) và tiếp tục ngay chỉ với một phím tắt.
             </p>
 
             <div class="fh-trigger-row">
@@ -443,25 +449,30 @@
     </section>
 
     <section id="monitor-picker" class="section reveal">
-      <div class="card workspace-feature">
-        <div>
-          <p class="mono workspace-label" data-i18n="monitor.label">Valorant · Chọn màn hình</p>
-          <h2 data-i18n="monitor.title">Chơi đúng màn hình bạn chọn.</h2>
-          <p data-i18n="monitor.desc">Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.</p>
-        </div>
-        <div class="workspace-demo">
-          <div class="monitor-stage" role="group" aria-labelledby="monitor-caption">
-            <button type="button" class="monitor-screen" data-monitor="1440 × 1080 · 144 Hz" data-native="1920 × 1080 · 144 Hz" aria-pressed="true">
-              <span class="mono">01</span><strong data-i18n="monitor.one">Màn hình chơi game</strong>
-              <small>1440 × 1080 · 144 Hz</small>
-            </button>
-            <button type="button" class="monitor-screen" data-monitor="1280 × 960 · 60 Hz" data-native="1920 × 1080 · 60 Hz" aria-pressed="false">
-              <span class="mono">02</span><strong data-i18n="monitor.two">Màn hình phụ</strong>
-              <small>1920 × 1080 · 60 Hz</small>
-            </button>
+      <div class="feature-shell">
+        <div class="feature-grid">
+          <div class="fh-copy">
+            <p class="fh-eyebrow mono" data-i18n="monitor.eyebrow">VALORANT <span>·</span> MONITOR PICKER</p>
+            <h2 class="fh-title">
+              <span class="fh-title-sans" data-i18n="monitor.titleSans">Game của bạn.</span>
+              <span class="fh-title-serif" data-i18n="monitor.titleSerif">Màn hình bạn chọn.</span>
+            </h2>
+            <p class="feature-desc" data-i18n="monitor.desc">Tự nhận diện màn hình đang chạy Valorant hoặc chọn thủ công, rồi chọn độ phân giải và tần số quét cho màn hình đó.</p>
           </div>
-          <p class="workspace-target mono" aria-live="polite"><span data-i18n="monitor.target">Đang chọn · Độ phân giải mục tiêu:</span> <strong id="monitor-target">1440 × 1080 · 144 Hz</strong></p>
-          <p class="fh-demo-caption" id="monitor-caption" data-i18n="monitor.caption">Mô phỏng giao diện. Màn hình còn lại giữ nguyên trong minh họa; áp dụng độc lập chỉ khả dụng với cấu hình màn hình được hỗ trợ.</p>
+          <div class="workspace-demo">
+            <div class="monitor-stage" role="group" aria-labelledby="monitor-caption">
+              <button type="button" class="monitor-screen" data-monitor="1440 × 1080 · 144 Hz" data-native="1920 × 1080 · 144 Hz" aria-pressed="true">
+                <span class="mono">01</span><strong data-i18n="monitor.one">Màn hình chơi game</strong>
+                <small>1440 × 1080 · 144 Hz</small>
+              </button>
+              <button type="button" class="monitor-screen" data-monitor="1280 × 960 · 60 Hz" data-native="1920 × 1080 · 60 Hz" aria-pressed="false">
+                <span class="mono">02</span><strong data-i18n="monitor.two">Màn hình phụ</strong>
+                <small>1920 × 1080 · 60 Hz</small>
+              </button>
+            </div>
+            <p class="workspace-target mono" aria-live="polite"><span data-i18n="monitor.target">Đang chọn · Độ phân giải mục tiêu:</span> <strong id="monitor-target">1440 × 1080 · 144 Hz</strong></p>
+            <p class="fh-demo-caption" id="monitor-caption" data-i18n="monitor.caption">Mô phỏng giao diện. Màn hình còn lại giữ nguyên trong minh họa; áp dụng độc lập chỉ khả dụng với cấu hình màn hình được hỗ trợ.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -586,96 +597,253 @@
       </div>
     </section>
 
-    <!-- Compact Verification (Web Crypto SHA-256) + Honest FAQ -->
+    <!-- Support Section: SHA-256 Verifier + Quick Start + Compatibility & Recovery + Grouped FAQ -->
     <section id="verify" class="section reveal">
-      <div class="verify-grid">
-        <div class="card">
-          <div class="verify-top">
-            <h3 data-i18n="verify.shaTitle">Xác minh SHA-256 trên trình duyệt</h3>
-            <a class="text-link mono" data-sums-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
+      <div class="support-grid">
+        <div class="support-left">
+          <div class="card verify-card">
+            <div class="verify-top">
+              <h3 data-i18n="verify.shaTitle">Xác minh SHA-256 trên trình duyệt</h3>
+              <a class="text-link mono" data-sums-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt ↗</a>
+            </div>
+
+            <label class="dropzone" id="hash-dropzone">
+              <input type="file" id="hash-file-input" accept=".zip" />
+              <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+              <span class="dropzone-title" data-i18n="verify.dropTitle">Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra</span>
+              <span class="dropzone-sub" data-i18n="verify.dropSub">Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.</span>
+            </label>
+
+            <div class="hash-result" id="hash-result" hidden></div>
+
+            <div class="code-box" style="margin-top: 12px;">
+              <code class="mono" id="sha256-value">3d930e88898fabfb85fec8b2563c8a91fa39689becfa8b1d3deb6cdd98f968ea</code>
+              <button type="button" class="copy-btn" data-copy-target="sha256-value" data-i18n="verify.copy">Sao chép</button>
+            </div>
+
+            <p class="trust-strip" data-i18n="verify.trust">
+              Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs" target="_blank" rel="noopener noreferrer">ViewportSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs" target="_blank" rel="noopener noreferrer">FrameHoldSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs" target="_blank" rel="noopener noreferrer">DisplayModeSession.cs</a>
+            </p>
           </div>
 
-          <label class="dropzone" id="hash-dropzone">
-            <input type="file" id="hash-file-input" accept=".zip" />
-            <svg class="icon accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <polyline points="9 12 11 14 15 10" />
-            </svg>
-            <span class="dropzone-title" data-i18n="verify.dropTitle">Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra</span>
-            <span class="dropzone-sub" data-i18n="verify.dropSub">Tính bằng Web Crypto API ngay trên máy bạn — không upload lên server. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.</span>
-          </label>
+          <div class="card quickstart-card" id="quick-start">
+            <div class="verify-top">
+              <h3 data-i18n="qs.title">Bắt đầu trong 3 bước.</h3>
+              <span class="tag mono" data-i18n="qs.tag">3 BƯỚC</span>
+            </div>
 
-          <div class="hash-result" id="hash-result" hidden></div>
+            <ol class="qs-steps">
+              <li class="qs-step">
+                <span class="qs-step-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="qs-step-head">
+                    <span class="qs-step-num mono">01</span>
+                    <strong class="qs-step-title" data-i18n="qs.s1Title">Tải xuống &amp; giải nén</strong>
+                  </div>
+                  <p class="qs-step-desc" data-i18n="qs.s1Desc">Tải tệp ZIP portable và giải nén vào một thư mục bất kỳ.</p>
+                </div>
+              </li>
+              <li class="qs-step">
+                <span class="qs-step-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="18" x2="12" y2="21" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="qs-step-head">
+                    <span class="qs-step-num mono">02</span>
+                    <strong class="qs-step-title" data-i18n="qs.s2Title">Mở game của bạn</strong>
+                  </div>
+                  <p class="qs-step-desc" data-i18n="qs.s2Desc">Mở Play Together, Valorant hoặc game khác rồi chạy <code>PTViewScale.exe</code>.</p>
+                </div>
+              </li>
+              <li class="qs-step">
+                <span class="qs-step-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="qs-step-head">
+                    <span class="qs-step-num mono">03</span>
+                    <strong class="qs-step-title" data-i18n="qs.s3Title">Chọn chế độ phù hợp</strong>
+                  </div>
+                  <p class="qs-step-desc" data-i18n="qs.s3Desc">Chọn tỷ lệ khung hình, Mini Mode, Frame Hold hoặc màn hình mục tiêu.</p>
+                </div>
+              </li>
+            </ol>
 
-          <div class="code-box" style="margin-top: 12px;">
-             <code class="mono" id="sha256-value">3d930e88898fabfb85fec8b2563c8a91fa39689becfa8b1d3deb6cdd98f968ea</code>
-            <button type="button" class="copy-btn" data-copy-target="sha256-value" data-i18n="verify.copy">Sao chép</button>
+            <div class="qs-hotkeys">
+              <p class="qs-hotkeys-title mono" data-i18n="qs.hotkeysTitle">Phím tắt mặc định</p>
+              <div class="qs-hotkey-grid">
+                <div class="qs-hotkey-item">
+                  <span data-i18n="hotkeys.toggle">Bật/Tắt nhanh</span>
+                  <span class="qs-hotkey-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd></span>
+                </div>
+                <div class="qs-hotkey-item">
+                  <span data-i18n="hotkeys.frameHold">Giữ khung hình</span>
+                  <span class="qs-hotkey-keys"><kbd>`</kbd></span>
+                </div>
+                <div class="qs-hotkey-item">
+                  <span>Mini Mode</span>
+                  <span class="qs-hotkey-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd></span>
+                </div>
+                <div class="qs-hotkey-item">
+                  <span data-i18n="hotkeys.restore">Khôi phục gốc</span>
+                  <span class="qs-hotkey-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></span>
+                </div>
+              </div>
+              <p class="qs-hotkeys-note" data-i18n="qs.hotkeysNote">Đây là các phím tắt mặc định và có thể tùy chỉnh trong Cài đặt.</p>
+            </div>
           </div>
 
-          <p class="trust-strip" data-i18n="verify.trust">
-            Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs" target="_blank" rel="noopener noreferrer">ViewportSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs" target="_blank" rel="noopener noreferrer">FrameHoldSession.cs</a> · <a href="https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs" target="_blank" rel="noopener noreferrer">DisplayModeSession.cs</a>
-          </p>
+          <div class="card compat-card">
+            <div class="verify-top">
+              <h3 data-i18n="compat.title">Tương thích &amp; Khôi phục</h3>
+            </div>
+            <ul class="compat-list">
+              <li class="compat-item">
+                <span class="compat-dot" aria-hidden="true"></span>
+                <span data-i18n="compat.win"><strong>Windows x64:</strong> Tối ưu cho Windows 11 x64; bản ZIP mặc định chạy portable, không cần cài thêm runtime.</span>
+              </li>
+              <li class="compat-item">
+                <span class="compat-dot" aria-hidden="true"></span>
+                <span data-i18n="compat.windowed"><strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.</span>
+              </li>
+              <li class="compat-item">
+                <span class="compat-dot" aria-hidden="true"></span>
+                <span data-i18n="compat.recovery"><strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả khi thoát.</span>
+              </li>
+              <li class="compat-item">
+                <span class="compat-dot is-warn" aria-hidden="true"></span>
+                <span data-i18n="compat.limits"><strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.</span>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="verify-top">
-            <h3 data-i18n="faq.title">Hướng dẫn nhanh &amp; FAQ</h3>
-            <span class="tag mono" data-release-version>v1.4.0</span>
+        <div class="support-right" id="faq">
+          <div class="card faq-card">
+            <div class="verify-top">
+              <h3 data-i18n="faq.title">Câu hỏi thường gặp</h3>
+              <span class="tag mono" data-release-version>v1.4.0</span>
+            </div>
+
+            <div class="faq-groups">
+              <div class="faq-group">
+                <p class="faq-group-label mono" data-i18n="faq.groupStart">BẮT ĐẦU</p>
+                <div class="faq-list">
+                  <details open>
+                    <summary data-i18n="faq.q0">Cách dùng nhanh trong 3 bước?</summary>
+                    <p data-i18n="faq.a0">
+                      <strong>Khung hình:</strong> 1. Giải nén ZIP · 2. Mở game &amp; chạy <code>PTViewScale.exe</code> · 3. Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.<br />
+                      <strong>Frame Hold:</strong> 1. Mở Play Together Steam ở chế độ cửa sổ · 2. Bật <strong>Frame Hold</strong> · 3. Nhấn <code>`</code> để giữ hoặc tiếp tục khung hình.
+                    </p>
+                  </details>
+                  <details>
+                    <summary data-i18n="faq.q1">Tại sao Windows SmartScreen hiện cảnh báo?</summary>
+                    <p data-i18n="faq.a1">
+                      Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.
+                    </p>
+                  </details>
+                </div>
+              </div>
+
+              <div class="faq-group">
+                <p class="faq-group-label mono">PLAY TOGETHER</p>
+                <div class="faq-list">
+                  <details>
+                    <summary data-i18n="faq.qFhWhat">Frame Hold là gì? Có tạm dừng máy chủ game không?</summary>
+                    <p data-i18n="faq.aFhWhat">
+                      Frame Hold giúp bạn giữ và tiếp tục khung hình cục bộ của cửa sổ Play Together (Steam) chỉ với một phím tắt. Tính năng này <strong>không</strong> tạm dừng máy chủ game và không can thiệp dữ liệu hay bộ nhớ game.
+                    </p>
+                  </details>
+                  <details>
+                    <summary data-i18n="faq.qFhAvail">Cách bật Frame Hold? Vì sao có lúc hiển thị Không khả dụng?</summary>
+                    <p data-i18n="faq.aFhAvail">
+                      Frame Hold mặc định <strong>tắt</strong> — bật công tắc ngay trong thẻ Frame Hold ở tab Play Together hoặc trong <strong>Cài đặt → Phím tắt</strong>. Trạng thái sẽ là <em>Không khả dụng</em> nếu Play Together Steam chưa mở, hoặc game đang ở chế độ Fullscreen / Borderless không có thanh tiêu đề hợp lệ.
+                    </p>
+                  </details>
+                  <details>
+                    <summary data-i18n="faq.qFhKeys">Có đổi phím tắt được không? Khi Alt+Tab hoặc cần khôi phục khẩn cấp thì sao?</summary>
+                    <p data-i18n="faq.aFhKeys">
+                      Bạn có thể đổi phím tắt bất kỳ lúc nào trong <strong>Cài đặt → Phím tắt</strong> (mặc định là phím <code>`</code> dưới <code>Esc</code>). Khi bạn <code>Alt+Tab</code>, thu nhỏ hoặc đóng game, Frame Hold sẽ <strong>tự động nhả</strong>. Luôn có thể nhấn <code>Ctrl+Alt+R</code> để khôi phục khẩn cấp, kèm Watchdog độc lập tự nhả nếu app thoát đột ngột.
+                    </p>
+                  </details>
+                  <details><summary data-i18n="faq.qMini">Mini Mode là gì?</summary><p data-i18n="faq.aMini">Thu nhỏ cửa sổ Play Together thật và có thể ghim nổi trên các ứng dụng khác.</p></details>
+                  <details><summary data-i18n="faq.qInput">Có thể tương tác trực tiếp với cửa sổ nhỏ không?</summary><p data-i18n="faq.aInput">Có. Bấm vào cửa sổ game để lấy tiêu điểm, rồi dùng chuột và bàn phím như bình thường.</p></details>
+                  <details><summary data-i18n="faq.qWindow">Mini Mode có yêu cầu chế độ cửa sổ không?</summary><p data-i18n="faq.aWindow">Có. Chuyển Play Together sang chế độ cửa sổ được hỗ trợ trước khi bật Mini Mode.</p></details>
+                  <details><summary data-i18n="faq.qRestore">Làm sao khôi phục cửa sổ game?</summary><p data-i18n="faq.aRestore">Bấm Khôi phục trong thẻ Mini Mode, nhấn lại Ctrl+Alt+M (mặc định), hoặc dùng Ctrl+Alt+R để khôi phục khẩn cấp.</p></details>
+                  <details><summary data-i18n="faq.qWide">Có thể dùng Mini Mode cùng Wide View không?</summary><p data-i18n="faq.aWide">Hai chế độ không chạy đồng thời. Khôi phục chế độ đang bật rồi chuyển sang chế độ còn lại.</p></details>
+                </div>
+              </div>
+
+              <div class="faq-group">
+                <p class="faq-group-label mono">VALORANT</p>
+                <div class="faq-list">
+                  <details><summary data-i18n="faq.qSelect">Cách chọn màn hình cho Valorant?</summary><p data-i18n="faq.aSelect">Trong tab Valorant, dùng tự nhận diện hoặc chọn màn hình thủ công rồi chọn độ phân giải và tần số quét.</p></details>
+                  <details><summary data-i18n="faq.qSecondary">Màn hình phụ có giữ nguyên không?</summary><p data-i18n="faq.aSecondary">Ứng dụng nhắm tới màn hình đã chọn. Chỉ các cấu hình hỗ trợ áp dụng độc lập mới có hành vi này; kiểm thử đa màn hình vật lý chưa được xác minh đầy đủ.</p></details>
+                  <details><summary data-i18n="faq.qIdentify">Nhận diện màn hình làm gì?</summary><p data-i18n="faq.aIdentify">Hiện số trên màn hình để bạn đối chiếu với sơ đồ và danh sách chọn.</p></details>
+                </div>
+              </div>
+
+              <div class="faq-group">
+                <p class="faq-group-label mono" data-i18n="faq.groupSafety">AN TOÀN &amp; KHÔI PHỤC</p>
+                <div class="faq-list">
+                  <details>
+                    <summary data-i18n="faq.q2">Cơ chế hoạt động với Anti-cheat?</summary>
+                    <p data-i18n="faq.a2">
+                      Chỉ dùng Windows API chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc bộ nhớ hay sửa tệp game. Quyết định kiểm duyệt vẫn thuộc về nhà phát hành từng game.
+                    </p>
+                  </details>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <div class="faq-list">
-            <details open>
-              <summary data-i18n="faq.q0">Cách dùng nhanh trong 3 bước?</summary>
-              <p data-i18n="faq.a0">
-                <strong>Viewport:</strong> 1. Giải nén ZIP · 2. Mở game &amp; chạy <code>PTViewScale.exe</code> · 3. Chọn tỷ lệ hoặc nhấn <code>Ctrl+Alt+Z</code>.<br />
-                <strong>Frame Hold:</strong> 1. Mở Play Together Steam ở chế độ cửa sổ · 2. Bật <strong>Frame Hold</strong> · 3. Nhấn <code>`</code> để giữ hoặc tiếp tục khung hình.
-              </p>
-            </details>
-
-            <details>
-              <summary data-i18n="faq.qFhWhat">Frame Hold là gì? Có tạm dừng máy chủ game không?</summary>
-              <p data-i18n="faq.aFhWhat">
-                Frame Hold giúp bạn giữ và tiếp tục khung hình cục bộ của cửa sổ Play Together (Steam) chỉ với một phím tắt. Tính năng này <strong>không</strong> tạm dừng máy chủ game và không can thiệp dữ liệu hay bộ nhớ game.
-              </p>
-            </details>
-
-            <details>
-              <summary data-i18n="faq.qFhAvail">Cách bật Frame Hold? Vì sao có lúc hiển thị Không khả dụng?</summary>
-              <p data-i18n="faq.aFhAvail">
-                Frame Hold mặc định <strong>tắt</strong> — bật công tắc ngay trong thẻ Frame Hold ở tab Play Together hoặc trong <strong>Cài đặt → Phím tắt</strong>. Trạng thái sẽ là <em>Không khả dụng</em> nếu Play Together Steam chưa mở, hoặc game đang ở chế độ Fullscreen / Borderless không có thanh tiêu đề hợp lệ.
-              </p>
-            </details>
-
-            <details>
-              <summary data-i18n="faq.qFhKeys">Có đổi phím tắt được không? Khi Alt+Tab hoặc cần khôi phục khẩn cấp thì sao?</summary>
-              <p data-i18n="faq.aFhKeys">
-                Bạn có thể đổi phím tắt bất kỳ lúc nào trong <strong>Cài đặt → Phím tắt</strong> (mặc định là phím <code>`</code> dưới <code>Esc</code>). Khi bạn <code>Alt+Tab</code>, thu nhỏ hoặc đóng game, Frame Hold sẽ <strong>tự động nhả</strong>. Luôn có thể nhấn <code>Ctrl+Alt+R</code> để khôi phục khẩn cấp, kèm Watchdog độc lập tự nhả nếu app thoát đột ngột.
-              </p>
-            </details>
-
-            <details><summary data-i18n="faq.qMini">Mini Mode là gì?</summary><p data-i18n="faq.aMini">Thu nhỏ cửa sổ Play Together thật và có thể ghim nổi trên các ứng dụng khác.</p></details>
-            <details><summary data-i18n="faq.qInput">Có thể tương tác trực tiếp với cửa sổ nhỏ không?</summary><p data-i18n="faq.aInput">Có. Bấm vào cửa sổ game để lấy tiêu điểm, rồi dùng chuột và bàn phím như bình thường.</p></details>
-            <details><summary data-i18n="faq.qWindow">Mini Mode có yêu cầu chế độ cửa sổ không?</summary><p data-i18n="faq.aWindow">Có. Chuyển Play Together sang chế độ cửa sổ được hỗ trợ trước khi bật Mini Mode.</p></details>
-            <details><summary data-i18n="faq.qRestore">Làm sao khôi phục cửa sổ game?</summary><p data-i18n="faq.aRestore">Bấm Khôi phục trong thẻ Mini Mode, nhấn lại Ctrl+Alt+M (mặc định), hoặc dùng Ctrl+Alt+R để khôi phục khẩn cấp.</p></details>
-            <details><summary data-i18n="faq.qWide">Có thể dùng Mini Mode cùng Wide View không?</summary><p data-i18n="faq.aWide">Hai chế độ không chạy đồng thời. Khôi phục chế độ đang bật rồi chuyển sang chế độ còn lại.</p></details>
-            <details><summary data-i18n="faq.qSelect">Cách chọn màn hình cho Valorant?</summary><p data-i18n="faq.aSelect">Trong tab Valorant, dùng tự nhận diện hoặc chọn màn hình thủ công rồi chọn độ phân giải và tần số quét.</p></details>
-            <details><summary data-i18n="faq.qSecondary">Màn hình phụ có giữ nguyên không?</summary><p data-i18n="faq.aSecondary">Ứng dụng nhắm tới màn hình đã chọn. Chỉ các cấu hình hỗ trợ áp dụng độc lập mới có hành vi này; kiểm thử đa màn hình vật lý chưa được xác minh đầy đủ.</p></details>
-            <details><summary data-i18n="faq.qIdentify">Nhận diện màn hình làm gì?</summary><p data-i18n="faq.aIdentify">Hiện số trên màn hình để bạn đối chiếu với sơ đồ và danh sách chọn.</p></details>
-
-            <details>
-              <summary data-i18n="faq.q1">Tại sao Windows SmartScreen hiện cảnh báo?</summary>
-              <p data-i18n="faq.a1">
-                Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.
-              </p>
-            </details>
-
-            <details>
-              <summary data-i18n="faq.q2">Cơ chế hoạt động với Anti-cheat?</summary>
-              <p data-i18n="faq.a2">
-                Chỉ dùng Windows API chuẩn (<code>SetWindowPos</code>, <code>ChangeDisplaySettingsEx</code>) — không inject DLL, không đọc bộ nhớ hay sửa tệp game. Quyết định kiểm duyệt vẫn thuộc về nhà phát hành từng game.
-              </p>
-            </details>
+    <!-- Final Download CTA -->
+    <section id="final-cta" class="section reveal">
+      <div class="final-cta-shell">
+        <div class="final-cta-inner">
+          <img class="final-cta-logo" src="./logo.svg?v=1.4.0" alt="" width="44" height="44" />
+          <p class="final-cta-jp mono">視野を広げる。</p>
+          <h2 class="final-cta-title">
+            <span class="title-sans">Your screen.</span>
+            <span class="title-serif">Your rules.</span>
+          </h2>
+          <p class="final-cta-sub" data-i18n="finalCta.sub">Miễn phí. Mã nguồn mở. Portable.</p>
+          <div class="final-cta-actions">
+            <a class="btn btn-primary btn-lg" data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-i18n="hero.download">Tải xuống cho Windows</span>
+              <span class="btn-meta mono" data-release-size>66.4 MiB</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer" data-i18n="finalCta.github">Xem trên GitHub ↗</a>
           </div>
+          <p class="final-cta-meta mono">
+            <span data-release-version>v1.4.0</span> · Windows x64 · <span data-release-size>66.4 MiB</span>
+          </p>
         </div>
       </div>
     </section>
@@ -722,18 +890,47 @@
   </div>
 
   <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="./logo.svg?v=1.4.0" alt="" width="20" height="20" />
-        <span>PT ViewScale</span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span class="mono" data-release-version>v1.4.0</span>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="footer-brand">
+            <img src="./logo.svg?v=1.4.0" alt="" width="22" height="22" />
+            <span>PT ViewScale</span>
+            <span class="footer-edition mono">Obsidian Edition</span>
+          </div>
+          <p class="footer-desc" data-i18n="footer.desc">Công cụ điều chỉnh khung hình, ghim cửa sổ và chọn màn hình chơi game mã nguồn mở cho Windows x64.</p>
+        </div>
+
+        <div class="footer-cols">
+          <div>
+            <p class="footer-col-title mono" data-i18n="footer.colProduct">SẢN PHẨM</p>
+            <ul class="footer-col-list">
+              <li><a href="#mini-mode" data-i18n="nav.features">Tính năng</a></li>
+              <li><a href="#showcase" data-i18n="nav.app">Giao diện</a></li>
+              <li><a data-download-link href="https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip" data-i18n="nav.download">Tải xuống</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-col-title mono" data-i18n="footer.colResources">TÀI NGUYÊN</p>
+            <ul class="footer-col-list">
+              <li><a href="#quick-start" data-i18n="footer.quickStart">Hướng dẫn nhanh</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer" data-i18n="footer.changelog">Nhật ký thay đổi</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-col-title mono" data-i18n="footer.colOss">MÃ NGUỒN MỞ</p>
+            <ul class="footer-col-list">
+              <li><a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">Mã nguồn</a></li>
+              <li><a href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Bản phát hành</a></li>
+              <li><a href="https://github.com/biuham/PT-ViewScale/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.issues">Báo lỗi</a></li>
+            </ul>
+          </div>
+        </div>
       </div>
 
-      <div class="footer-links">
-        <a href="https://github.com/biuham/PT-ViewScale" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">Mã nguồn</a>
-        <a href="https://github.com/biuham/PT-ViewScale/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Bản phát hành</a>
-        <a href="https://github.com/biuham/PT-ViewScale/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.issues">Báo lỗi</a>
+      <div class="footer-bottom mono">
+        PT ViewScale · <span data-release-version>v1.4.0</span> · MIT License · 視野を広げる。
       </div>
     </div>
   </footer>
