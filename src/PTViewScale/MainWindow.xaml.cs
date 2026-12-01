@@ -565,11 +565,11 @@ public partial class MainWindow : Window
         SettingsUpdatesDesc.Text = Localization.Obsidian.SettingsUpdatesDesc;
         SettingsDiagHeader.Text = Localization.Obsidian.SettingsDiagHeader;
         SettingsDiagDesc.Text = Localization.Obsidian.SettingsDiagDesc;
-        SettingsDiagSysTitle.Text = Localization.T("Báo cáo hệ thống", "System report");
-        SettingsDiagSysHint.Text = Localization.T("Lưu tệp văn bản chứa thông số màn hình, GPU và trạng thái gần nhất", "Save a text report with display, GPU, and recent state details");
-        SettingsDiagLogsTitle.Text = Localization.T("Thư mục nhật ký", "Logs folder");
-        SettingsDiagLogsHint.Text = Localization.T("Mở thư mục chứa nhật ký cục bộ trong File Explorer", "Open the local log directory in File Explorer");
-        OpenLogsButton.Content = Localization.Obsidian.OpenLogsButton;
+        SettingsDiagSysTitle.Text = Localization.Diagnostics.ExportButton;
+        SettingsDiagSysHint.Text = Localization.T("Lưu thông số màn hình, GPU và trạng thái hỗ trợ lỗi.", "Save system and application info for support.");
+        SettingsDiagLogsTitle.Text = Localization.Obsidian.OpenLogsButton;
+        SettingsDiagLogsHint.Text = Localization.T("Mở thư mục chứa tệp log cục bộ trong File Explorer.", "Open the application log directory.");
+        AutomationProperties.SetName(OpenLogsButton, Localization.Obsidian.OpenLogsButton);
         SettingsAboutHeader.Text = Localization.Obsidian.SettingsAboutHeader;
         AboutReportButton.Content = Localization.T("Báo lỗi ↗", "Report Issue ↗");
         SettingsAboutVersionText.Text = $"Version {AppLogger.AppVersion} · Open Source · MIT License";

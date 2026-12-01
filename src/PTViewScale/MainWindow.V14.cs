@@ -97,15 +97,25 @@ public partial class MainWindow
         SettingsAppearanceSectionLabel.Text = Localization.T("Giao diện & ngôn ngữ", "Appearance & Language");
 
         SettingsHotkeysSubtitle.Text = Localization.T("Quản lý các tổ hợp phím điều khiển PT ViewScale.", "Manage global and game hotkeys.");
-        SettingsGlobalControlsLabel.Text = Localization.T("ĐIỀU KHIỂN CHUNG", "GLOBAL CONTROLS");
-        SettingsPtShortcutsLabel.Text = "PLAY TOGETHER";
+        SettingsGlobalControlsLabel.Text = Localization.T("Điều khiển chung", "Global Controls");
+        SettingsPtShortcutsLabel.Text = "Play Together";
         SettingsFrameHoldEnableHint.Text = Localization.T("Cho phép giữ và tiếp tục khung hình bằng phím tắt.", "Allow holding and resuming the game frame via hotkey.");
         SettingsFrameHoldKeyHint.Text = Localization.T("Mặc định: phím ` (dưới Esc)", "Default: grave accent (`) below Esc");
         SettingsHotkeysConflictNote.Text = Localization.T("Các phím tắt được kiểm tra xung đột trước khi lưu.", "Hotkeys are checked for conflicts before saving.");
 
         SettingsUpdatesSubtitle.Text = Localization.T("Kiểm tra bản phát hành mới và xem thay đổi trên GitHub Releases.", "Check for new releases and view changes on GitHub Releases.");
         SettingsUpdatesVersionVal.Text = $"v{AppLogger.AppVersion}";
-        ViewChangelogButton.Content = Localization.T("Ghi chú phát hành ↗", "View Changelog ↗");
+        ViewChangelogButton.Content = Localization.T("Ghi chú phát hành ↗", "View Release Notes ↗");
+        SettingsWhatsNewTitle.Text = "The Workspace Update";
+        SettingsWhatsNewTagline.Text = "More control. More freedom.";
+        SettingsWhatsNewItem1Title.Text = "Mini Mode";
+        SettingsWhatsNewItem1Desc.Text = Localization.T(
+            "Thu nhỏ và ghim chính cửa sổ Play Together thật, tương tác trực tiếp.",
+            "Resize and pin your actual Play Together window with direct interaction.");
+        SettingsWhatsNewItem2Title.Text = "Monitor Picker";
+        SettingsWhatsNewItem2Desc.Text = Localization.T(
+            "Chọn đúng màn hình chơi game cho Valorant trên hệ thống đa màn hình.",
+            "Choose the right gaming display for Valorant on multi-monitor setups.");
 
         SettingsDiagDesc.Text = Localization.T("Thông tin hệ thống và công cụ hỗ trợ xử lý sự cố.", "System information and troubleshooting tools.");
         SettingsDiagOverviewHeader.Text = Localization.T("Tổng quan hệ thống", "System Overview");
@@ -113,11 +123,12 @@ public partial class MainWindow
         DiagLabelApp.Text = Localization.T("Ứng dụng", "Application");
         DiagLabelOs.Text = "Windows";
         DiagLabelGpu.Text = "GPU";
-        DiagLabelDisplays.Text = Localization.T("Màn hình", "Displays");
+        DiagLabelDisplays.Text = Localization.T("Màn hình hoạt động", "Active Displays");
         DiagLabelRes.Text = Localization.T("Độ phân giải", "Resolution");
+        DiagLabelArch.Text = Localization.T("Kiến trúc", "Architecture");
         SettingsDiagPrivacyNote.Text = Localization.T(
             "Mọi dữ liệu chỉ được xử lý cục bộ trên máy, không gửi ra ngoài.",
-            "All data stays local on your PC. No telemetry or uploads.");
+            "All data is processed locally on your device. Nothing is sent to external servers.");
         RefreshDiagnosticsOverview();
 
         ValMonitorHeader.Text = Localization.T("CHỌN MÀN HÌNH", "SELECT MONITOR");
@@ -589,7 +600,8 @@ public partial class MainWindow
         var osVer = Environment.OSVersion.Version;
         string winName = osVer.Build >= 22000 ? "Windows 11" : osVer.Major >= 10 ? "Windows 10" : $"Windows {osVer.Major}.{osVer.Minor}";
         string arch = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
-        DiagValOs.Text = $"{winName} (Build {osVer.Build}, {arch})";
+        DiagValOs.Text = $"{winName} (Build {osVer.Build})";
+        DiagValArch.Text = $"{arch} ({(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")})";
 
         DiagValGpu.Text = !string.IsNullOrWhiteSpace(gpuInfo?.AdapterName) ? gpuInfo.AdapterName : unknown;
 

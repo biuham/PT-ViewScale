@@ -107,7 +107,7 @@ public partial class MainWindow
         CustomMetricModeLabel.Text = Localization.Obsidian.CustomMetricMode;
 
         CheckUpdateButton.Content = Localization.Updates.CheckButton;
-        ExportDiagnosticsButton.Content = Localization.Diagnostics.ExportButton;
+        AutomationProperties.SetName(ExportDiagnosticsButton, Localization.Diagnostics.ExportButton);
 
         RenderPtProfiles();
         RenderValProfiles();
