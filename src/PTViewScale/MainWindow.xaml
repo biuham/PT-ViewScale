@@ -1222,9 +1222,9 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Track A: Mini View Card (Play Together Steam) -->
-                                <Border x:Name="MiniViewCard" Grid.Column="2" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
-                                        AutomationProperties.AutomationId="MiniViewCard">
+                                <!-- Track A: Mini Mode Card (Play Together Steam) -->
+                                <Border x:Name="MiniModeCard" Grid.Column="2" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
+                                        AutomationProperties.AutomationId="MiniModeCard">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -1242,74 +1242,99 @@
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="MiniViewHeader" Text="Mini View"
+                                                    <TextBlock x:Name="MiniModeHeader" Text="Mini Mode"
                                                                FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
-                                                    <Border x:Name="MiniViewStatusPill" Background="#121821" BorderBrush="#2A3442" BorderThickness="1"
+                                                    <Border x:Name="MiniModeStatusPill" Background="#121821" BorderBrush="#2A3442" BorderThickness="1"
                                                             CornerRadius="10" Padding="7,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <Ellipse x:Name="MiniViewStatusDot" Width="6" Height="6" Fill="#949CAD" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                                            <TextBlock x:Name="MiniViewStatusText" Text="Sẵn sàng" FontSize="10" FontWeight="SemiBold" Foreground="#949CAD"
-                                                                       AutomationProperties.AutomationId="MiniViewStatusText" />
+                                                            <Ellipse x:Name="MiniModeStatusDot" Width="6" Height="6" Fill="#949CAD" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                            <TextBlock x:Name="MiniModeStatusText" Text="Sẵn sàng" FontSize="10" FontWeight="SemiBold" Foreground="#949CAD"
+                                                                       AutomationProperties.AutomationId="MiniModeStatusText" />
                                                         </StackPanel>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock x:Name="MiniViewSubtitle" Foreground="#949CAD"
-                                                           Text="Cửa sổ nổi xem trực tiếp Play Together qua DWM."
+                                                <TextBlock x:Name="MiniModeSubtitle" Foreground="#949CAD"
+                                                           Text="Thu nhỏ và ghim cửa sổ game thật, tương tác trực tiếp trong khi đa nhiệm."
                                                            FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <Button x:Name="MiniViewToggleButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
-                                                    MinHeight="28" Padding="10,4" FontSize="11.5" VerticalAlignment="Center"
-                                                    AutomationProperties.AutomationId="MiniViewToggleButton"
-                                                    Content="Mở Mini View" Click="MiniViewToggleClick" />
                                         </Grid>
 
-                                        <Border Height="1" Background="#242B35" Margin="0,9,0,9" />
+                                        <Border Height="1" Background="#242B35" Margin="0,6,0,6" />
 
-                                        <Grid>
+                                        <UniformGrid Columns="4">
+                                            <Button x:Name="MiniModeSizeSmall" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34" Padding="4,3" Margin="0,0,5,0" Tag="Small" Click="MiniModePresetClick" AutomationProperties.AutomationId="MiniModeSizeSmall">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <TextBlock x:Name="MiniModeSizeSmallTitle" Text="Nhỏ" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="480×270" FontSize="9.5" Foreground="#949CAD" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="MiniModeSizeMedium" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34" Padding="4,3" Margin="0,0,5,0" Tag="Medium" Click="MiniModePresetClick" AutomationProperties.AutomationId="MiniModeSizeMedium">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <TextBlock x:Name="MiniModeSizeMediumTitle" Text="Vừa" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="640×360" FontSize="9.5" Foreground="#949CAD" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="MiniModeSizeLarge" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34" Padding="4,3" Margin="0,0,5,0" Tag="Large" Click="MiniModePresetClick" AutomationProperties.AutomationId="MiniModeSizeLarge">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <TextBlock x:Name="MiniModeSizeLargeTitle" Text="Lớn" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="960×540" FontSize="9.5" Foreground="#949CAD" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="MiniModeSizeCustom" Style="{StaticResource SecondaryOutlineButton}" MinHeight="34" Padding="4,3" Tag="Custom" Click="MiniModePresetClick" AutomationProperties.AutomationId="MiniModeSizeCustom">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <TextBlock x:Name="MiniModeSizeCustomTitle" Text="Tùy chỉnh" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                    <TextBlock x:Name="MiniModeSizeCustomSub" Text="W×H" FontSize="9.5" Foreground="#949CAD" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </UniformGrid>
+                                        <TextBlock x:Name="MiniModeSizeLabel" Visibility="Collapsed" />
+
+                                        <Grid x:Name="MiniModeCustomRow" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="MiniModeCustomWidthInput" Text="640" Background="#101318" Foreground="#F4F4F5" CaretBrush="#A8C5E5"
+                                                     BorderBrush="#303945" BorderThickness="1" Padding="6,3" FontSize="11.5"
+                                                     AutomationProperties.AutomationId="MiniModeCustomWidthInput" />
+                                            <TextBlock Grid.Column="1" Text="×" Foreground="#949CAD" VerticalAlignment="Center" Margin="6,0" />
+                                            <TextBox x:Name="MiniModeCustomHeightInput" Grid.Column="2" Text="360" Background="#101318" Foreground="#F4F4F5" CaretBrush="#A8C5E5"
+                                                     BorderBrush="#303945" BorderThickness="1" Padding="6,3" FontSize="11.5"
+                                                     AutomationProperties.AutomationId="MiniModeCustomHeightInput" />
+                                            <Button x:Name="MiniModeApplyCustomButton" Grid.Column="3" Style="{StaticResource SecondaryOutlineButton}"
+                                                    MinHeight="24" Padding="8,2" FontSize="11" Margin="6,0,0,0" Content="Áp dụng"
+                                                    AutomationProperties.AutomationId="MiniModeApplyCustomButton" Click="MiniModeApplyCustomClick" />
+                                        </Grid>
+
+                                        <Grid Margin="0,6,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock x:Name="MiniViewSizeLabel" Style="{StaticResource SectionLabel}" Text="KÍCH THƯỚC" VerticalAlignment="Center" Margin="0,0,7,0" />
-                                                <Button x:Name="MiniViewSizeSmall" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Margin="0,0,4,0" Content="Nhỏ" Tag="Small" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeSmall" />
-                                                <Button x:Name="MiniViewSizeMedium" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Margin="0,0,4,0" Content="Vừa" Tag="Medium" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeMedium" />
-                                                <Button x:Name="MiniViewSizeLarge" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="7,1" FontSize="10.5" Content="Lớn" Tag="Large" Click="MiniViewPresetClick" AutomationProperties.AutomationId="MiniViewSizeLarge" />
+                                                <CheckBox x:Name="MiniModeAlwaysOnTopCheck" Style="{StaticResource DarkCheckBox}" IsChecked="True"
+                                                          Content="Luôn nổi" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                          AutomationProperties.AutomationId="MiniModeAlwaysOnTopCheck"
+                                                          Checked="MiniModeAlwaysOnTopChanged" Unchecked="MiniModeAlwaysOnTopChanged" />
+                                                <StackPanel x:Name="MiniModeHotkeyPanel" Orientation="Horizontal" VerticalAlignment="Center" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock x:Name="MiniViewOpacityLabel" Style="{StaticResource SectionLabel}" Text="ĐỘ MỜ" VerticalAlignment="Center" Margin="8,0,6,0" />
-                                                <Button x:Name="MiniViewOpacity50" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Margin="0,0,3,0" Content="50%" Tag="50" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity50" />
-                                                <Button x:Name="MiniViewOpacity75" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Margin="0,0,3,0" Content="75%" Tag="75" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity75" />
-                                                <Button x:Name="MiniViewOpacity100" Style="{StaticResource SecondaryOutlineButton}" MinHeight="22" Padding="6,1" FontSize="10.5" Content="100%" Tag="100" Click="MiniViewOpacityClick" AutomationProperties.AutomationId="MiniViewOpacity100" />
+                                                <TextBlock x:Name="MiniModeActualSizeText" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                           FontSize="10.5" Foreground="#5EEAD4" FontWeight="SemiBold" Visibility="Collapsed"
+                                                           AutomationProperties.AutomationId="MiniModeActualSizeText" />
+                                                <Button x:Name="MiniModeRestoreButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                        MinHeight="26" Padding="8,2" FontSize="11" Margin="0,0,5,0"
+                                                        AutomationProperties.AutomationId="MiniModeRestoreButton"
+                                                        Content="Khôi phục" Click="MiniModeRestoreClick" />
+                                                <Button x:Name="MiniModeToggleButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                        MinHeight="26" Padding="9,2" FontSize="11" FontWeight="SemiBold"
+                                                        AutomationProperties.AutomationId="MiniModeToggleButton"
+                                                        Content="Bật Mini Mode" Click="MiniModeToggleClick" />
                                             </StackPanel>
                                         </Grid>
-
-                                        <Grid Margin="0,8,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <CheckBox x:Name="MiniViewAlwaysOnTopCheck" Style="{StaticResource DarkCheckBox}" IsChecked="True"
-                                                          Content="Luôn nổi" FontSize="11.5" Margin="0,0,12,0"
-                                                          AutomationProperties.AutomationId="MiniViewAlwaysOnTopCheck"
-                                                          Checked="MiniViewOptionChanged" Unchecked="MiniViewOptionChanged" />
-                                                <CheckBox x:Name="MiniViewClickThroughCheck" Style="{StaticResource DarkCheckBox}" IsChecked="False"
-                                                          Content="Xuyên chuột" FontSize="11.5" Margin="0,0,8,0"
-                                                          AutomationProperties.AutomationId="MiniViewClickThroughCheck"
-                                                          Checked="MiniViewOptionChanged" Unchecked="MiniViewOptionChanged" />
-                                            </WrapPanel>
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button x:Name="MiniViewReturnButton" Style="{StaticResource SecondaryOutlineButton}"
-                                                        MinHeight="24" Padding="8,2" FontSize="11" Margin="0,0,6,0"
-                                                        AutomationProperties.AutomationId="MiniViewReturnButton"
-                                                        Content="Về game" Click="MiniViewReturnClick" />
-                                                <Border Background="#121720" BorderBrush="#364152" BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="MiniViewHotkeyChip" Text="Ctrl+Alt+M" FontSize="10.5" FontWeight="SemiBold" Foreground="#C5D1DE" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                        <TextBlock x:Name="MiniViewHintText" Visibility="Collapsed" FontSize="11" Foreground="#F5B971" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                        <TextBlock x:Name="MiniModeHintText" Visibility="Collapsed" FontSize="11" Foreground="#F5B971" TextWrapping="Wrap" Margin="0,5,0,0" />
                                     </StackPanel>
                                 </Border>
                                 </Grid>
@@ -2210,21 +2235,21 @@
                                 <Border BorderBrush="#222933" BorderThickness="0,0,0,1" Padding="0,13">
                                     <StackPanel>
                                         <DockPanel>
-                                            <Button x:Name="EditMiniViewHotkeyButton" DockPanel.Dock="Right" Style="{StaticResource HotkeyButton}"
-                                                    Click="EditMiniViewHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
-                                                    AutomationProperties.AutomationId="EditMiniViewHotkey"
-                                                    AutomationProperties.LabeledBy="{Binding ElementName=SettingsMiniViewKeyLabel}">
-                                                <StackPanel x:Name="MiniViewHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
+                                            <Button x:Name="EditMiniModeHotkeyButton" DockPanel.Dock="Right" Style="{StaticResource HotkeyButton}"
+                                                    Click="EditMiniModeHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
+                                                    AutomationProperties.AutomationId="EditMiniModeHotkey"
+                                                    AutomationProperties.LabeledBy="{Binding ElementName=SettingsMiniModeKeyLabel}">
+                                                <StackPanel x:Name="MiniModeHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
                                             </Button>
                                             <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <TextBlock x:Name="SettingsMiniViewKeyLabel" Text="Phím tắt Mini View" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                                <TextBlock x:Name="SettingsMiniViewKeyHint" Text="Bật hoặc tắt cửa sổ nổi Mini View cho Play Together" Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                                <TextBlock x:Name="SettingsMiniModeKeyLabel" Text="Phím tắt Mini Mode" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                <TextBlock x:Name="SettingsMiniModeKeyHint" Text="Thu nhỏ và ghim cửa sổ game Play Together thật, bấm lần nữa để khôi phục." Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
                                             </StackPanel>
                                         </DockPanel>
-                                        <Button x:Name="ResetMiniViewHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
+                                        <Button x:Name="ResetMiniModeHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
                                                 HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,3" MinHeight="24"
                                                 Content="Đặt lại mặc định"
-                                                AutomationProperties.AutomationId="ResetMiniViewHotkey" Click="ResetMiniViewHotkeyClick" />
+                                                AutomationProperties.AutomationId="ResetMiniModeHotkey" Click="ResetMiniModeHotkeyClick" />
                                     </StackPanel>
                                 </Border>
                                 <Border x:Name="HotkeyWarningBanner" Visibility="Collapsed"

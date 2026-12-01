@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using PTViewScale.MiniView;
+using PTViewScale.MiniMode;
 using PTViewScale.MonitorPicker;
 using Forms = System.Windows.Forms;
 
@@ -10,26 +10,27 @@ namespace PTViewScale;
 
 public partial class MainWindow
 {
-    const int MiniViewHotkey = 3;
+    const int MiniModeHotkey = 3;
     const int WmDisplayChange = 0x007E;
 
-    HotkeyBinding miniViewBinding = HotkeyBinding.DefaultMiniView;
-    bool canMiniViewHotkey;
-    MiniViewSession? miniViewSession;
-    Forms.ToolStripMenuItem? trayMiniViewItem;
-    Forms.ToolStripMenuItem? trayDisableClickThroughItem;
+    HotkeyBinding miniModeBinding = HotkeyBinding.DefaultMiniMode;
+    bool canMiniModeHotkey;
+    MiniModeSession? miniModeSession;
+    Forms.ToolStripMenuItem? trayMiniModeItem;
+    string? miniModeErrorHint;
 
     readonly MonitorPickerService monitorPickerService = new();
     readonly MonitorIdentifyOverlayManager monitorIdentifyOverlay = new();
     MonitorPickerSnapshot? lastMonitorSnapshot;
     string? savedValMonitorStableKey;
     bool valMonitorAutoDetect = true;
-    bool updatingMiniViewUi;
+    bool updatingMiniModeUi;
     bool updatingMonitorPickerUi;
 
     void InitializeV14(ViewportSession.SavedSettings saved)
     {
-        miniViewBinding = HotkeyBinding.NormalizeMiniView(saved.MiniViewHotkey, toggleBinding, restoreBinding, frameHoldBinding);
+        miniModeBinding = HotkeyBinding.NormalizeMiniMode(
+            saved.MiniModeHotkey ?? saved.MiniViewHotkey, toggleBinding, restoreBinding, frameHoldBinding);
         savedValMonitorStableKey = saved.ValMonitorStableKey;
         valMonitorAutoDetect = !string.Equals(saved.ValMonitorSelectionMode, "Manual", StringComparison.OrdinalIgnoreCase);
 
@@ -37,163 +38,191 @@ public partial class MainWindow
         ValAutoDetectCheck.IsChecked = valMonitorAutoDetect;
         updatingMonitorPickerUi = false;
 
-        var preset = Enum.TryParse<MiniViewSizePreset>(saved.MiniViewSizePreset, ignoreCase: true, out var parsedPreset)
+        var preset = Enum.TryParse<MiniModeSizePreset>(saved.MiniModeSizePreset, ignoreCase: true, out var parsedPreset)
             ? parsedPreset
-            : MiniViewSizePreset.Medium;
-        var opacity = saved.MiniViewOpacity switch
-        {
-            50 => MiniViewOpacity.Percent50,
-            75 => MiniViewOpacity.Percent75,
-            _ => MiniViewOpacity.Percent100
-        };
+            : MiniModeSizePreset.Medium;
 
-        miniViewSession = new MiniViewSession();
-        miniViewSession.UpdateConfig(new MiniViewConfig(
+        miniModeSession = new MiniModeSession();
+        miniModeSession.UpdateConfig(new MiniModeConfig(
             SizePreset: preset,
-            AlwaysOnTop: saved.MiniViewAlwaysOnTop,
-            ClickThrough: saved.MiniViewClickThrough,
-            Opacity: opacity,
-            SavedLeft: saved.MiniViewLeft,
-            SavedTop: saved.MiniViewTop,
-            CustomWidth: saved.MiniViewCustomWidth,
-            CustomHeight: saved.MiniViewCustomHeight));
-        miniViewSession.StatusChanged += (_, _) => Dispatcher.BeginInvoke(RefreshMiniViewUi);
-        miniViewSession.ConfigChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+            CustomWidth: saved.MiniModeCustomWidth,
+            CustomHeight: saved.MiniModeCustomHeight,
+            AlwaysOnTop: saved.MiniModeAlwaysOnTop,
+            SavedLeft: saved.MiniModeLeft,
+            SavedTop: saved.MiniModeTop), applyIfActive: false);
+        miniModeSession.StatusChanged += (_, _) => Dispatcher.BeginInvoke(RefreshMiniModeUi);
+        miniModeSession.ConfigChanged += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            RefreshMiniViewUi();
+            RefreshMiniModeUi();
             if (!initializing) SaveCurrentSettings();
         });
 
-        trayMiniViewItem = new Forms.ToolStripMenuItem("Mini View", null, (_, _) => Dispatcher.BeginInvoke(HandleMiniViewToggle));
-        trayDisableClickThroughItem = new Forms.ToolStripMenuItem("Disable Click-through", null, (_, _) => Dispatcher.BeginInvoke(DisableMiniViewClickThrough))
-        {
-            Visible = false
-        };
+        updatingMiniModeUi = true;
+        MiniModeCustomWidthInput.Text = miniModeSession.Config.CustomWidth.ToString();
+        MiniModeCustomHeightInput.Text = miniModeSession.Config.CustomHeight.ToString();
+        updatingMiniModeUi = false;
+
+        trayMiniModeItem = new Forms.ToolStripMenuItem("Mini Mode", null, (_, _) => Dispatcher.BeginInvoke(HandleMiniModeToggle));
         int insertIndex = trayMenu.Items.IndexOf(trayRestoreItem);
         if (insertIndex >= 0)
-        {
-            trayMenu.Items.Insert(insertIndex + 1, trayMiniViewItem);
-            trayMenu.Items.Insert(insertIndex + 2, trayDisableClickThroughItem);
-        }
+            trayMenu.Items.Insert(insertIndex + 1, trayMiniModeItem);
     }
 
     void ApplyLanguageV14()
     {
-        MiniViewHeader.Text = "Mini View";
-        MiniViewSubtitle.Text = Localization.T(
-            "Cửa sổ nổi xem trực tiếp Play Together qua DWM.",
-            "Floating live preview of Play Together via DWM.");
-        MiniViewSizeLabel.Text = Localization.T("KÍCH THƯỚC", "SIZE");
-        MiniViewSizeSmall.Content = Localization.T("Nhỏ", "Small");
-        MiniViewSizeSmall.ToolTip = "320 × 180";
-        MiniViewSizeMedium.Content = Localization.T("Vừa", "Medium");
-        MiniViewSizeMedium.ToolTip = "480 × 270";
-        MiniViewSizeLarge.Content = Localization.T("Lớn", "Large");
-        MiniViewSizeLarge.ToolTip = "640 × 360";
-        MiniViewOpacityLabel.Text = Localization.T("ĐỘ MỜ", "OPACITY");
-        MiniViewAlwaysOnTopCheck.Content = Localization.T("Luôn nổi", "Always on top");
-        MiniViewClickThroughCheck.Content = Localization.T("Xuyên chuột", "Click-through");
-        MiniViewReturnButton.Content = Localization.T("Về game", "Return to game");
-        SettingsMiniViewKeyLabel.Text = Localization.T("Phím tắt Mini View", "Mini View Hotkey");
-        SettingsMiniViewKeyHint.Text = Localization.T(
-            "Bật hoặc tắt cửa sổ nổi Mini View cho Play Together.",
-            "Toggle the floating Mini View preview for Play Together.");
-        ResetMiniViewHotkeyButton.Content = Localization.T("Đặt lại mặc định", "Reset to Default");
+        MiniModeHeader.Text = Localization.T("Mini Mode · Chế độ thu nhỏ", "Mini Mode");
+        MiniModeSubtitle.Text = Localization.T(
+            "Thu nhỏ và ghim cửa sổ game thật, tương tác trực tiếp trong khi đa nhiệm.",
+            "Resize and pin your actual game window. Play directly while multitasking.");
+        MiniModeSizeLabel.Text = Localization.T("KÍCH THƯỚC CỬA SỔ", "WINDOW SIZE");
+        MiniModeSizeSmallTitle.Text = Localization.T("Nhỏ", "Small");
+        MiniModeSizeMediumTitle.Text = Localization.T("Vừa", "Medium");
+        MiniModeSizeLargeTitle.Text = Localization.T("Lớn", "Large");
+        MiniModeSizeCustomTitle.Text = Localization.T("Tùy chỉnh", "Custom");
+        MiniModeApplyCustomButton.Content = Localization.T("Áp dụng", "Apply");
+        MiniModeAlwaysOnTopCheck.Content = Localization.T("Luôn nổi", "Always on Top");
+        MiniModeRestoreButton.Content = Localization.T("Khôi phục", "Restore");
+
+        SettingsMiniModeKeyLabel.Text = Localization.T("Phím tắt Mini Mode", "Mini Mode Hotkey");
+        SettingsMiniModeKeyHint.Text = Localization.T(
+            "Thu nhỏ và ghim cửa sổ game Play Together thật, bấm lần nữa để khôi phục.",
+            "Resize and pin the actual Play Together window; press again to restore.");
+        ResetMiniModeHotkeyButton.Content = Localization.T("Đặt lại mặc định", "Reset to Default");
 
         ValMonitorHeader.Text = Localization.T("CHỌN MÀN HÌNH", "SELECT MONITOR");
         ValAutoDetectCheck.Content = Localization.T("Tự nhận Valorant", "Auto detect Valorant");
         IdentifyMonitorsButton.Content = Localization.T("Nhận diện", "Identify");
         ScanDisplayButton.Content = Localization.T("Quét lại", "Rescan");
 
-        RefreshMiniViewUi();
+        RefreshMiniModeUi();
         if (lastMonitorSnapshot != null)
             RenderMonitorPickerCards(lastMonitorSnapshot);
     }
 
-    void RegisterMiniViewHotkeyOnInit()
+    void RegisterMiniModeHotkeyOnInit()
     {
         if (hwnd == 0) return;
-        canMiniViewHotkey = Native.RegisterHotKey(hwnd, MiniViewHotkey, miniViewBinding.RegisterModifiers, miniViewBinding.VirtualKey);
-        if (!canMiniViewHotkey)
-            AppLogger.Warn($"RegisterHotKey failed for mini view shortcut {miniViewBinding.CanonicalText}");
+        canMiniModeHotkey = Native.RegisterHotKey(hwnd, MiniModeHotkey, miniModeBinding.RegisterModifiers, miniModeBinding.VirtualKey);
+        if (!canMiniModeHotkey)
+            AppLogger.Warn($"RegisterHotKey failed for mini mode shortcut {miniModeBinding.CanonicalText}");
     }
 
     void DisposeV14()
     {
-        if (hwnd != 0 && canMiniViewHotkey)
+        if (hwnd != 0 && canMiniModeHotkey)
         {
-            Native.UnregisterHotKey(hwnd, MiniViewHotkey);
-            canMiniViewHotkey = false;
+            Native.UnregisterHotKey(hwnd, MiniModeHotkey);
+            canMiniModeHotkey = false;
         }
-        miniViewSession?.Dispose();
+        miniModeSession?.Dispose();
         monitorIdentifyOverlay.Dispose();
     }
 
-    void HandleMiniViewToggle()
+    void HandleMiniModeToggle()
     {
-        if (miniViewSession == null) return;
-        bool opened = miniViewSession.Toggle();
-        RefreshMiniViewUi();
-        if (opened)
-            ShowToast(Localization.T("Đã mở Mini View", "Mini View opened"));
-        else if (miniViewSession.CurrentStatus.State == MiniViewState.Unavailable)
-            ShowToast(Localization.T("Chưa tìm thấy Play Together", "Play Together not running"));
-    }
+        if (miniModeSession == null) return;
+        miniModeErrorHint = null;
 
-    void MiniViewToggleClick(object sender, RoutedEventArgs e) => HandleMiniViewToggle();
-
-    void MiniViewPresetClick(object sender, RoutedEventArgs e)
-    {
-        if (miniViewSession == null || sender is not Button { Tag: string tag }) return;
-        if (!Enum.TryParse<MiniViewSizePreset>(tag, ignoreCase: true, out var preset)) return;
-        miniViewSession.SetSizePreset(preset);
-        RefreshMiniViewUi();
-    }
-
-    void MiniViewOpacityClick(object sender, RoutedEventArgs e)
-    {
-        if (miniViewSession == null || sender is not Button { Tag: string tag } || !int.TryParse(tag, out int pct)) return;
-        var opacity = pct switch
+        if (miniModeSession.IsActive)
         {
-            50 => MiniViewOpacity.Percent50,
-            75 => MiniViewOpacity.Percent75,
-            _ => MiniViewOpacity.Percent100
-        };
-        miniViewSession.SetOpacity(opacity);
-        RefreshMiniViewUi();
-    }
+            miniModeSession.Restore();
+            RefreshMiniModeUi();
+            ShowToast(Localization.T("Đã khôi phục cửa sổ game", "Game window restored"));
+            return;
+        }
 
-    void MiniViewOptionChanged(object sender, RoutedEventArgs e)
-    {
-        if (initializing || updatingMiniViewUi || miniViewSession == null) return;
-        miniViewSession.UpdateConfig(miniViewSession.Config with
+        // Mutual exclusion with Wide View so two sessions never overwrite one window's snapshot.
+        if (viewportChild != null || viewportBusy)
         {
-            AlwaysOnTop = MiniViewAlwaysOnTopCheck.IsChecked == true,
-            ClickThrough = MiniViewClickThroughCheck.IsChecked == true
-        });
-        RefreshMiniViewUi();
-    }
+            miniModeErrorHint = Localization.T(
+                "Đang bật Khung rộng — hãy bấm Khôi phục trước khi bật Mini Mode.",
+                "Wide View is active — click Restore before enabling Mini Mode.");
+            RefreshMiniModeUi();
+            ShowToast(miniModeErrorHint);
+            return;
+        }
 
-    void MiniViewReturnClick(object sender, RoutedEventArgs e)
-    {
-        if (miniViewSession == null) return;
-        if (!miniViewSession.ReturnToGame())
+        // Release Frame Hold safely if currently holding before resizing the window.
+        if (frameHoldSession.CurrentStatus.State == FrameHoldState.Holding)
+            frameHoldSession.EmergencyRestore();
+
+        bool ok = miniModeSession.Activate();
+        RefreshMiniModeUi();
+        if (ok)
+        {
+            var st = miniModeSession.CurrentStatus;
+            ShowToast(Localization.T(
+                $"Đã bật Mini Mode ({st.ActualClientWidth}×{st.ActualClientHeight})",
+                $"Mini Mode active ({st.ActualClientWidth}×{st.ActualClientHeight})"));
+        }
+        else if (miniModeSession.CurrentStatus.State == MiniModeState.Unavailable)
+        {
             ShowToast(Localization.T("Chưa tìm thấy Play Together", "Play Together not running"));
+        }
     }
 
-    void DisableMiniViewClickThrough()
+    void MiniModeToggleClick(object sender, RoutedEventArgs e) => HandleMiniModeToggle();
+
+    void MiniModeRestoreClick(object sender, RoutedEventArgs e)
     {
-        if (miniViewSession == null) return;
-        miniViewSession.SetClickThrough(false);
-        RefreshMiniViewUi();
-        ShowToast(Localization.T("Đã tắt xuyên chuột Mini View", "Mini View click-through disabled"));
+        if (miniModeSession == null) return;
+        miniModeErrorHint = null;
+        miniModeSession.Restore();
+        RefreshMiniModeUi();
+        ShowToast(Localization.T("Đã khôi phục cửa sổ game", "Game window restored"));
     }
 
-    void EditMiniViewHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.MiniView, EditMiniViewHotkeyButton);
+    void MiniModePresetClick(object sender, RoutedEventArgs e)
+    {
+        if (miniModeSession == null || sender is not Button { Tag: string tag }) return;
+        if (!Enum.TryParse<MiniModeSizePreset>(tag, ignoreCase: true, out var preset)) return;
+        miniModeErrorHint = null;
+        if (preset == MiniModeSizePreset.Custom)
+        {
+            MiniModeCustomRow.Visibility = Visibility.Visible;
+            miniModeSession.SetSizePreset(MiniModeSizePreset.Custom);
+        }
+        else
+        {
+            MiniModeCustomRow.Visibility = Visibility.Collapsed;
+            miniModeSession.SetSizePreset(preset);
+        }
+        RefreshMiniModeUi();
+    }
 
-    void ResetMiniViewHotkeyClick(object sender, RoutedEventArgs e) => SaveMiniViewHotkey(HotkeyBinding.DefaultMiniView);
+    void MiniModeApplyCustomClick(object sender, RoutedEventArgs e)
+    {
+        if (miniModeSession == null) return;
+        if (!int.TryParse(MiniModeCustomWidthInput.Text.Trim(), out int w) ||
+            !int.TryParse(MiniModeCustomHeightInput.Text.Trim(), out int h))
+        {
+            miniModeErrorHint = Localization.T("Nhập chiều rộng và chiều cao hợp lệ.", "Enter valid width and height.");
+            RefreshMiniModeUi();
+            return;
+        }
+        if (MiniModePlacement.ValidateCustomSize(w, h) is { } err)
+        {
+            miniModeErrorHint = err;
+            RefreshMiniModeUi();
+            return;
+        }
+        miniModeErrorHint = null;
+        miniModeSession.SetCustomSize(w, h);
+        RefreshMiniModeUi();
+    }
 
-    void SaveMiniViewHotkey(HotkeyBinding candidate)
+    void MiniModeAlwaysOnTopChanged(object sender, RoutedEventArgs e)
+    {
+        if (initializing || updatingMiniModeUi || miniModeSession == null) return;
+        miniModeSession.SetAlwaysOnTop(MiniModeAlwaysOnTopCheck.IsChecked == true);
+        RefreshMiniModeUi();
+    }
+
+    void EditMiniModeHotkeyClick(object sender, RoutedEventArgs e) => ToggleHotkeyRecording(HotkeyTarget.MiniMode, EditMiniModeHotkeyButton);
+
+    void ResetMiniModeHotkeyClick(object sender, RoutedEventArgs e) => SaveMiniModeHotkey(HotkeyBinding.DefaultMiniMode);
+
+    void SaveMiniModeHotkey(HotkeyBinding candidate)
     {
         recordingHotkey = HotkeyTarget.None;
         if (candidate == toggleBinding || candidate == restoreBinding || candidate == frameHoldBinding)
@@ -205,103 +234,103 @@ public partial class MainWindow
             return;
         }
 
-        if (hwnd != 0 && canMiniViewHotkey)
-            Native.UnregisterHotKey(hwnd, MiniViewHotkey);
+        if (hwnd != 0 && canMiniModeHotkey)
+            Native.UnregisterHotKey(hwnd, MiniModeHotkey);
 
-        bool registered = hwnd == 0 || Native.RegisterHotKey(hwnd, MiniViewHotkey, candidate.RegisterModifiers, candidate.VirtualKey);
-        miniViewBinding = candidate;
-        canMiniViewHotkey = registered;
+        bool registered = hwnd == 0 || Native.RegisterHotKey(hwnd, MiniModeHotkey, candidate.RegisterModifiers, candidate.VirtualKey);
+        miniModeBinding = candidate;
+        canMiniModeHotkey = registered;
         hotkeyValidationWarning = null;
         SaveCurrentSettings();
         ShowToast(registered
-            ? Localization.T("Đã lưu phím tắt Mini View", "Mini View shortcut saved")
-            : Localization.T("Không thể đăng ký phím tắt Mini View", "Could not register Mini View shortcut"));
+            ? Localization.T("Đã lưu phím tắt Mini Mode", "Mini Mode shortcut saved")
+            : Localization.T("Không thể đăng ký phím tắt Mini Mode", "Could not register Mini Mode shortcut"));
         RefreshHotkeyFooter();
-        RefreshMiniViewUi();
+        RefreshMiniModeUi();
     }
 
-    void RefreshMiniViewUi()
+    void RefreshMiniModeUi()
     {
-        if (miniViewSession == null) return;
-        var status = miniViewSession.CurrentStatus;
-        var cfg = miniViewSession.Config;
+        if (miniModeSession == null) return;
+        var status = miniModeSession.CurrentStatus;
+        var cfg = miniModeSession.Config;
 
-        updatingMiniViewUi = true;
-        MiniViewAlwaysOnTopCheck.IsChecked = cfg.AlwaysOnTop;
-        MiniViewClickThroughCheck.IsChecked = cfg.ClickThrough;
-        updatingMiniViewUi = false;
+        updatingMiniModeUi = true;
+        MiniModeAlwaysOnTopCheck.IsChecked = cfg.AlwaysOnTop;
+        updatingMiniModeUi = false;
 
-        StyleMiniViewChipButton(MiniViewSizeSmall, cfg.SizePreset == MiniViewSizePreset.Small);
-        StyleMiniViewChipButton(MiniViewSizeMedium, cfg.SizePreset == MiniViewSizePreset.Medium);
-        StyleMiniViewChipButton(MiniViewSizeLarge, cfg.SizePreset == MiniViewSizePreset.Large);
-        StyleMiniViewChipButton(MiniViewOpacity50, cfg.Opacity == MiniViewOpacity.Percent50);
-        StyleMiniViewChipButton(MiniViewOpacity75, cfg.Opacity == MiniViewOpacity.Percent75);
-        StyleMiniViewChipButton(MiniViewOpacity100, cfg.Opacity == MiniViewOpacity.Percent100);
+        StyleMiniModeChipButton(MiniModeSizeSmall, cfg.SizePreset == MiniModeSizePreset.Small);
+        StyleMiniModeChipButton(MiniModeSizeMedium, cfg.SizePreset == MiniModeSizePreset.Medium);
+        StyleMiniModeChipButton(MiniModeSizeLarge, cfg.SizePreset == MiniModeSizePreset.Large);
+        StyleMiniModeChipButton(MiniModeSizeCustom, cfg.SizePreset == MiniModeSizePreset.Custom);
+        MiniModeSizeCustomSub.Text = $"{cfg.CustomWidth} × {cfg.CustomHeight}";
+        MiniModeCustomRow.Visibility = cfg.SizePreset == MiniModeSizePreset.Custom ? Visibility.Visible : Visibility.Collapsed;
 
-        MiniViewHotkeyChip.Text = miniViewBinding.CanonicalText;
-        MiniViewToggleButton.Content = status.IsOpen
-            ? Localization.T("Đóng Mini View", "Close Mini View")
-            : Localization.T("Mở Mini View", "Open Mini View");
-        MiniViewReturnButton.IsEnabled = status.TargetHwnd != 0 || status.IsOpen;
+        RenderFrameHoldKeycaps(MiniModeHotkeyPanel, miniModeBinding, minKeyWidth: 28);
+
+        MiniModeRestoreButton.IsEnabled = status.IsActive;
+        MiniModeToggleButton.Content = status.IsActive
+            ? Localization.T("Tắt Mini Mode", "Exit Mini Mode")
+            : Localization.T("Bật Mini Mode", "Enable Mini Mode");
+        MiniModeToggleButton.Background = status.IsActive ? ActiveBg : Brush("#1E3A5F");
+        MiniModeToggleButton.BorderBrush = status.IsActive ? ActiveCardBorder : Brush("#60A5FA");
+        MiniModeToggleButton.Foreground = Brush("#F4F4F5");
 
         (string stateText, Brush dotBrush, Brush pillBg, Brush pillBorder, Brush textBrush) = status.State switch
         {
-            MiniViewState.Live => (Localization.T("Đang live", "Live"), DotActive, PillActiveBg, PillActiveBorder, PillActiveText),
-            MiniViewState.Paused => (Localization.T("Tạm dừng", "Paused"), DotWarn, PillWarnBg, PillWarnBorder, PillWarnText),
-            MiniViewState.Unavailable => (Localization.T("Chưa mở game", "Unavailable"), DotMuted, Brush("#121821"), Brush("#2A3442"), DotMuted),
-            MiniViewState.Error => (Localization.T("Lỗi", "Error"), DotError, Brush("#2A161B"), ErrorCardBorder, DotError),
-            MiniViewState.Disabled => (Localization.T("Đã tắt", "Disabled"), DotMuted, Brush("#121821"), Brush("#2A3442"), DotMuted),
+            MiniModeState.Active => (Localization.T("Đang thu nhỏ", "Active"), DotActive, PillActiveBg, PillActiveBorder, PillActiveText),
+            MiniModeState.Unavailable => (Localization.T("Chưa mở game", "Unavailable"), DotMuted, Brush("#121821"), Brush("#2A3442"), DotMuted),
+            MiniModeState.Error => (Localization.T("Lỗi", "Error"), DotError, Brush("#2A161B"), ErrorCardBorder, DotError),
             _ => (Localization.T("Sẵn sàng", "Ready"), DotReady, Brush("#121821"), Brush("#2A3442"), DotReady)
         };
 
-        MiniViewStatusText.Text = stateText;
-        MiniViewStatusDot.Fill = dotBrush;
-        MiniViewStatusPill.Background = pillBg;
-        MiniViewStatusPill.BorderBrush = pillBorder;
-        MiniViewStatusText.Foreground = textBrush;
+        MiniModeStatusText.Text = stateText;
+        MiniModeStatusDot.Fill = dotBrush;
+        MiniModeStatusPill.Background = pillBg;
+        MiniModeStatusPill.BorderBrush = pillBorder;
+        MiniModeStatusText.Foreground = textBrush;
+        MiniModeCard.BorderBrush = status.IsActive ? ActiveCardBorder : CardBorder;
 
-        string? hint = null;
-        if (status.IsOpen && cfg.ClickThrough)
+        if (status.IsActive && status.ActualClientWidth > 0)
         {
-            hint = Localization.T(
-                $"Đang bật xuyên chuột. Bỏ chọn ở đây, dùng khay hệ thống hoặc nhấn {miniViewBinding.CanonicalText} để tắt.",
-                $"Click-through is active. Uncheck here, use tray menu, or press {miniViewBinding.CanonicalText} to exit.");
+            string pinTag = status.AlwaysOnTop
+                ? Localization.T("Đã ghim", "Pinned")
+                : Localization.T("Không ghim", "Unpinned");
+            MiniModeActualSizeText.Text = $"{status.ActualClientWidth}×{status.ActualClientHeight} · {pinTag}";
+            MiniModeActualSizeText.Visibility = Visibility.Visible;
         }
-        else if (status.State == MiniViewState.Paused)
+        else
         {
-            hint = Localization.T(
-                "Play Together đang thu nhỏ — bấm 'Về game' để khôi phục khung hình live.",
-                "Play Together is minimized — click 'Return to game' to resume live preview.");
-        }
-        else if (status.State is MiniViewState.Unavailable or MiniViewState.Error && !string.IsNullOrWhiteSpace(status.Message))
-        {
-            hint = status.ReasonCode == "target_not_found"
-                ? Localization.T("Mở Play Together (Steam) rồi bấm Mở Mini View.", "Launch Play Together (Steam), then open Mini View.")
-                : status.Message;
+            MiniModeActualSizeText.Visibility = Visibility.Collapsed;
         }
 
-        MiniViewHintText.Text = hint ?? "";
-        MiniViewHintText.Visibility = string.IsNullOrEmpty(hint) ? Visibility.Collapsed : Visibility.Visible;
+        string? hint = miniModeErrorHint;
+        if (hint == null && status.SizeMismatchWarning && !string.IsNullOrWhiteSpace(status.Message))
+            hint = status.Message;
+        else if (hint == null && status.State is MiniModeState.Unavailable or MiniModeState.Error && !string.IsNullOrWhiteSpace(status.Message))
+            hint = status.Message;
 
-        if (trayMiniViewItem != null)
+        MiniModeHintText.Text = hint ?? "";
+        MiniModeHintText.Visibility = string.IsNullOrEmpty(hint) ? Visibility.Collapsed : Visibility.Visible;
+
+        if (trayMiniModeItem != null)
         {
-            trayMiniViewItem.Text = status.IsOpen
-                ? Localization.T($"Đóng Mini View ({miniViewBinding.CanonicalText})", $"Close Mini View ({miniViewBinding.CanonicalText})")
-                : Localization.T($"Mở Mini View ({miniViewBinding.CanonicalText})", $"Open Mini View ({miniViewBinding.CanonicalText})");
-        }
-        if (trayDisableClickThroughItem != null)
-        {
-            trayDisableClickThroughItem.Text = Localization.T("Tắt xuyên chuột Mini View", "Disable Mini View click-through");
-            trayDisableClickThroughItem.Visible = status.IsOpen && cfg.ClickThrough;
+            trayMiniModeItem.Text = status.IsActive
+                ? Localization.T($"Khôi phục từ Mini Mode ({miniModeBinding.CanonicalText})", $"Restore from Mini Mode ({miniModeBinding.CanonicalText})")
+                : Localization.T($"Bật Mini Mode ({miniModeBinding.CanonicalText})", $"Enable Mini Mode ({miniModeBinding.CanonicalText})");
         }
     }
 
-    static void StyleMiniViewChipButton(Button btn, bool active)
+    static void StyleMiniModeChipButton(Button btn, bool active)
     {
         btn.Background = active ? SegActiveBg : PresetBg;
         btn.BorderBrush = active ? SegActiveBorder : PresetBorder;
         btn.Foreground = active ? SegActiveText : SegInactiveText;
     }
+
+    // ─────────────────────────────────────────────────────────────
+    // Track B — Monitor Picker (Approved in v1.4 acceptance)
+    // ─────────────────────────────────────────────────────────────
 
     MonitorPickerSnapshot RefreshMonitorPicker(DisplayModeSession.DisplayScanResult scan, bool applySavedSelection)
     {
@@ -519,7 +548,7 @@ public partial class MainWindow
 
     static int RunV14SelfCheck()
     {
-        MiniViewPlacement.RunSelfCheck();
+        MiniModePlacement.RunSelfCheck();
         MonitorPickerService.RunSelfCheck();
         Console.WriteLine("V14_SELF_CHECK_OK");
         return 0;

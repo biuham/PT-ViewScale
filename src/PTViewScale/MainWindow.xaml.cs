@@ -24,7 +24,7 @@ namespace PTViewScale;
 public partial class MainWindow : Window
 {
     const int ToggleHotkey = 1, RestoreHotkey = 2;
-    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniView }
+    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniMode }
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
@@ -134,6 +134,7 @@ public partial class MainWindow : Window
         if (args is [DisplayModeSession.ChildArgument]) return DisplayModeSession.RunChild();
         if (args is [FrameHoldSession.ChildArgument, ..]) return FrameHoldSession.RunWatchdog(args[1..]);
         if (args is [FrameHoldSession.VerifyArgument, ..]) return FrameHoldSession.RunVerify(args[1..]);
+        if (args is [MiniMode.MiniModeSession.WatchdogArgument]) return MiniMode.MiniModeSession.RunWatchdog();
         if (args is ["--v14-self-check"]) return RunV14SelfCheck();
         if (args is ["--preview-confirm"])
         {
@@ -293,9 +294,9 @@ public partial class MainWindow : Window
         PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(stackUtilities ? 1 : 50, GridUnitType.Star);
         PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(stackUtilities ? 0 : 10, GridUnitType.Pixel);
         PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(stackUtilities ? 0 : 50, GridUnitType.Star);
-        Grid.SetColumn(MiniViewCard, stackUtilities ? 0 : 2);
-        Grid.SetRow(MiniViewCard, stackUtilities ? 1 : 0);
-        MiniViewCard.Margin = new Thickness(0, stackUtilities ? 10 : 0, 0, 0);
+        Grid.SetColumn(MiniModeCard, stackUtilities ? 0 : 2);
+        Grid.SetRow(MiniModeCard, stackUtilities ? 1 : 0);
+        MiniModeCard.Margin = new Thickness(0, stackUtilities ? 10 : 0, 0, 0);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -306,7 +307,7 @@ public partial class MainWindow : Window
         HwndSource.FromHwnd(hwnd).AddHook(OnMessage);
         canRestore = Native.RegisterHotKey(hwnd, RestoreHotkey, restoreBinding.RegisterModifiers, restoreBinding.VirtualKey);
         canToggle = Native.RegisterHotKey(hwnd, ToggleHotkey, toggleBinding.RegisterModifiers, toggleBinding.VirtualKey);
-        RegisterMiniViewHotkeyOnInit();
+        RegisterMiniModeHotkeyOnInit();
         AppLogger.Info($"Started PT ViewScale v{AppLogger.AppVersion} (lang={Localization.CurrentLanguage}, toggle={toggleBinding.CanonicalText}, restore={restoreBinding.CanonicalText}, startInTray={startInTray})");
         if (!canRestore) AppLogger.Warn($"RegisterHotKey failed for restore shortcut {restoreBinding.CanonicalText}");
         if (!canToggle) AppLogger.Warn($"RegisterHotKey failed for toggle shortcut {toggleBinding.CanonicalText}");
@@ -619,11 +620,11 @@ public partial class MainWindow : Window
     void SaveFrameHoldHotkey(HotkeyBinding candidate)
     {
         recordingHotkey = HotkeyTarget.None;
-        if (candidate == toggleBinding || candidate == restoreBinding || candidate == miniViewBinding)
+        if (candidate == toggleBinding || candidate == restoreBinding || candidate == miniModeBinding)
         {
             string otherName = candidate == toggleBinding ? FooterToggleLabel.Text
                 : candidate == restoreBinding ? FooterRestoreLabel.Text
-                : SettingsMiniViewKeyLabel.Text;
+                : SettingsMiniModeKeyLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
         }
@@ -714,17 +715,17 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (recordingHotkey == HotkeyTarget.MiniView)
+        if (recordingHotkey == HotkeyTarget.MiniMode)
         {
-            SaveMiniViewHotkey(candidate);
+            SaveMiniModeHotkey(candidate);
             return;
         }
 
         var other = recordingHotkey == HotkeyTarget.Toggle ? restoreBinding : toggleBinding;
-        if (candidate == other || candidate == frameHoldBinding || candidate == miniViewBinding)
+        if (candidate == other || candidate == frameHoldBinding || candidate == miniModeBinding)
         {
             string otherName = candidate == frameHoldBinding ? SettingsFrameHoldKeyLabel.Text
-                : candidate == miniViewBinding ? SettingsMiniViewKeyLabel.Text
+                : candidate == miniModeBinding ? SettingsMiniModeKeyLabel.Text
                 : recordingHotkey == HotkeyTarget.Toggle ? FooterRestoreLabel.Text : FooterToggleLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
@@ -775,14 +776,14 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(HandleDisplayTopologyChanged);
             return 0;
         }
-        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniViewHotkey) return 0;
+        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniModeHotkey) return 0;
         handled = true;
         if (recordingHotkey != HotkeyTarget.None)
         {
-            if (wParam == MiniViewHotkey)
+            if (wParam == MiniModeHotkey)
             {
-                if (recordingHotkey == HotkeyTarget.MiniView) CancelHotkeyRecording();
-                else ShowHotkeyConflict(miniViewBinding, SettingsMiniViewKeyLabel.Text);
+                if (recordingHotkey == HotkeyTarget.MiniMode) CancelHotkeyRecording();
+                else ShowHotkeyConflict(miniModeBinding, SettingsMiniModeKeyLabel.Text);
                 return 0;
             }
             bool isRestore = wParam == RestoreHotkey;
@@ -795,7 +796,7 @@ public partial class MainWindow : Window
             return 0;
         }
         if (wParam == RestoreHotkey) HandleRestoreAll();
-        else if (wParam == MiniViewHotkey) HandleMiniViewToggle();
+        else if (wParam == MiniModeHotkey) HandleMiniModeToggle();
         else HandleToggleAction();
         return 0;
     }
@@ -816,6 +817,11 @@ public partial class MainWindow : Window
     void HandleRestoreAll()
     {
         frameHoldSession.EmergencyRestore();
+        if (miniModeSession?.IsActive == true)
+        {
+            miniModeSession.Restore();
+            RefreshMiniModeUi();
+        }
         if (viewportChild != null || viewportBusy) _ = ChangeViewport(restoreOnly: true);
         if (displayChild != null || displayBusy) _ = RestoreDisplayMode();
     }
@@ -864,7 +870,7 @@ public partial class MainWindow : Window
             ch = parsedCh;
         }
         string? customProc = (CustomWindowCombo.SelectedItem as CustomWindowComboItem)?.Window.ProcessName ?? savedCustomProcessName ?? current.CustomGameProcess;
-        var mvCfg = miniViewSession?.Config;
+        var mmCfg = miniModeSession?.Config;
         string? stableKey = savedValMonitorStableKey ?? lastMonitorSnapshot?.SelectedMonitor?.StableKey ?? current.ValMonitorStableKey;
         ViewportSession.SaveSettings(new ViewportSession.SavedSettings(
             ptW, ptH, MinimizeToTrayCheck.IsChecked == true, vw, vh, vhz,
@@ -879,15 +885,13 @@ public partial class MainWindow : Window
             CustomAutoRestoreOnExit.IsChecked == true,
             FrameHoldEnabled: frameHoldEnabled,
             FrameHoldHotkey: frameHoldBinding.CanonicalText,
-            MiniViewHotkey: miniViewBinding.CanonicalText,
-            MiniViewSizePreset: mvCfg?.SizePreset.ToString() ?? current.MiniViewSizePreset,
-            MiniViewAlwaysOnTop: mvCfg?.AlwaysOnTop ?? current.MiniViewAlwaysOnTop,
-            MiniViewClickThrough: mvCfg?.ClickThrough ?? current.MiniViewClickThrough,
-            MiniViewOpacity: mvCfg != null ? (int)mvCfg.Opacity : current.MiniViewOpacity,
-            MiniViewLeft: mvCfg?.SavedLeft ?? current.MiniViewLeft,
-            MiniViewTop: mvCfg?.SavedTop ?? current.MiniViewTop,
-            MiniViewCustomWidth: mvCfg?.CustomWidth ?? current.MiniViewCustomWidth,
-            MiniViewCustomHeight: mvCfg?.CustomHeight ?? current.MiniViewCustomHeight,
+            MiniModeHotkey: miniModeBinding.CanonicalText,
+            MiniModeSizePreset: mmCfg?.SizePreset.ToString() ?? current.MiniModeSizePreset,
+            MiniModeCustomWidth: mmCfg?.CustomWidth ?? current.MiniModeCustomWidth,
+            MiniModeCustomHeight: mmCfg?.CustomHeight ?? current.MiniModeCustomHeight,
+            MiniModeAlwaysOnTop: mmCfg?.AlwaysOnTop ?? current.MiniModeAlwaysOnTop,
+            MiniModeLeft: mmCfg?.SavedLeft ?? current.MiniModeLeft,
+            MiniModeTop: mmCfg?.SavedTop ?? current.MiniModeTop,
             ValMonitorStableKey: stableKey,
             ValMonitorSelectionMode: valMonitorAutoDetect ? "AutoDetect" : "Manual"));
     }
@@ -1368,6 +1372,14 @@ public partial class MainWindow : Window
         if (restoreOnly && viewportChild == null) return;
         if (viewportChild == null && !canRestore) return;
         bool isCustom = viewportChild != null ? activeSessionOwner == ActiveSessionOwner.CustomBorderless : forCustomGame;
+        if (viewportChild == null && !isCustom && miniModeSession?.IsActive == true)
+        {
+            viewportError = Localization.T(
+                "Đang bật Mini Mode — hãy bấm Khôi phục trước khi bật Khung rộng.",
+                "Mini Mode is active — click Restore before enabling Wide View.");
+            Refresh();
+            return;
+        }
         if (viewportChild == null && (displayChild != null || displayBusy))
         {
             string msg = Localization.T(
@@ -2404,8 +2416,8 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.Restore, canRestore, FooterRestoreLabel.Text);
         RenderHotkeyButton(EditFrameHoldHotkeyButton, FrameHoldHotkeyContent, frameHoldBinding,
             recordingHotkey == HotkeyTarget.FrameHold, true, SettingsFrameHoldKeyLabel.Text);
-        RenderHotkeyButton(EditMiniViewHotkeyButton, MiniViewHotkeyContent, miniViewBinding,
-            recordingHotkey == HotkeyTarget.MiniView, canMiniViewHotkey, SettingsMiniViewKeyLabel.Text);
+        RenderHotkeyButton(EditMiniModeHotkeyButton, MiniModeHotkeyContent, miniModeBinding,
+            recordingHotkey == HotkeyTarget.MiniMode, canMiniModeHotkey, SettingsMiniModeKeyLabel.Text);
         RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 44);
         RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 32);
 
@@ -2430,11 +2442,11 @@ public partial class MainWindow : Window
                     $"Phím tắt {toggleBinding.CanonicalText} đang bị ứng dụng khác dùng. Bạn vẫn dùng được nút bấm, hoặc bấm vào phím tắt ở trên để đổi.",
                     $"Shortcut {toggleBinding.CanonicalText} is in use by another app. UI buttons still work, or click the shortcut above to change it.");
             }
-            else if (!canMiniViewHotkey)
+            else if (!canMiniModeHotkey)
             {
                 warning = Localization.T(
-                    $"Phím tắt Mini View {miniViewBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
-                    $"Mini View shortcut {miniViewBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
+                    $"Phím tắt Mini Mode {miniModeBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
+                    $"Mini Mode shortcut {miniModeBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
             }
         }
 
