@@ -17,10 +17,12 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
     internal const string DefaultToggleText = "Ctrl+Alt+Z";
     internal const string DefaultRestoreText = "Ctrl+Alt+R";
     internal const string DefaultFrameHoldText = "`";
+    internal const string DefaultMiniModeText = "Ctrl+Alt+M";
 
     internal static readonly HotkeyBinding DefaultToggle = new(ModControl | ModAlt, 'Z', DefaultToggleText);
     internal static readonly HotkeyBinding DefaultRestore = new(ModControl | ModAlt, 'R', DefaultRestoreText);
     internal static readonly HotkeyBinding DefaultFrameHold = new(0, VkOem3, DefaultFrameHoldText);
+    internal static readonly HotkeyBinding DefaultMiniMode = new(ModControl | ModAlt, 'M', DefaultMiniModeText);
 
     internal uint RegisterModifiers => Modifiers | ModNoRepeat;
 
@@ -116,6 +118,15 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         if (DefaultFrameHold != toggle && DefaultFrameHold != restore)
             return DefaultFrameHold;
         return new HotkeyBinding(0, 0x78, "F9");
+    }
+
+    internal static HotkeyBinding NormalizeMiniMode(string? text, HotkeyBinding toggle, HotkeyBinding restore, HotkeyBinding frameHold)
+    {
+        if (TryParse(text, out var parsed) && parsed != toggle && parsed != restore && parsed != frameHold)
+            return parsed;
+        if (DefaultMiniMode != toggle && DefaultMiniMode != restore && DefaultMiniMode != frameHold)
+            return DefaultMiniMode;
+        return new HotkeyBinding(ModControl | ModAlt, 'V', "Ctrl+Alt+V");
     }
 
     internal static (HotkeyBinding Toggle, HotkeyBinding Restore) NormalizePair(string? toggleText, string? restoreText)
@@ -232,7 +243,17 @@ static class ViewportSession
         int CustomHeight = DefaultCustomHeight,
         bool? CustomAutoRestoreOnExit = true,
         bool FrameHoldEnabled = false,
-        string? FrameHoldHotkey = null);
+        string? FrameHoldHotkey = null,
+        string? MiniModeHotkey = null,
+        string? MiniModeSizePreset = null,
+        int MiniModeCustomWidth = 640,
+        int MiniModeCustomHeight = 360,
+        bool MiniModeAlwaysOnTop = true,
+        int? MiniModeLeft = null,
+        int? MiniModeTop = null,
+        string? MiniViewHotkey = null,
+        string? ValMonitorStableKey = null,
+        string? ValMonitorSelectionMode = null);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
     internal static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
@@ -292,6 +313,7 @@ static class ViewportSession
                     string lang = Localization.NormalizeLanguage(saved.Language);
                     var (toggle, restore) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
                     var frameHold = HotkeyBinding.NormalizeFrameHold(saved.FrameHoldHotkey, toggle, restore);
+                    var miniMode = HotkeyBinding.NormalizeMiniMode(saved.MiniModeHotkey ?? saved.MiniViewHotkey, toggle, restore, frameHold);
                     return saved with
                     {
                         Width = valid ? saved.Width : defaultWidth,
@@ -304,7 +326,9 @@ static class ViewportSession
                         CustomGameMode = NormalizeCustomMode(saved.CustomGameMode),
                         CustomWidth = customValid ? saved.CustomWidth : DefaultCustomWidth,
                         CustomHeight = customValid ? saved.CustomHeight : DefaultCustomHeight,
-                        FrameHoldHotkey = frameHold.CanonicalText
+                        FrameHoldHotkey = frameHold.CanonicalText,
+                        MiniModeHotkey = miniMode.CanonicalText,
+                        MiniViewHotkey = null
                     };
                 }
             }
@@ -317,7 +341,8 @@ static class ViewportSession
             ToggleHotkey: HotkeyBinding.DefaultToggleText,
             RestoreHotkey: HotkeyBinding.DefaultRestoreText,
             FrameHoldEnabled: false,
-            FrameHoldHotkey: HotkeyBinding.DefaultFrameHoldText);
+            FrameHoldHotkey: HotkeyBinding.DefaultFrameHoldText,
+            MiniModeHotkey: HotkeyBinding.DefaultMiniModeText);
     }
 
     internal static void SaveSettings(SavedSettings settings)

@@ -12,10 +12,12 @@ namespace PTViewScale;
 
 public partial class MainWindow
 {
-    sealed record CustomWindowComboItem(CandidateWindow Window, string Label)
+    sealed record CustomWindowComboItem(CandidateWindow Window, string Label, string TitleText, string SubtitleText, ImageSource? IconSource)
     {
         public override string ToString() => Label;
     }
+
+    static readonly Dictionary<string, ImageSource?> ProcessIconCache = new(StringComparer.OrdinalIgnoreCase);
 
     void InitializeV11()
     {
@@ -69,9 +71,13 @@ public partial class MainWindow
             _ => Localization.GpuScaling.OpenPanelButton
         };
 
-        CustomWindowHeader.Text = Localization.CustomGame.WindowHeader;
+        CustomWindowHeader.Text = customWindows.Count > 0
+            ? Localization.T($"CỬA SỔ ĐANG CHẠY ({customWindows.Count})", $"RUNNING WINDOWS ({customWindows.Count})")
+            : Localization.CustomGame.WindowHeader;
         ScanWindowsButton.Content = new System.Windows.Shapes.Path { Data = System.Windows.Media.Geometry.Parse("M 14,3 L 14,7 L 10,7 M 14,7 A 6,6 0 0 0 3,5 M 2,13 L 2,9 L 6,9 M 2,9 A 6,6 0 0 0 13,11"), Stroke = System.Windows.Media.Brushes.LightSteelBlue, StrokeThickness = 1.5, Width = 14, Height = 14, Stretch = System.Windows.Media.Stretch.Uniform };
-        CustomWindowPlaceholder.Text = Localization.T("Chọn cửa sổ game hoặc ứng dụng", "Select a game or app window");
+        CustomWindowPlaceholder.Text = Localization.T(
+            "Không tìm thấy cửa sổ đang chạy. Hãy mở game rồi quét lại.",
+            "No available windows found. Open your game and refresh the list.");
         ScanWindowsButton.ToolTip = Localization.T("Quét cửa sổ", "Scan windows");
         AutomationProperties.SetName(CustomWindowCombo, Localization.CustomGame.SelectPlaceholder);
         CustomAdminWarningText.Text = Localization.CustomGame.AdminWarning;
@@ -101,12 +107,13 @@ public partial class MainWindow
         CustomMetricModeLabel.Text = Localization.Obsidian.CustomMetricMode;
 
         CheckUpdateButton.Content = Localization.Updates.CheckButton;
-        ExportDiagnosticsButton.Content = Localization.Diagnostics.ExportButton;
+        AutomationProperties.SetName(ExportDiagnosticsButton, Localization.Diagnostics.ExportButton);
 
         RenderPtProfiles();
         RenderValProfiles();
         if (customWindows.Count == 0)
             PopulateCustomWindowCombo(applySavedSelection: false);
+        ApplyLanguageV14();
     }
 
     void RefreshFrameHoldStatus()
@@ -498,6 +505,9 @@ public partial class MainWindow
     {
         var prev = CustomWindowCombo.SelectedItem as CustomWindowComboItem;
         updatingCombos = true;
+        CustomWindowHeader.Text = customWindows.Count > 0
+            ? Localization.T($"CỬA SỔ ĐANG CHẠY ({customWindows.Count})", $"RUNNING WINDOWS ({customWindows.Count})")
+            : Localization.CustomGame.WindowHeader;
         if (customWindows.Count == 0)
         {
             CustomWindowCombo.ItemsSource = Array.Empty<CustomWindowComboItem>();
@@ -509,8 +519,11 @@ public partial class MainWindow
 
         var items = customWindows.Select(w =>
         {
-            string title = w.Title.Length > 34 ? w.Title[..34] + "…" : w.Title;
-            return new CustomWindowComboItem(w, $"{w.ProcessName} — {title} ({w.Width}×{w.Height})");
+            string title = string.IsNullOrWhiteSpace(w.Title) ? w.ProcessName : w.Title.Trim();
+            string shortTitle = title.Length > 42 ? title[..42] + "…" : title;
+            string sub = $"{w.ProcessName}.exe · {w.Width} × {w.Height}";
+            ProcessIconCache.TryGetValue(w.ProcessName, out var cachedIcon);
+            return new CustomWindowComboItem(w, $"{shortTitle} — {sub}", shortTitle, sub, cachedIcon);
         }).ToList();
 
         CustomWindowComboItem? selected = null;
@@ -525,6 +538,60 @@ public partial class MainWindow
         CustomWindowCombo.SelectedItem = selected;
         CustomAdminWarningBanner.Visibility = selected.Window.IsElevated ? Visibility.Visible : Visibility.Collapsed;
         updatingCombos = false;
+
+        LoadMissingWindowIconsAsync(customWindows);
+    }
+
+    void LoadMissingWindowIconsAsync(IReadOnlyList<CandidateWindow> windows)
+    {
+        var missing = windows
+            .Where(w => !ProcessIconCache.ContainsKey(w.ProcessName))
+            .GroupBy(w => w.ProcessName, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (g.First().ProcessName, g.First().ProcessId))
+            .ToArray();
+        if (missing.Length == 0) return;
+
+        _ = Task.Run(() =>
+        {
+            bool anyLoaded = false;
+            foreach (var (procName, pid) in missing)
+            {
+                ImageSource? icon = TryExtractProcessIcon(pid);
+                lock (ProcessIconCache)
+                {
+                    ProcessIconCache[procName] = icon;
+                }
+                if (icon != null) anyLoaded = true;
+            }
+            if (anyLoaded)
+            {
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (!initializing && customWindows.Count > 0)
+                        PopulateCustomWindowCombo(applySavedSelection: false);
+                });
+            }
+        });
+    }
+
+    static ImageSource? TryExtractProcessIcon(int pid)
+    {
+        try
+        {
+            using var proc = Process.GetProcessById(pid);
+            string? path = proc.MainModule?.FileName;
+            if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path)) return null;
+            using var ico = System.Drawing.Icon.ExtractAssociatedIcon(path);
+            if (ico == null) return null;
+            var src = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+                ico.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromWidthAndHeight(24, 24));
+            src.Freeze();
+            return src;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     void CustomWindowChanged(object sender, SelectionChangedEventArgs e)
