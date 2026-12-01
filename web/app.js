@@ -451,9 +451,41 @@
     const pillAfter = document.getElementById("pill-after");
     if (!stage || !range || !viewport) return;
 
-    range.addEventListener("input", () => {
+    const updateSplit = () => {
       stage.style.setProperty("--split", `${range.value}%`);
+    };
+    range.addEventListener("input", updateSplit);
+
+    const knob = stage.querySelector(".compare-knob");
+    let dragPointer;
+    const startDrag = (event) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      dragPointer = event.pointerId;
+      stage.setAttribute("data-compare-dragging", "");
+    };
+    const endDrag = () => {
+      dragPointer = undefined;
+      stage.removeAttribute("data-compare-dragging");
+    };
+    range.addEventListener("pointerdown", startDrag);
+    knob?.addEventListener("pointerdown", (event) => {
+      startDrag(event);
+      if (dragPointer !== event.pointerId) return;
+      range.focus({ preventScroll: true });
+      knob.setPointerCapture(event.pointerId);
     });
+    knob?.addEventListener("pointermove", (event) => {
+      if (dragPointer !== event.pointerId || !knob.hasPointerCapture(event.pointerId)) return;
+      const { left, width } = stage.getBoundingClientRect();
+      range.value = Math.round(100 * (event.clientX - left) / width);
+      updateSplit();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      window.addEventListener(type, (event) => {
+        if (event.pointerId === dragPointer) endDrag();
+      }, true);
+    }
+    window.addEventListener("blur", endDrag);
 
     document.querySelectorAll(".preset-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -581,56 +613,91 @@
   }
 
   function wireFloatingBar() {
-    const heroTarget = document.querySelector("#hero-section .hero-cta") || document.getElementById("hero-section");
+    const heroTarget = document.querySelector("#hero-section [data-download-link]");
     const verifySection = document.getElementById("verify");
+    const dropzone = document.getElementById("hash-dropzone");
     const finalCta = document.getElementById("final-cta");
     const footer = document.querySelector("footer.footer");
     const lightbox = document.getElementById("lightbox");
     const bar = document.getElementById("float-bar");
-    if (!heroTarget || !bar || !("IntersectionObserver" in window)) return;
+    const workspace = document.querySelector("[data-workspace-root]");
+    const compare = document.getElementById("compare-stage");
+    if (!heroTarget || !bar) return;
 
-    const mobileMq = window.matchMedia("(max-width: 720px)");
-    let heroVisible = true;
-    let verifyVisible = false;
-    let finalCtaVisible = false;
-    let footerVisible = false;
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    const visible = new Set([heroTarget]);
+    const workspacePointers = new Set();
+    let workspaceTimer;
+    let verifierHovered = false;
 
     const syncBar = () => {
-      const lightboxOpen = Boolean(lightbox && lightbox.open);
-      const pastHero = !heroVisible;
-      const blockedOnMobile = mobileMq.matches && verifyVisible;
-      const showBar = pastHero && !finalCtaVisible && !footerVisible && !blockedOnMobile && !lightboxOpen;
+      const pastHero = !visible.has(heroTarget);
+      const hidden = !pastHero || visible.has(finalCta) || visible.has(footer)
+        || (mobileMq.matches && visible.has(verifySection)) || lightbox?.open
+        || compare?.hasAttribute("data-compare-dragging")
+        || workspacePointers.size > 0 || workspaceTimer !== undefined
+        || workspace?.matches(':focus-within, [data-smart-snap-open="true"]')
+        || verifierHovered || verifySection?.matches(":focus-within") || dropzone?.matches(".is-dragover");
       document.body.classList.toggle("is-scrolled", pastHero);
-      document.body.classList.toggle("float-bar-hidden", !showBar);
-      bar.setAttribute("aria-hidden", String(!showBar));
-      bar.inert = !showBar;
+      bar.inert = Boolean(hidden);
+      bar.setAttribute("aria-hidden", String(bar.inert));
     };
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.target === heroTarget) heroVisible = entry.isIntersecting;
-          if (entry.target === verifySection) verifyVisible = entry.isIntersecting;
-          if (entry.target === finalCta) finalCtaVisible = entry.isIntersecting;
-          if (entry.target === footer) footerVisible = entry.isIntersecting;
+    const targets = [heroTarget, verifySection, finalCta, footer].filter(Boolean);
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (isIntersecting) visible.add(target);
+          else visible.delete(target);
         });
         syncBar();
-      },
-      { threshold: 0.02 }
-    );
-
-    io.observe(heroTarget);
-    if (verifySection) io.observe(verifySection);
-    if (finalCta) io.observe(finalCta);
-    if (footer) io.observe(footer);
+      });
+      targets.forEach((target) => io.observe(target));
+    }
     mobileMq.addEventListener("change", syncBar);
 
-    if (lightbox) {
-      lightbox.addEventListener("close", syncBar);
-      if ("MutationObserver" in window) {
-        new MutationObserver(syncBar).observe(lightbox, { attributes: true, attributeFilter: ["open"] });
-      }
+    for (const area of [workspace, verifySection]) {
+      area?.addEventListener("focusin", syncBar);
+      area?.addEventListener("focusout", () => queueMicrotask(syncBar));
     }
+    verifySection?.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      verifierHovered = true;
+      syncBar();
+    });
+    verifySection?.addEventListener("pointerleave", () => {
+      verifierHovered = false;
+      syncBar();
+    });
+
+    const keepWorkspaceClear = () => {
+      clearTimeout(workspaceTimer);
+      workspaceTimer = setTimeout(() => {
+        workspaceTimer = undefined;
+        syncBar();
+      }, 1200);
+      syncBar();
+    };
+    workspace?.addEventListener("pointerdown", (event) => {
+      workspacePointers.add(event.pointerId);
+      keepWorkspaceClear();
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      window.addEventListener(type, (event) => {
+        if (workspacePointers.delete(event.pointerId)) keepWorkspaceClear();
+      }, true);
+    }
+    window.addEventListener("blur", () => {
+      workspacePointers.clear();
+      verifierHovered = false;
+      syncBar();
+    });
+
+    const observer = new MutationObserver(syncBar);
+    for (const [target, attribute] of [[lightbox, "open"], [compare, "data-compare-dragging"], [workspace, "data-smart-snap-open"], [dropzone, "class"]]) {
+      if (target) observer.observe(target, { attributes: true, attributeFilter: [attribute] });
+    }
+    syncBar();
   }
 
   async function verifyLocalFile(file) {
@@ -699,7 +766,7 @@
   }
 
   function wireReveal() {
-    const nodes = document.querySelectorAll(".reveal");
+    const nodes = document.querySelectorAll(".reveal:not(#final-cta)");
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       nodes.forEach((n) => n.classList.add("is-visible"));
       return;

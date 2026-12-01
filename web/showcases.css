@@ -4,32 +4,75 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(#172436, #40516A 73%);
+  background: linear-gradient(#0A1019, #1B2E43 66%, #09111B);
 }
 
 .sc-landscape { display: block; width: 100%; height: 100%; }
-.sc-water { opacity: .34; }
-.sc-reflection { opacity: .3; transform-box: fill-box; transform-origin: center; }
-.sc-wake { opacity: .4; }
+.oml-moon-reflect { transform-box: fill-box; transform-origin: center; }
 
-[data-scene="motion"] .sc-cloud-far { animation: sc-cloud-far 38s -9s linear infinite alternate; }
-[data-scene="motion"] .sc-cloud-near { animation: sc-cloud-near 24s -5s linear infinite alternate; }
-[data-scene="motion"] .sc-boat-crossing { animation: sc-cross-lake 18s -6s linear infinite; }
-[data-scene="motion"] .sc-boat-bob { animation: sc-boat-bob 3.8s ease-in-out infinite alternate; }
-[data-scene="motion"] .sc-wake { animation: sc-wake 3.8s ease-in-out infinite alternate; }
-[data-scene="motion"] .sc-water { animation: sc-water 4.8s ease-in-out infinite alternate; }
-[data-scene="motion"] .sc-reflection { animation: sc-reflection 5.2s ease-in-out infinite alternate; }
+[data-scene="motion"] .sc-landscape .oml-cloud-a { animation: oml-cloud-a 32s -10s linear infinite; }
+[data-scene="motion"] .sc-landscape .oml-cloud-b { animation: oml-cloud-b 44s -18s linear infinite; }
+[data-scene="motion"] .sc-landscape .oml-cloud-c { animation: oml-cloud-c 38s -26s linear infinite; }
+[data-scene="motion"] .sc-landscape .oml-mist { animation: oml-mist 40s -12s ease-in-out infinite alternate; }
+[data-scene="motion"] .sc-landscape .oml-boat-track { animation: oml-boat-track 22s -7s linear infinite; }
+[data-scene="motion"] .sc-landscape .oml-boat-bob { animation: oml-boat-bob 3.8s ease-in-out infinite alternate; }
+[data-scene="motion"] .sc-landscape .oml-ripple-a { animation: oml-ripple-a 7.5s -2s ease-in-out infinite alternate; }
+[data-scene="motion"] .sc-landscape .oml-ripple-b { animation: oml-ripple-b 9.5s -4s ease-in-out infinite alternate; }
+[data-scene="motion"] .sc-landscape .oml-moon-reflect { animation: oml-moon-reflect 6s ease-in-out infinite alternate; }
 
-/* Only switch play-state, so every layer keeps its current time. */
-[data-motion]:not(.sc-running) [data-scene="motion"] .sc-layer { animation-play-state: paused; }
+/* Only switch play-state so Frame Hold and visibility pauses preserve exact timeline position. */
+[data-motion]:not(.sc-running) [data-scene="motion"] .sc-landscape *,
+.ws-panel[aria-hidden="true"] .sc-landscape *,
+[data-ws-paused="true"] .sc-landscape *,
+#fh-demo-window[data-holding="true"] .sc-landscape *,
+#fh-preview[data-holding] .sc-landscape * {
+  animation-play-state: paused !important;
+}
 
-@keyframes sc-cloud-far { from { transform: translateX(-38px); } to { transform: translateX(108px); } }
-@keyframes sc-cloud-near { from { transform: translateX(58px); } to { transform: translateX(-115px); } }
-@keyframes sc-cross-lake { from { transform: translateX(-212px); } to { transform: translateX(525px); } }
-@keyframes sc-boat-bob { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
-@keyframes sc-wake { from { opacity: .28; } to { opacity: .54; } }
-@keyframes sc-water { from { transform: translateX(-6px); opacity: .28; } to { transform: translateX(10px); opacity: .55; } }
-@keyframes sc-reflection { from { transform: scaleX(.84); opacity: .27; } to { transform: scaleX(1.12); opacity: .45; } }
+@keyframes oml-cloud-a {
+  0% { transform: translateX(-110px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(160px); opacity: 0; }
+}
+@keyframes oml-cloud-b {
+  0% { transform: translateX(120px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(-150px); opacity: 0; }
+}
+@keyframes oml-cloud-c {
+  0% { transform: translateX(-130px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(120px); opacity: 0; }
+}
+@keyframes oml-mist {
+  from { transform: translateX(-18px); opacity: 0.72; }
+  to { transform: translateX(18px); opacity: 1; }
+}
+@keyframes oml-boat-track {
+  0% { transform: translateX(-110px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(260px); opacity: 0; }
+}
+@keyframes oml-boat-bob {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(1.5px); }
+}
+@keyframes oml-ripple-a {
+  from { transform: translateX(-7px); opacity: 0.78; }
+  to { transform: translateX(9px); opacity: 1; }
+}
+@keyframes oml-ripple-b {
+  from { transform: translateX(8px); opacity: 0.72; }
+  to { transform: translateX(-8px); opacity: 1; }
+}
+@keyframes oml-moon-reflect {
+  from { transform: scaleX(0.92); opacity: 0.78; }
+  to { transform: scaleX(1.08); opacity: 1; }
+}
 
 .sc-frame-window, .sc-mini-window, .sc-monitor {
   padding: 0;
@@ -169,22 +212,77 @@
   border-radius: var(--radius-sm);
   background: #0D1014;
 }
-.sc-monitor { min-width: 0; border: 0; border-radius: 4px; background: transparent; }
-.sc-bezel { display: block; padding: 5px 5px 8px; border: 1px solid #29313C; border-radius: 5px; background: #171B23; transition: border-color 180ms ease-out; }
-.sc-monitor:hover .sc-bezel { border-color: #7594B7; }
-.sc-monitor[aria-pressed="true"] .sc-bezel { border-color: var(--accent); }
+.sc-monitor { min-width: 0; border: 0; border-radius: 6px; background: transparent; }
+.sc-bezel,
+[data-workspace-root] .sc-displays .sc-monitor .sc-bezel {
+  display: block;
+  padding: 6px 6px 9px;
+  border: 1px solid #2D3847;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #1A222D 0%, #141A23 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out, background 180ms ease-out;
+}
+.sc-monitor:hover .sc-bezel,
+[data-workspace-root] .sc-displays .sc-monitor:hover .sc-bezel {
+  border-color: #4A5D75;
+}
+.sc-monitor[aria-pressed="true"] .sc-bezel,
+[data-workspace-root] .sc-displays .sc-monitor[aria-pressed="true"] .sc-bezel {
+  border-color: #A8C5E5;
+  background: linear-gradient(180deg, #1D2A3A 0%, #141A23 100%);
+  box-shadow: inset 0 1px 0 rgba(168, 197, 229, 0.16), 0 0 0 1px rgba(168, 197, 229, 0.22), 0 14px 32px rgba(0, 0, 0, 0.44);
+}
+.sc-monitor[data-applied] .sc-bezel,
+[data-workspace-root] .sc-displays .sc-monitor[data-applied] .sc-bezel {
+  border-color: #65D4BC;
+  box-shadow: inset 0 1px 0 rgba(101, 212, 188, 0.18), 0 0 0 1px rgba(101, 212, 188, 0.24), 0 14px 32px rgba(0, 0, 0, 0.44);
+}
 .sc-monitor .sc-landscape { transform: scaleX(1); transition: transform 380ms ease-out; }
 .sc-monitor[data-applied] .sc-landscape { transform: scaleX(1.333333); }
-.sc-stand { display: block; position: relative; width: 31%; height: 16px; margin-inline: auto; border-bottom: 3px solid #29313C; border-radius: 2px; }
-.sc-stand::before { position: absolute; content: ""; inset: 0 38%; background: #29313C; }
+.sc-stand,
+[data-workspace-root] .sc-displays .sc-monitor .sc-stand {
+  display: block;
+  position: relative;
+  width: 32%;
+  height: 16px;
+  margin-inline: auto;
+  border-bottom: 3px solid #2D3847;
+  border-radius: 2px;
+  transition: border-color 180ms ease-out;
+}
+.sc-stand::before,
+[data-workspace-root] .sc-displays .sc-monitor .sc-stand::before {
+  position: absolute;
+  content: "";
+  inset: 0 34%;
+  background: linear-gradient(180deg, #1A222D 0%, #2D3847 100%);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+.sc-stand::after {
+  position: absolute;
+  content: "";
+  left: -14%;
+  right: -14%;
+  top: calc(100% + 3px);
+  height: 6px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+  pointer-events: none;
+}
+[data-workspace-root] .sc-displays .sc-monitor[aria-pressed="true"] .sc-stand {
+  border-bottom-color: rgba(168, 197, 229, 0.65);
+}
+[data-workspace-root] .sc-displays .sc-monitor[data-applied] .sc-stand {
+  border-bottom-color: rgba(101, 212, 188, 0.72);
+}
 .sc-monitor-name, .sc-monitor-mode { display: block; overflow-wrap: anywhere; }
-.sc-monitor-name { margin-top: 7px; color: var(--text); font-weight: 600; font-size: clamp(.72rem, 2vw, .86rem); }
+.sc-monitor-name { margin-top: 9px; color: var(--text); font-weight: 600; font-size: clamp(.72rem, 2vw, .86rem); }
 .sc-monitor-name .mono, .sc-monitor-mode { color: #A0AABA; }
 .sc-monitor-mode { font-size: .72rem; }
 .sc-monitor-badges { display: flex; flex-wrap: wrap; gap: 4px; align-content: start; min-height: 1.7rem; margin-top: 4px; }
 .sc-monitor-badges .sc-badge { font-size: .61rem; }
 .sc-badge[hidden] { display: none; }
-.sc-selected { color: var(--accent); }
+.sc-selected { color: #A8C5E5; }
 .sc-applied { color: #65D4BC; }
 .sc-monitor-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 12px 0 0; }
 .sc-monitor-readout > div { border-top: 1px solid #29313C; padding-top: 5px; min-width: 0; }
@@ -198,6 +296,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sc-landscape * { animation-play-state: paused !important; }
+  #fh-demo-window[data-motion-allowed="true"] .sc-landscape *,
+  #fh-preview.sc-running .sc-landscape * { animation-play-state: running !important; }
+  #fh-demo-window[data-motion-allowed="true"][data-holding="true"] .sc-landscape *,
+  #fh-preview[data-holding] .sc-landscape *,
+  .ws-panel[aria-hidden="true"] #fh-demo-window[data-motion-allowed="true"] .sc-landscape *,
+  [data-ws-paused="true"] #fh-demo-window[data-motion-allowed="true"] .sc-landscape *,
+  .ws-panel[aria-hidden="true"] #fh-preview.sc-running .sc-landscape *,
+  [data-ws-paused="true"] #fh-preview.sc-running .sc-landscape * {
+    animation-play-state: paused !important;
+  }
   .sc-mini-window, .sc-bezel, .sc-monitor .sc-landscape, #fh-demo-toggle { transition: none; }
 }
 
@@ -262,7 +371,6 @@
   pointer-events: none;
   box-shadow: inset 0 1px 8px rgb(0 0 0 / .48);
 }
-.sc-monitor .sc-stand::before { background-image: linear-gradient(90deg, transparent, rgb(168 197 229 / .16), transparent); }
 
 [data-workspace-root] .ws-canvas .ws-custom-stage {
   background-image: linear-gradient(rgb(168 197 229 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(168 197 229 / .06) 1px, transparent 1px);

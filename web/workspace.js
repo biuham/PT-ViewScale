@@ -152,6 +152,7 @@
   const positions = { topLeft: [0, 0], topRight: [100, 0], center: [50, 50], bottomLeft: [0, 100], bottomRight: [100, 100] };
   const ratios = { "64:9": [64, 9], "16:3": [16, 3], "32:9": [32, 9], customDimensions: [1920, 800] };
   const dimensions = [[1920, 800], [2560, 1080], [1600, 900]];
+  const desktop = [2560, 1440];
   const nativeWindow = [1280, 720];
   const displayNames = { "01": "gaming", "02": "secondary" };
   const nativeMode = "1920 × 1080";
@@ -213,7 +214,7 @@
         <div class="ws-snap-magnetic"><label class="ws-toggle-row">${label("magnetic")}${toggle("ws-magnetic", true)}</label><p class="ws-snap-magnetic-desc" data-ws-text="magneticDesc"></p></div>
       </div></div>` : "";
     const wide = panelHead("wideTitle", "wideIntro") + canvas(`
-      <div class="ws-ratio-stage" data-motion><span class="ws-ratio-corner ws-corner-tl mono">${nativeMode}</span><div id="ws-ratio-view">${art("motion")}</div><span id="ws-ratio-mark" class="mono" role="status"></span></div>`) + `<div class="ws-toolbar">
+      <div class="ws-ratio-stage" data-motion><span class="ws-ratio-corner ws-corner-tl mono">${sizeText(desktop)}</span><div id="ws-ratio-view">${art("motion")}</div><span id="ws-ratio-mark" class="mono" role="status"></span></div>`) + `<div class="ws-toolbar">
       <div class="ws-actions" role="group" data-ws-aria="widePresets">${Object.keys(ratios).map((ratio) => ratio === "customDimensions" ? action(ratio, `data-ratio="${ratio}"`, icon(icons[ratio])) : `<button type="button" class="ws-button" data-ratio="${ratio}">${icon(icons[ratio])}<span>${ratio}</span></button>`).join("")}</div>
       <a href="#compare" class="ws-compare">${label("compare")} <span aria-hidden="true">↗</span></a>
       <div id="ws-wide-fields" hidden>${numberFields("wide", state.wide.custom)}</div></div>`
@@ -242,7 +243,7 @@
       ${cards([["frameControl", "frameControlNote", "key"], ["frameRelease", "frameReleaseNote", "restore"], ["frameRecovery", "frameRecoveryNote", "shield"]])}` + canvas(`
       <div id="fh-preview" data-motion>
         <button type="button" class="sc-frame-window" id="fh-demo-window">
-          ${chrome(label("playtogether"))}${art("motion", `<span class="sc-hold-overlay" hidden aria-hidden="true"><span class="sc-badge">Ⅱ ${label("holding")}</span></span>`)}
+          ${chrome(label("playtogether"))}${art("motion", '<span class="sc-hold-overlay" hidden aria-hidden="true"><span class="sc-badge">Ⅱ</span></span>')}
         </button>
       </div>`) + `</div>` + toolbar(`<span class="ws-keycaps">${label("frameHotkey")} <kbd>&#96;</kbd></span><span class="ws-divider" aria-hidden="true"></span>`, `
         <button type="button" class="ws-button" id="fh-demo-toggle" aria-keyshortcuts="&#96;"><span></span></button>
@@ -271,8 +272,9 @@
 
     const custom = `<div class="ws-intro-column">${panelHead("customTitle", "customIntro", "customAccent")}
       ${cards([["windowSelector", "windowSelectorNote", "custom"], ["customDimensions", "dimensionsNote", "customDimensions"], ["borderless", "borderlessNote", "borderless"], ["displayMode", "displayModeNote", "speed"], ["restore", "customRestoreNote", "restore"]])}</div><div class="ws-playground">` + canvas(`
-      <div class="sc-desktop ws-custom-stage" aria-hidden="true">
-        <div id="ws-custom-window">${chrome(label("sampleWindow"))}<div class="ws-sample-body"><span></span>${art()}</div></div>
+       <div class="sc-desktop ws-custom-stage" aria-hidden="true">
+         <span class="ws-stage-corner ws-corner-tl mono">${sizeText(desktop)}</span>
+         <div id="ws-custom-window">${chrome(label("sampleWindow"))}<div class="ws-sample-body"><span></span>${art()}</div></div>
         <div id="ws-custom-outline"><span class="sc-dimension-width mono"></span><span class="sc-dimension-height mono"></span></div>
       </div>`) + `<div class="ws-toolbar ws-custom-bar">
        <div class="ws-actions ws-custom-presets" role="group" data-ws-aria="customControls">${label("presets")}
@@ -280,7 +282,7 @@
       <form id="ws-custom-form" class="ws-actions">
         ${numberFields("custom", state.custom.target)}
         <label class="ws-toggle-row">${label("borderlessShort")}${toggle("ws-custom-borderless")}</label>
-        <button type="submit" class="ws-button">${label("apply")}</button>${action("restore", 'id="ws-custom-restore"')}
+         <div class="ws-custom-actions"><button type="submit" class="ws-button">${label("apply")}</button>${action("restore", 'id="ws-custom-restore"')}</div>
        </form></div><div class="ws-custom-readout" role="status"><span>${label("current")} <b class="mono" id="ws-custom-current"></b></span><span>${label("target")} <b class="mono" id="ws-custom-target"></b></span></div>${caption("customCaption")}</div>`;
 
     root.setAttribute("aria-labelledby", "ws-heading");
@@ -332,7 +334,10 @@
     }
 
     function updateMotion() {
-      const visible = (stage) => !document.hidden && inView.has(stage);
+      const paused = document.hidden || !inView.has(root);
+      if (paused) root.dataset.wsPaused = "true";
+      else delete root.dataset.wsPaused;
+      const visible = (stage) => !paused && inView.has(stage);
       miniStage.classList.toggle("sc-running", active("mini-mode") && visible(miniStage) && !reduced.matches);
       frameStage.classList.toggle("sc-running", active("frame-hold") && visible(frameStage) && !state.frame.holding && (!reduced.matches || state.frame.optIn));
       wideStage.classList.toggle("sc-running", active("wide-view") && visible(wideStage) && !reduced.matches);
@@ -407,6 +412,7 @@
     function closeSnap(returnFocus = true) {
       if (!snap || snap.hidden) return;
       snap.hidden = true;
+      delete root.dataset.smartSnapOpen;
       positionButton.setAttribute("aria-expanded", "false");
       if (returnFocus) positionButton.focus({ preventScroll: true });
     }
@@ -440,7 +446,7 @@
       const isCustom = ratio === "customDimensions";
       const [width, height] = isCustom ? customSize : ratios[ratio];
       id("ws-ratio-view").style.setProperty("--ratio", width / height);
-      const target = isCustom ? customSize : [2560, 2560 * height / width];
+      const target = isCustom ? customSize : [desktop[0], desktop[0] * height / width];
       id("ws-ratio-mark").textContent = `${isCustom ? (width / height).toFixed(2) + ":1" : ratio} · ${sizeText(target)} px`;
       id("ws-wide-fields").hidden = !isCustom;
       all("[data-ratio]").forEach((button) => pressed(button, button.dataset.ratio === ratio));
@@ -502,13 +508,13 @@
     }
 
     function drawCustomWindow(node, [width, height], scale) {
-      node.style.setProperty("--window-width", `${100 * width * scale / 2560}%`);
-      node.style.setProperty("--window-height", `${100 * height * scale / 2560}cqw`);
+      node.style.setProperty("--window-width", `${100 * width * scale / desktop[0]}%`);
+      node.style.setProperty("--window-height", `${100 * height * scale / desktop[1]}%`);
     }
 
     function renderCustom() {
       const { current, target, borderless } = state.custom;
-      const scale = Math.min(.86, 2180 / Math.max(current[0], target[0]), 820 / Math.max(current[1], target[1]));
+      const scale = .86 * Math.min(1, desktop[0] / Math.max(current[0], target[0]), desktop[1] / Math.max(current[1], target[1]));
       drawCustomWindow(id("ws-custom-window"), current, scale);
       drawCustomWindow(id("ws-custom-outline"), target, scale);
       id("ws-custom-window").toggleAttribute("data-borderless", borderless);
@@ -596,7 +602,13 @@
     if (snap) {
       positionButton.addEventListener("click", () => {
         if (!snap.hidden) return closeSnap();
+        const { top, bottom } = positionButton.closest(".ws-toolbar").getBoundingClientRect();
+        const above = top - (document.querySelector(".nav-wrap")?.getBoundingClientRect().bottom ?? 0);
+        const below = window.innerHeight - bottom;
+        snap.toggleAttribute("data-below", below > above);
+        snap.style.setProperty("--snap-room", `${Math.max(0, Math.max(above, below) - 16)}px`);
         snap.hidden = false;
+        root.dataset.smartSnapOpen = "true";
         positionButton.setAttribute("aria-expanded", "true");
         (snap.querySelector('[aria-pressed="true"]') ?? snap.querySelector("[data-position]")).focus({ preventScroll: true });
       });
@@ -723,8 +735,9 @@
         });
         updateMotion();
       });
-      motionStages.forEach((stage) => observer.observe(stage));
+      [root, ...motionStages].forEach((target) => observer.observe(target));
     } else {
+      inView.add(root);
       motionStages.forEach((stage) => inView.add(stage));
     }
 

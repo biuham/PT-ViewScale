@@ -47,6 +47,79 @@
   </script>
 </head>
 <body>
+  <svg class="oml-shared-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+    <defs>
+      <linearGradient id="oml-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0A1019" />
+        <stop offset="58%" stop-color="#121F30" />
+        <stop offset="100%" stop-color="#1B2E43" />
+      </linearGradient>
+      <radialGradient id="oml-moon-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#EFEAD8" stop-opacity="0.26" />
+        <stop offset="32%" stop-color="#A8C5E5" stop-opacity="0.14" />
+        <stop offset="66%" stop-color="#8AA8C7" stop-opacity="0.05" />
+        <stop offset="100%" stop-color="#0A1019" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="oml-moon-disc" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#EFEAD8" />
+        <stop offset="58%" stop-color="#E4DEC9" />
+        <stop offset="100%" stop-color="#D5CEBA" />
+      </linearGradient>
+      <linearGradient id="oml-mtn-far" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1F3247" />
+        <stop offset="100%" stop-color="#192A3D" />
+      </linearGradient>
+      <linearGradient id="oml-mtn-mid1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#142333" />
+        <stop offset="100%" stop-color="#101C2A" />
+      </linearGradient>
+      <linearGradient id="oml-mtn-mid2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#101C2A" />
+        <stop offset="100%" stop-color="#0C1520" />
+      </linearGradient>
+      <linearGradient id="oml-mtn-near" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0D151F" />
+        <stop offset="100%" stop-color="#091018" />
+      </linearGradient>
+      <linearGradient id="oml-mtn-shore" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0B1119" />
+        <stop offset="100%" stop-color="#080C12" />
+      </linearGradient>
+      <linearGradient id="oml-mist-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8AA8C7" stop-opacity="0" />
+        <stop offset="48%" stop-color="#A8C5E5" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#8AA8C7" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="oml-lake" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0E1A28" />
+        <stop offset="52%" stop-color="#09111B" />
+        <stop offset="100%" stop-color="#060B12" />
+      </linearGradient>
+      <linearGradient id="oml-sail-main" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#E9EEF4" />
+        <stop offset="100%" stop-color="#D2DCE8" />
+      </linearGradient>
+      <linearGradient id="oml-sail-jib" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#A8C5E5" />
+        <stop offset="100%" stop-color="#7E9EC2" />
+      </linearGradient>
+      <linearGradient id="oml-reflect" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E8E2CF" stop-opacity="0.42" />
+        <stop offset="55%" stop-color="#A8C5E5" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#A8C5E5" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="oml-fade-bottom" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0D1014" stop-opacity="0" />
+        <stop offset="68%" stop-color="#0D1014" stop-opacity="0.68" />
+        <stop offset="100%" stop-color="#0D1014" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="oml-cta-fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#10151C" stop-opacity="0" />
+        <stop offset="74%" stop-color="#10151C" stop-opacity="0.76" />
+        <stop offset="100%" stop-color="#10151C" stop-opacity="1" />
+      </linearGradient>
+    </defs>
+  </svg>
   <a class="skip-link" href="#top" data-i18n="nav.skip">Bỏ qua tới nội dung</a>
   <div class="ambient-glow" aria-hidden="true"></div>
 
@@ -85,29 +158,38 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero: Obsidian Mountain Backdrop + Nested 16:9 / 21:9 / 32:9 Viewport Frames -->
+    <!-- Hero: Obsidian Moonlit Lake 2.0 Backdrop + Nested 16:9 / 21:9 / 32:9 Viewport Frames -->
     <section class="hero reveal" id="hero-section">
       <div class="obsidian-backdrop hero-backdrop" aria-hidden="true">
         <svg class="obsidian-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
-          <defs>
-            <linearGradient id="heroMtnFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#182B3C" stop-opacity="0.82" />
-              <stop offset="100%" stop-color="#10151C" stop-opacity="0.95" />
-            </linearGradient>
-            <linearGradient id="heroMtnMid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#222E3B" stop-opacity="0.88" />
-              <stop offset="100%" stop-color="#0D1014" stop-opacity="0.98" />
-            </linearGradient>
-            <linearGradient id="heroMtnFade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0D1014" stop-opacity="0" />
-              <stop offset="68%" stop-color="#0D1014" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#0D1014" stop-opacity="1" />
-            </linearGradient>
-          </defs>
-          <path d="M0 310 L130 215 L255 268 L410 148 L565 245 L720 128 L885 238 L1045 156 L1210 252 L1345 188 L1440 235 L1440 420 L0 420 Z" fill="url(#heroMtnFar)" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
-          <path d="M0 345 L175 255 L330 312 L505 205 L675 298 L845 212 L1015 302 L1195 222 L1355 292 L1440 265 L1440 420 L0 420 Z" fill="url(#heroMtnMid)" stroke="#7594B7" stroke-opacity="0.16" stroke-width="1" />
-          <path d="M0 378 L210 318 L430 362 L640 296 L860 356 L1090 308 L1295 358 L1440 332 L1440 420 L0 420 Z" fill="#10151C" />
-          <rect y="220" width="1440" height="200" fill="url(#heroMtnFade)" />
+          <rect width="1440" height="300" fill="url(#oml-sky)" fill-opacity="0.55" />
+          <g class="oml-moon-group" opacity="0.88">
+            <circle cx="1188" cy="92" r="136" fill="url(#oml-moon-halo)" />
+            <circle cx="1188" cy="92" r="26" fill="url(#oml-moon-disc)" fill-opacity="0.92" />
+          </g>
+          <path d="M0 268 C110 232 195 188 310 206 C425 224 510 152 640 168 C765 184 855 136 985 162 C1110 186 1225 142 1340 174 C1390 188 1420 196 1440 202 L1440 310 L0 310 Z" fill="url(#oml-mtn-far)" fill-opacity="0.72" stroke="#A8C5E5" stroke-opacity="0.10" stroke-width="1" />
+          <path d="M0 286 C140 252 245 218 375 238 C505 258 615 192 745 214 C875 236 985 186 1115 212 C1245 238 1345 204 1440 226 L1440 310 L0 310 Z" fill="url(#oml-mtn-mid1)" fill-opacity="0.82" />
+          <path d="M0 302 C165 274 295 248 445 268 C595 288 720 236 865 258 C1010 280 1145 242 1285 264 C1365 276 1410 272 1440 278 L1440 310 L0 310 Z" fill="url(#oml-mtn-mid2)" fill-opacity="0.88" />
+          <rect y="252" width="1440" height="56" fill="url(#oml-mist-grad)" opacity="0.75" />
+          <rect y="298" width="1440" height="122" fill="url(#oml-lake)" fill-opacity="0.92" />
+          <line x1="0" y1="298.5" x2="1440" y2="298.5" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
+          <g fill="#E8E2CF" opacity="0.34">
+            <rect x="1162" y="306" width="52" height="2" rx="1" />
+            <rect x="1170" y="314" width="36" height="1.8" rx="0.9" opacity="0.82" />
+            <rect x="1156" y="322" width="64" height="1.6" rx="0.8" opacity="0.64" />
+            <rect x="1174" y="331" width="28" height="1.5" rx="0.75" opacity="0.5" />
+            <rect x="1166" y="340" width="44" height="1.4" rx="0.7" opacity="0.36" />
+            <rect x="1178" y="350" width="20" height="1.2" rx="0.6" opacity="0.24" />
+          </g>
+          <g stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1.2" stroke-linecap="round">
+            <line x1="860" y1="318" x2="965" y2="318" />
+            <line x1="1020" y1="334" x2="1110" y2="334" />
+            <line x1="1245" y1="326" x2="1340" y2="326" />
+            <line x1="210" y1="328" x2="315" y2="328" />
+          </g>
+          <path d="M0 282 C75 284 145 292 225 304 L265 312 L0 312 Z M1215 312 L1265 302 C1335 290 1390 284 1440 282 L1440 312 Z" fill="url(#oml-mtn-shore)" />
+          <path d="M34 286 L40 266 L46 286 M52 288 L57 271 L62 288 M88 292 L93 276 L98 292 M1342 290 L1347 272 L1352 290 M1368 287 L1374 265 L1380 287 M1396 285 L1401 269 L1406 285" fill="#080C12" />
+          <rect y="220" width="1440" height="200" fill="url(#oml-fade-bottom)" />
         </svg>
       </div>
 
@@ -119,9 +201,9 @@
             <stop offset="1" stop-color="#A8C5E5" stop-opacity="0.45" />
           </linearGradient>
         </defs>
-        <rect class="motif-rect r1" x="288" y="37" width="864" height="486" rx="18" stroke="url(#motifStroke)" stroke-opacity="0.22" stroke-width="1.1" />
-        <rect class="motif-rect r2" x="195" y="55" width="1050" height="450" rx="16" stroke="url(#motifStroke)" stroke-opacity="0.26" stroke-width="1.2" />
-        <rect class="motif-rect r3" x="80" y="100" width="1280" height="360" rx="14" stroke="url(#motifStroke)" stroke-opacity="0.3" stroke-width="1.25" />
+        <rect class="motif-rect r1" x="288" y="37" width="864" height="486" rx="18" stroke="url(#motifStroke)" stroke-opacity="0.13" stroke-width="1" />
+        <rect class="motif-rect r2" x="195" y="55" width="1050" height="450" rx="16" stroke="url(#motifStroke)" stroke-opacity="0.16" stroke-width="1.1" />
+        <rect class="motif-rect r3" x="80" y="100" width="1280" height="360" rx="14" stroke="url(#motifStroke)" stroke-opacity="0.19" stroke-width="1.15" />
       </svg>
 
       <div class="hero-inner">
@@ -194,25 +276,52 @@
 
             <div class="after-viewport" id="after-viewport">
               <svg class="scene-svg scene-wide" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <defs>
-                  <linearGradient id="skyAfter" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#4A6278" />
-                    <stop offset="60%" stop-color="#2B3C4B" />
-                    <stop offset="100%" stop-color="#18232C" />
-                  </linearGradient>
-                </defs>
-                <rect width="1280" height="720" fill="url(#skyAfter)" />
-                <circle cx="910" cy="235" r="48" fill="#E6DEC8" fill-opacity="0.86" />
-                <path d="M0 440 L145 305 L270 390 L440 215 L620 385 L780 280 L945 375 L1120 245 L1280 355 L1280 720 L0 720 Z" fill="#2F4150" />
-                <path d="M0 490 L195 365 L380 455 L565 330 L750 440 L950 335 L1145 430 L1280 395 L1280 720 L0 720 Z" fill="#21323C" />
-                <path d="M0 550 L250 470 L520 535 L800 465 L1060 525 L1280 485 L1280 720 L0 720 Z" fill="#18252E" />
-                <path d="M585 720 L620 495 L660 495 L695 720 Z" fill="#7D8D9A" fill-opacity="0.56" />
-                <g fill="#121B22">
-                  <polygon points="105,530 125,470 145,530" />
-                  <polygon points="215,545 233,490 251,545" />
-                  <polygon points="1030,535 1048,480 1066,535" />
-                  <polygon points="1150,520 1170,462 1190,520" />
+                <rect width="1280" height="432" fill="url(#oml-sky)" />
+                <g class="oml-moon-group">
+                  <circle cx="840" cy="240" r="148" fill="url(#oml-moon-halo)" />
+                  <circle cx="840" cy="240" r="38" fill="url(#oml-moon-disc)" />
                 </g>
+                <g fill="#8AA8C7">
+                  <path d="M110 236 C145 222 195 220 235 228 C265 218 315 222 345 236 Z" fill-opacity="0.12" />
+                  <path d="M560 208 C595 196 645 196 680 204 C710 196 755 200 780 208 Z" fill-opacity="0.10" />
+                  <path d="M960 252 C995 240 1045 240 1080 248 C1115 238 1165 242 1195 252 Z" fill-opacity="0.14" />
+                </g>
+                <path d="M0 368 C95 322 175 272 285 292 C395 312 475 232 595 252 C715 272 805 218 925 248 C1045 278 1145 228 1280 276 L1280 432 L0 432 Z" fill="url(#oml-mtn-far)" stroke="#A8C5E5" stroke-opacity="0.10" stroke-width="1" />
+                <path d="M0 388 C120 348 225 308 345 332 C465 356 565 282 685 308 C805 334 915 278 1035 308 C1155 338 1225 304 1280 324 L1280 432 L0 432 Z" fill="#192A3D" />
+                <path d="M0 404 C145 372 265 342 395 364 C525 386 635 326 765 352 C895 378 1015 332 1145 358 C1215 372 1255 362 1280 368 L1280 432 L0 432 Z" fill="url(#oml-mtn-mid1)" />
+                <path d="M0 418 C175 392 315 372 465 390 C615 408 745 364 885 386 C1025 408 1155 376 1280 396 L1280 432 L0 432 Z" fill="url(#oml-mtn-mid2)" />
+                <rect y="368" width="1280" height="68" fill="url(#oml-mist-grad)" />
+                <path d="M0 426 C210 408 385 398 565 414 C745 430 925 402 1105 416 C1195 422 1245 418 1280 422 L1280 434 L0 434 Z" fill="url(#oml-mtn-near)" />
+                <rect y="430" width="1280" height="290" fill="url(#oml-lake)" />
+                <line x1="0" y1="430.5" x2="1280" y2="430.5" stroke="#A8C5E5" stroke-opacity="0.20" stroke-width="1" />
+                <g fill="#E8E2CF">
+                  <rect x="812" y="442" width="56" height="2.5" rx="1.25" opacity="0.46" />
+                  <rect x="820" y="452" width="40" height="2.2" rx="1.1" opacity="0.38" />
+                  <rect x="804" y="462" width="72" height="2" rx="1" opacity="0.32" />
+                  <rect x="824" y="473" width="32" height="1.8" rx="0.9" opacity="0.26" />
+                  <rect x="814" y="484" width="52" height="1.6" rx="0.8" opacity="0.20" />
+                  <rect x="828" y="496" width="24" height="1.5" rx="0.75" opacity="0.15" />
+                  <rect x="820" y="509" width="40" height="1.4" rx="0.7" opacity="0.11" />
+                  <rect x="832" y="522" width="16" height="1.2" rx="0.6" opacity="0.08" />
+                </g>
+                <g stroke="#A8C5E5" stroke-opacity="0.18" stroke-width="1.4" stroke-linecap="round">
+                  <line x1="180" y1="468" x2="295" y2="468" />
+                  <line x1="360" y1="492" x2="455" y2="492" />
+                  <line x1="615" y1="476" x2="725" y2="476" />
+                  <line x1="945" y1="486" x2="1065" y2="486" />
+                  <line x1="1095" y1="462" x2="1190" y2="462" />
+                  <line x1="440" y1="536" x2="560" y2="536" />
+                  <line x1="710" y1="548" x2="815" y2="548" />
+                </g>
+                <g>
+                  <path d="M496 494 L544 494 L536 522 L504 522 Z" fill="url(#oml-reflect)" opacity="0.22" />
+                  <path d="M494 486 L546 486 L538 494 L502 494 Z" fill="#121A24" stroke="#2D3E52" stroke-width="0.8" />
+                  <line x1="520" y1="438" x2="520" y2="486" stroke="#D5CEBA" stroke-width="1.4" />
+                  <path d="M518 441 C504 456 498 470 497 483 L518 483 Z" fill="url(#oml-sail-main)" />
+                  <path d="M522 448 C533 460 539 472 541 483 L522 483 Z" fill="url(#oml-sail-jib)" />
+                </g>
+                <path d="M0 402 C85 406 165 418 255 434 L295 444 L0 444 Z M985 444 L1035 432 C1125 416 1205 406 1280 402 L1280 444 Z" fill="url(#oml-mtn-shore)" />
+                <path d="M38 408 L46 378 L54 408 M64 412 L71 386 L78 412 M108 418 L114 394 L120 418 M148 424 L153 404 L158 424 M1122 422 L1128 398 L1134 422 M1162 416 L1169 388 L1176 416 M1204 410 L1212 378 L1220 410 M1238 406 L1244 384 L1250 406" fill="#080C12" />
               </svg>
 
               <svg class="scene-svg scene-val" viewBox="0 0 960 720" preserveAspectRatio="none" aria-hidden="true">
@@ -234,18 +343,45 @@
           <div class="compare-layer layer-before">
             <span class="corner-pill pill-left mono">16:9 · 2560×1440</span>
             <svg class="scene-svg scene-before-wide" viewBox="320 0 640 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <defs>
-                <linearGradient id="skyBefore" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#4A6278" />
-                  <stop offset="60%" stop-color="#2B3C4B" />
-                  <stop offset="100%" stop-color="#18232C" />
-                </linearGradient>
-              </defs>
-              <rect x="320" width="640" height="720" fill="url(#skyBefore)" />
-              <path d="M0 440 L145 305 L270 390 L440 215 L620 385 L780 280 L945 375 L1120 245 L1280 355 L1280 720 L0 720 Z" fill="#2F4150" />
-              <path d="M0 490 L195 365 L380 455 L565 330 L750 440 L950 335 L1145 430 L1280 395 L1280 720 L0 720 Z" fill="#21323C" />
-              <path d="M0 550 L250 470 L520 535 L800 465 L1060 525 L1280 485 L1280 720 L0 720 Z" fill="#18252E" />
-              <path d="M585 720 L620 495 L660 495 L695 720 Z" fill="#7D8D9A" fill-opacity="0.56" />
+              <rect x="320" width="640" height="432" fill="url(#oml-sky)" />
+              <g class="oml-moon-group">
+                <circle cx="840" cy="240" r="148" fill="url(#oml-moon-halo)" />
+                <circle cx="840" cy="240" r="38" fill="url(#oml-moon-disc)" />
+              </g>
+              <g fill="#8AA8C7">
+                <path d="M560 208 C595 196 645 196 680 204 C710 196 755 200 780 208 Z" fill-opacity="0.10" />
+              </g>
+              <path d="M0 368 C95 322 175 272 285 292 C395 312 475 232 595 252 C715 272 805 218 925 248 C1045 278 1145 228 1280 276 L1280 432 L0 432 Z" fill="url(#oml-mtn-far)" stroke="#A8C5E5" stroke-opacity="0.10" stroke-width="1" />
+              <path d="M0 388 C120 348 225 308 345 332 C465 356 565 282 685 308 C805 334 915 278 1035 308 C1155 338 1225 304 1280 324 L1280 432 L0 432 Z" fill="#192A3D" />
+              <path d="M0 404 C145 372 265 342 395 364 C525 386 635 326 765 352 C895 378 1015 332 1145 358 C1215 372 1255 362 1280 368 L1280 432 L0 432 Z" fill="url(#oml-mtn-mid1)" />
+              <path d="M0 418 C175 392 315 372 465 390 C615 408 745 364 885 386 C1025 408 1155 376 1280 396 L1280 432 L0 432 Z" fill="url(#oml-mtn-mid2)" />
+              <rect x="320" y="368" width="640" height="68" fill="url(#oml-mist-grad)" />
+              <path d="M0 426 C210 408 385 398 565 414 C745 430 925 402 1105 416 C1195 422 1245 418 1280 422 L1280 434 L0 434 Z" fill="url(#oml-mtn-near)" />
+              <rect x="320" y="430" width="640" height="290" fill="url(#oml-lake)" />
+              <line x1="320" y1="430.5" x2="960" y2="430.5" stroke="#A8C5E5" stroke-opacity="0.20" stroke-width="1" />
+              <g fill="#E8E2CF">
+                <rect x="812" y="442" width="56" height="2.5" rx="1.25" opacity="0.46" />
+                <rect x="820" y="452" width="40" height="2.2" rx="1.1" opacity="0.38" />
+                <rect x="804" y="462" width="72" height="2" rx="1" opacity="0.32" />
+                <rect x="824" y="473" width="32" height="1.8" rx="0.9" opacity="0.26" />
+                <rect x="814" y="484" width="52" height="1.6" rx="0.8" opacity="0.20" />
+                <rect x="828" y="496" width="24" height="1.5" rx="0.75" opacity="0.15" />
+                <rect x="820" y="509" width="40" height="1.4" rx="0.7" opacity="0.11" />
+                <rect x="832" y="522" width="16" height="1.2" rx="0.6" opacity="0.08" />
+              </g>
+              <g stroke="#A8C5E5" stroke-opacity="0.18" stroke-width="1.4" stroke-linecap="round">
+                <line x1="360" y1="492" x2="455" y2="492" />
+                <line x1="615" y1="476" x2="725" y2="476" />
+                <line x1="440" y1="536" x2="560" y2="536" />
+                <line x1="710" y1="548" x2="815" y2="548" />
+              </g>
+              <g>
+                <path d="M496 494 L544 494 L536 522 L504 522 Z" fill="url(#oml-reflect)" opacity="0.22" />
+                <path d="M494 486 L546 486 L538 494 L502 494 Z" fill="#121A24" stroke="#2D3E52" stroke-width="0.8" />
+                <line x1="520" y1="438" x2="520" y2="486" stroke="#D5CEBA" stroke-width="1.4" />
+                <path d="M518 441 C504 456 498 470 497 483 L518 483 Z" fill="url(#oml-sail-main)" />
+                <path d="M522 448 C533 460 539 472 541 483 L522 483 Z" fill="url(#oml-sail-jib)" />
+              </g>
             </svg>
 
             <svg class="scene-svg scene-before-val" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -280,25 +416,64 @@
     <section id="features" class="section reveal" data-workspace-root></section>
     <template id="sc-landscape">
       <svg class="sc-landscape" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        <circle cx="484" cy="84" r="34" fill="#F2E7CA" />
-        <path class="sc-layer sc-cloud-far" fill="var(--accent)" fill-opacity=".23" d="M45 106h184l-25-5h-67l-17-5H74z" />
-        <path class="sc-layer sc-cloud-near" fill="var(--accent)" fill-opacity=".30" d="M288 70h118l-19-6h-47l-14-6h-16z M440 123h121l-22-5h-32l-13-4h-30z" />
-        <path fill="#354962" d="M0 184 63 149l38 22 76-64 37 35 35-20 103 91 61-41 48 37 80-66 38 31 61-34v118H0z" />
-        <path fill="#25384D" d="M0 202l58-26 51 24 37-25 79-11 78 51 56-35 30 12 28-12 59 44 72-37 43 12 49-28v90H0z" />
-        <path fill="#1B2939" d="M0 221l63-18 67 30 73-16 42 20 93 6 53-21 48 10 53-16 39 11 109-24v59H0z" />
-        <path fill="#131F2D" d="M0 244l104 19 97-6 86 9 50-6 84 3 85-8 82 9 52-5v101H0z" />
-        <path fill="#0D1723" d="M0 327l120 8 193-11 163 14 164-12v34H0z" />
-        <path class="sc-layer sc-reflection" fill="none" stroke="#F2E7CA" stroke-width="2" stroke-linecap="round" d="M466 267h36m-52 8h66m-53 8h41m-60 7h76m-60 8h50m-38 12h22m-36 7h46m-30 9h15" />
-        <path class="sc-layer sc-water" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M-5 274h86m21 12h50m-57 26h154m-216 17h37m84 13h55m26-54h95m-43 40h86m-48-20h46m22 38h64m90-36h96m-125 18h70m-31-57h42m-28 76h40" />
-        <g class="sc-layer sc-boat-crossing">
-          <g class="sc-layer sc-boat-bob">
-            <path class="sc-layer sc-wake" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" d="M122 297h46m-30 6h18m37-3h14" />
-            <path fill="var(--accent)" d="M153 288h48l-9 8h-28z" />
-            <path fill="#F2E7CA" d="M176 250v34h-22z" />
-            <path fill="var(--accent)" d="M181 258l17 26h-17z" />
-            <path stroke="#F2E7CA" stroke-width="1.5" d="M178 248v41" />
+        <rect width="640" height="238" fill="url(#oml-sky)" />
+        <g class="oml-moon-group">
+          <circle cx="488" cy="84" r="112" fill="url(#oml-moon-halo)" />
+          <circle cx="488" cy="84" r="28" fill="url(#oml-moon-disc)" />
+        </g>
+        <g class="oml-clouds" fill="#8AA8C7">
+          <path class="oml-cloud-a" fill-opacity="0.13" d="M48 96 C72 84 108 82 136 90 C158 82 192 84 214 96 Z" />
+          <path class="oml-cloud-b" fill-opacity="0.10" d="M268 66 C294 56 332 56 358 62 C380 55 412 58 432 66 Z" />
+          <path class="oml-cloud-c" fill-opacity="0.16" d="M418 118 C444 108 482 108 508 114 C532 106 566 109 588 118 Z" />
+        </g>
+        <path fill="url(#oml-mtn-far)" stroke="#A8C5E5" stroke-opacity="0.10" stroke-width="0.8" d="M0 186 C48 162 92 134 148 146 C204 158 246 114 308 126 C368 138 414 108 476 124 C536 140 586 116 640 142 L640 238 L0 238 Z" />
+        <path fill="#192A3D" d="M0 200 C62 178 114 156 176 170 C238 184 288 144 350 158 C412 172 466 142 528 158 C582 172 614 154 640 166 L640 238 L0 238 Z" />
+        <path fill="url(#oml-mtn-mid1)" d="M0 212 C74 194 134 176 202 190 C270 204 326 168 392 184 C458 200 518 172 584 188 C614 195 628 190 640 194 L640 238 L0 238 Z" />
+        <path fill="url(#oml-mtn-mid2)" d="M0 224 C88 208 162 196 238 208 C314 220 378 192 450 206 C522 220 584 198 640 212 L640 238 L0 238 Z" />
+        <rect class="oml-mist" x="-40" y="186" width="720" height="52" fill="url(#oml-mist-grad)" />
+        <path fill="url(#oml-mtn-near)" d="M0 232 C108 220 196 214 286 224 C376 234 466 216 556 226 C598 230 622 228 640 230 L640 240 L0 240 Z" />
+        <rect y="236" width="640" height="124" fill="url(#oml-lake)" />
+        <line x1="0" y1="236.5" x2="640" y2="236.5" stroke="#A8C5E5" stroke-opacity="0.18" stroke-width="1" />
+        <g class="oml-moon-reflect">
+          <rect x="468" y="244" width="40" height="2" rx="1" fill="#E8E2CF" opacity="0.52" />
+          <rect x="474" y="251" width="28" height="1.8" rx="0.9" fill="#E8E2CF" opacity="0.44" />
+          <rect x="462" y="258" width="52" height="1.6" rx="0.8" fill="#E8E2CF" opacity="0.36" />
+          <rect x="476" y="266" width="24" height="1.5" rx="0.75" fill="#A8C5E5" opacity="0.30" />
+          <rect x="469" y="274" width="38" height="1.4" rx="0.7" fill="#E8E2CF" opacity="0.24" />
+          <rect x="479" y="283" width="18" height="1.3" rx="0.65" fill="#A8C5E5" opacity="0.19" />
+          <rect x="473" y="293" width="30" height="1.2" rx="0.6" fill="#A8C5E5" opacity="0.14" />
+          <rect x="481" y="304" width="14" height="1.1" rx="0.55" fill="#A8C5E5" opacity="0.10" />
+          <rect x="477" y="316" width="22" height="1" rx="0.5" fill="#A8C5E5" opacity="0.07" />
+        </g>
+        <g class="oml-ripples" fill="none" stroke="#A8C5E5" stroke-linecap="round">
+          <g class="oml-ripple-a" stroke-width="1.1" stroke-opacity="0.22">
+            <line x1="42" y1="262" x2="118" y2="262" />
+            <line x1="168" y1="278" x2="236" y2="278" />
+            <line x1="312" y1="268" x2="388" y2="268" />
+            <line x1="536" y1="274" x2="608" y2="274" />
+            <line x1="96" y1="312" x2="184" y2="312" />
+            <line x1="348" y1="326" x2="424" y2="326" />
+          </g>
+          <g class="oml-ripple-b" stroke-width="1" stroke-opacity="0.15">
+            <line x1="18" y1="294" x2="86" y2="294" />
+            <line x1="248" y1="302" x2="326" y2="302" />
+            <line x1="404" y1="290" x2="454" y2="290" />
+            <line x1="524" y1="308" x2="592" y2="308" />
+            <line x1="212" y1="338" x2="296" y2="338" />
+            <line x1="498" y1="334" x2="564" y2="334" />
           </g>
         </g>
+        <g class="oml-boat-track">
+          <g class="oml-boat-bob">
+            <path d="M200 292 L240 292 L233 316 L207 316 Z" fill="url(#oml-reflect)" opacity="0.22" />
+            <path d="M197 285 L243 285 L236 292 L204 292 Z" fill="#121A24" stroke="#2D3E52" stroke-width="0.7" />
+            <line x1="221" y1="246" x2="221" y2="285" stroke="#D5CEBA" stroke-width="1.2" />
+            <path d="M219 248 C207 261 202 273 201 283 L219 283 Z" fill="url(#oml-sail-main)" />
+            <path d="M223 254 C232 264 237 274 239 283 L223 283 Z" fill="url(#oml-sail-jib)" />
+          </g>
+        </g>
+        <path fill="url(#oml-mtn-shore)" d="M0 220 C44 222 86 228 132 238 L154 244 L0 244 Z M506 244 L532 236 C574 226 608 222 640 220 L640 244 Z" />
+        <path fill="#080C12" d="M18 223 L22 207 L26 223 M32 225 L36 211 L40 225 M56 228 L59 216 L62 228 M78 231 L81 220 L84 231 M558 232 L561 220 L564 232 M578 229 L582 215 L586 229 M600 226 L604 210 L608 226 M618 224 L622 212 L626 224" />
       </svg>
     </template>
 
@@ -662,22 +837,32 @@
       <div class="final-cta-shell">
         <div class="obsidian-backdrop final-cta-backdrop" aria-hidden="true">
           <svg class="obsidian-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
-            <defs>
-              <linearGradient id="ctaMtnFade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10151C" stop-opacity="0" />
-                <stop offset="75%" stop-color="#10151C" stop-opacity="0.78" />
-                <stop offset="100%" stop-color="#10151C" stop-opacity="1" />
-              </linearGradient>
-            </defs>
-            <path d="M0 315 L145 220 L290 275 L460 155 L630 250 L790 140 L960 242 L1130 168 L1295 255 L1440 205 L1440 420 L0 420 Z" fill="#182B3C" fill-opacity="0.68" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
-            <path d="M0 350 L195 268 L385 320 L580 220 L775 308 L980 228 L1185 305 L1360 260 L1440 285 L1440 420 L0 420 Z" fill="#222E3B" fill-opacity="0.76" stroke="#7594B7" stroke-opacity="0.14" stroke-width="1" />
-            <path d="M0 382 L240 330 L490 368 L740 312 L990 362 L1240 322 L1440 350 L1440 420 L0 420 Z" fill="#10151C" />
-            <rect y="240" width="1440" height="180" fill="url(#ctaMtnFade)" />
+            <rect width="1440" height="308" fill="url(#oml-sky)" fill-opacity="0.48" />
+            <g class="oml-moon-group" opacity="0.82">
+              <circle cx="1196" cy="94" r="124" fill="url(#oml-moon-halo)" />
+              <circle cx="1196" cy="94" r="24" fill="url(#oml-moon-disc)" fill-opacity="0.9" />
+            </g>
+            <path d="M0 276 C120 240 215 198 335 216 C455 234 545 164 675 180 C805 196 895 148 1025 174 C1155 200 1265 156 1375 186 C1410 196 1428 202 1440 208 L1440 314 L0 314 Z" fill="url(#oml-mtn-far)" fill-opacity="0.66" stroke="#A8C5E5" stroke-opacity="0.10" stroke-width="1" />
+            <path d="M0 294 C155 262 275 228 410 248 C545 268 660 204 795 226 C930 248 1045 198 1175 224 C1295 248 1375 218 1440 236 L1440 314 L0 314 Z" fill="url(#oml-mtn-mid1)" fill-opacity="0.78" />
+            <path d="M0 308 C185 282 325 258 475 276 C625 294 755 246 900 268 C1045 290 1175 254 1315 274 C1380 284 1415 280 1440 286 L1440 314 L0 314 Z" fill="url(#oml-mtn-near)" fill-opacity="0.88" />
+            <rect y="262" width="1440" height="52" fill="url(#oml-mist-grad)" opacity="0.65" />
+            <rect y="306" width="1440" height="114" fill="url(#oml-lake)" fill-opacity="0.92" />
+            <line x1="0" y1="306.5" x2="1440" y2="306.5" stroke="#A8C5E5" stroke-opacity="0.14" stroke-width="1" />
+            <g fill="#E8E2CF" opacity="0.32">
+              <rect x="1172" y="314" width="48" height="2" rx="1" />
+              <rect x="1180" y="322" width="32" height="1.8" rx="0.9" opacity="0.8" />
+              <rect x="1166" y="330" width="60" height="1.6" rx="0.8" opacity="0.6" />
+              <rect x="1184" y="339" width="24" height="1.4" rx="0.7" opacity="0.44" />
+              <rect x="1176" y="348" width="40" height="1.2" rx="0.6" opacity="0.3" />
+            </g>
+            <path d="M0 290 C75 292 145 300 220 312 L255 318 L0 318 Z M1225 318 L1270 308 C1340 296 1392 292 1440 290 L1440 318 Z" fill="url(#oml-mtn-shore)" />
+            <path d="M36 294 L42 274 L48 294 M56 296 L61 279 L66 296 M1352 298 L1357 280 L1362 298 M1378 295 L1384 273 L1390 295" fill="#080C12" />
+            <rect y="240" width="1440" height="180" fill="url(#oml-cta-fade)" />
           </svg>
           <svg class="final-cta-frames" viewBox="0 0 1200 420" fill="none">
-            <rect x="240" y="30" width="720" height="360" rx="16" stroke="#A8C5E5" stroke-opacity="0.12" stroke-width="1" />
-            <rect x="150" y="52" width="900" height="316" rx="14" stroke="#A8C5E5" stroke-opacity="0.15" stroke-width="1" />
-            <rect x="60" y="84" width="1080" height="252" rx="12" stroke="#A8C5E5" stroke-opacity="0.18" stroke-width="1" />
+            <rect x="240" y="30" width="720" height="360" rx="16" stroke="#A8C5E5" stroke-opacity="0.09" stroke-width="1" />
+            <rect x="150" y="52" width="900" height="316" rx="14" stroke="#A8C5E5" stroke-opacity="0.11" stroke-width="1" />
+            <rect x="60" y="84" width="1080" height="252" rx="12" stroke="#A8C5E5" stroke-opacity="0.13" stroke-width="1" />
           </svg>
         </div>
         <div class="final-cta-inner">
