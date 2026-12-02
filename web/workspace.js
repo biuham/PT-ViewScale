@@ -1,5 +1,5 @@
 (() => {
-  const SMART_SNAP_RELEASED = false;
+  const SMART_SNAP_RELEASED = true;
   const SMART_SNAP_ENABLED = SMART_SNAP_RELEASED || new URLSearchParams(location.search).get("preview") === "smart-snap";
 
   // Vietnamese first, then English. Labels update in place so controls and artwork keep their state.

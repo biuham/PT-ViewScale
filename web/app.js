@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.4.0",
-    file: "PTViewScale-v1.4.0-win-x64.zip",
-    sizeBytes: 69617449,
-    date: "2026-12-01",
+    version: "v1.4.1",
+    file: "PTViewScale-v1.4.1-win-x64.zip",
+    sizeBytes: 69623214,
+    date: "2026-12-02",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/PTViewScale-v1.4.0-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.0/SHA256SUMS.txt",
-    sha256: "3d930e88898fabfb85fec8b2563c8a91fa39689becfa8b1d3deb6cdd98f968ea"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.1/PTViewScale-v1.4.1-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.1/SHA256SUMS.txt",
+    sha256: "c3f1e56f506e2403c1081a3e7d8540786eacc989c02ce751980f2c0fa6b6a620"
   };
 
   const I18N = {
@@ -35,7 +35,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "MỚI TRONG v1.4.0 — BẢN CẬP NHẬT KHÔNG GIAN CHƠI GAME",
+      "hero.badge": "MỚI TRONG v1.4.1 — NÂNG CẤP SMART SNAP",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -56,9 +56,9 @@
       "showcase.title": "Thiết kế để làm chủ.",
       "showcase.custom": "Game khác",
       "showcase.hint": "Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab",
-      "showcase.altPlaytogether": "PT ViewScale v1.4.0 — Tab Play Together với khung hình, Frame Hold và Mini Mode",
-      "showcase.altValorant": "PT ViewScale v1.4.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
-      "showcase.altCustom": "PT ViewScale v1.4.0 — Tab Game khác với danh sách chọn cửa sổ và xem trước",
+      "showcase.altPlaytogether": "PT ViewScale v1.4.1 — Tab Play Together với khung hình, Frame Hold và Mini Mode",
+      "showcase.altValorant": "PT ViewScale v1.4.1 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
+      "showcase.altCustom": "PT ViewScale v1.4.1 — Tab Game khác với danh sách chọn cửa sổ và xem trước",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.frameHold": "Giữ khung hình",
       "hotkeys.restore": "Khôi phục gốc",
@@ -163,7 +163,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "NEW IN v1.4.0 — THE WORKSPACE UPDATE",
+      "hero.badge": "NEW IN v1.4.1 — SMART SNAP ENHANCEMENT",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",
@@ -184,9 +184,9 @@
       "showcase.title": "Designed for control.",
       "showcase.custom": "Custom Game",
       "showcase.hint": "Click center preview to zoom · Press ← → to switch tabs",
-      "showcase.altPlaytogether": "PT ViewScale v1.4.0 — Play Together viewport, Frame Hold and Mini Mode",
-      "showcase.altValorant": "PT ViewScale v1.4.0 — Valorant Monitor Picker and target display mode",
-      "showcase.altCustom": "PT ViewScale v1.4.0 — Custom Game window selector and preview",
+      "showcase.altPlaytogether": "PT ViewScale v1.4.1 — Play Together viewport, Frame Hold and Mini Mode",
+      "showcase.altValorant": "PT ViewScale v1.4.1 — Valorant Monitor Picker and target display mode",
+      "showcase.altCustom": "PT ViewScale v1.4.1 — Custom Game window selector and preview",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.frameHold": "Frame Hold",
       "hotkeys.restore": "Instant restore",
