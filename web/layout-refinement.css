@@ -41,16 +41,16 @@ main > .section {
 }
 
 #hero-section {
-  max-width: 1440px;
+  max-width: min(1480px, 100% - 2 * var(--page-gutter));
   margin-inline: auto;
 }
 
 #showcase {
-  max-width: min(1360px, 100% - 2 * var(--page-gutter));
+  max-width: min(1480px, 100% - 2 * var(--page-gutter));
 }
 
 #features {
-  max-width: min(1440px, 100% - 2 * var(--page-gutter));
+  max-width: min(1480px, 100% - 2 * var(--page-gutter));
   position: relative;
   z-index: 30;
   border-radius: 20px;
@@ -257,6 +257,13 @@ html[lang="vi"] .fh-title-serif {
   min-width: 0;
 }
 
+@media (min-width: 1024px) {
+  .support-left {
+    position: sticky;
+    top: 86px;
+  }
+}
+
 .support-right {
   min-width: 0;
 }
@@ -275,6 +282,8 @@ html[lang="vi"] .fh-title-serif {
 .verify-card .code-box code {
   min-width: 0;
   flex: 1 1 auto;
+  font-size: 0.72rem;
+  letter-spacing: -0.01em;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-all;

@@ -26,7 +26,7 @@
   --radius-md: 14px;
   --page-gutter: 32px;
   --wide-gutter: 36px;
-  --max-w: min(1320px, 100% - 2 * var(--wide-gutter));
+  --max-w: min(1480px, 100% - 2 * var(--wide-gutter));
   --font-sans: "Geist", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -83,7 +83,7 @@ a { color: inherit; text-decoration: none; }
   top: 16px;
   z-index: 50;
   width: 100%;
-  max-width: min(1300px, 100% - 2 * var(--page-gutter));
+  max-width: min(1480px, 100% - 2 * var(--page-gutter));
   margin: 16px auto 0;
   padding: 0;
 }
@@ -127,12 +127,6 @@ a { color: inherit; text-decoration: none; }
 
 .nav-dl {
   transition: opacity 220ms ease, transform 220ms ease;
-}
-body.is-scrolled .nav-dl {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.95);
 }
 
 .lang-switch {

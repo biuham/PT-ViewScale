@@ -191,7 +191,7 @@
   const caption = (key) => `<p class="ws-caption" data-ws-text="${key}"></p>`;
   const combo = (key) => `<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>${key}</kbd>`;
   const chrome = (name) => `<span class="sc-titlebar"><span class="sc-game-title">${name}</span><span class="sc-window-controls" aria-hidden="true">− □ ×</span></span>`;
-  const taskbar = `<div class="sc-taskbar" aria-hidden="true"><i class="sc-win-icon" data-ws-text="start"></i><div class="sc-task-search">${icon(icons.search)}${label("search")}</div><div class="sc-task-apps">${icon(icons.folder)}${icon(icons.display)}${icon(icons.playtogether)}</div><div class="sc-task-tray">${icon(icons.wifi)}${icon(icons.audio)}<time>10:42</time></div></div>`;
+  const taskbar = `<div class="sc-taskbar" aria-hidden="true"><i class="sc-win-icon"></i><div class="sc-task-search">${icon(icons.search)}${label("search")}</div><div class="sc-task-apps">${icon(icons.folder)}${icon(icons.display)}${icon(icons.playtogether)}</div><div class="sc-task-tray">${icon(icons.wifi)}${icon(icons.audio)}<time>10:42</time></div></div>`;
   const art = (mode = "still", content = "") => `<span class="sc-viewport" data-scene="${mode}">${content}</span>`;
   const tabs = (items, group) => `<div class="ws-tabs ws-${group}" role="tablist" data-ws-aria="${group}">
     ${items.map((key) => `<button type="button" role="tab" id="ws-tab-${key}" aria-controls="ws-panel-${key}" data-${group}="${key}"${group === "features" ? ' class="ws-feature-tab"' : ""}>
@@ -294,7 +294,7 @@
         <span class="ws-focus-cursor" id="ws-focus-cursor" aria-hidden="true">
           <svg viewBox="0 0 20 20" fill="none"><path d="M4 2.5L15.5 10.5L10 11.6L12.4 16.8L10.2 17.8L7.8 12.6L4 15.8V2.5Z" fill="#E9EEF4" stroke="#0D1014" stroke-width="1.4" stroke-linejoin="round"/></svg>
         </span>
-        <span class="ws-stage-corner ws-corner-br mono" id="ws-focus-bounds-readout"></span>
+        <span class="ws-stage-corner ws-corner-tr mono" id="ws-focus-bounds-readout"></span>
       </div>`) + `</div>` + toolbar(`<span class="ws-pill" id="ws-focus-status" role="status"></span>
         <span class="ws-keycaps">${label("focusHotkey")} ${combo("F")}</span><span class="ws-divider" aria-hidden="true"></span>
         <span class="ws-keycaps">${label("emergency")} ${combo("R")}</span>`, `

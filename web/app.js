@@ -662,6 +662,7 @@
 
   function wireFloatingBar() {
     const heroTarget = document.querySelector("#hero-section [data-download-link]");
+    const showcaseSection = document.getElementById("showcase");
     const verifySection = document.getElementById("verify");
     const dropzone = document.getElementById("hash-dropzone");
     const finalCta = document.getElementById("final-cta");
@@ -680,7 +681,8 @@
 
     const syncBar = () => {
       const pastHero = !visible.has(heroTarget);
-      const hidden = !pastHero || visible.has(finalCta) || visible.has(footer)
+      const hidden = !pastHero || visible.has(workspace) || visible.has(showcaseSection)
+        || visible.has(finalCta) || visible.has(footer)
         || (mobileMq.matches && visible.has(verifySection)) || lightbox?.open
         || compare?.hasAttribute("data-compare-dragging")
         || workspacePointers.size > 0 || workspaceTimer !== undefined
@@ -691,7 +693,7 @@
       bar.setAttribute("aria-hidden", String(bar.inert));
     };
 
-    const targets = [heroTarget, verifySection, finalCta, footer].filter(Boolean);
+    const targets = [heroTarget, workspace, showcaseSection, verifySection, finalCta, footer].filter(Boolean);
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach(({ target, isIntersecting }) => {
