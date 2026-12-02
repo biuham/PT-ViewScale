@@ -1,0 +1,204 @@
+<Window x:Class="PTViewScale.Views.WindowInspectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="960" Height="740"
+        MinWidth="740" MinHeight="560"
+        ResizeMode="CanResize"
+        Topmost="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D1014"
+        Foreground="#F4F4F5"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Title="PT ViewScale — Window Inspector">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Themes/ObsidianControls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" MinHeight="180" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Toolbar -->
+    <Border Grid.Row="0" Background="#171B23" BorderBrush="#293442" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+      <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+          <TextBlock x:Name="GameSelectorLabel" Text="Current Game:" Foreground="#A0AAB7" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="GameSelectorCombo" Style="{StaticResource ObsidianComboBox}" Width="145" SelectionChanged="GameSelectorCombo_SelectionChanged" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+          <TextBlock x:Name="WindowSelectorLabel" Text="Window:" Foreground="#A0AAB7" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="WindowSelectorCombo" Style="{StaticResource ObsidianComboBox}" Width="220" DropDownOpened="WindowSelectorCombo_DropDownOpened" SelectionChanged="WindowSelectorCombo_SelectionChanged" />
+        </StackPanel>
+
+        <Button x:Name="PickWindowButton" Style="{StaticResource ObsidianSecondaryButton}" Content="Pick Window" Padding="10,6" Margin="0,0,8,0" Click="PickWindowButton_Click" />
+        <Button x:Name="RefreshButton" Style="{StaticResource ObsidianSecondaryButton}" Content="Refresh" Padding="10,6" Margin="0,0,12,0" Click="RefreshButton_Click" />
+
+        <CheckBox x:Name="LiveMonitoringToggle" Style="{StaticResource ObsidianToggleSwitch}" Content="Live Monitoring" VerticalAlignment="Center" Checked="LiveMonitoringToggle_Changed" Unchecked="LiveMonitoringToggle_Changed" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Target Header -->
+    <Border Grid.Row="1" Background="#171B23" BorderBrush="#293442" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,10">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock x:Name="TargetTitleText" Text="No window selected" FontSize="16" FontWeight="SemiBold" Foreground="#F4F4F5" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="TargetMetaText" Text="Process: — | PID: — | HWND: —" FontSize="12" Foreground="#A0AAB7" FontFamily="Cascadia Mono, Consolas" Margin="0,3,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border x:Name="WindowModeBadge" Background="#1E2733" BorderBrush="#293442" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="0,0,8,0">
+            <TextBlock x:Name="WindowModeBadgeText" Text="Unknown" FontSize="12" FontWeight="SemiBold" Foreground="#A8C5E5" />
+          </Border>
+          <Border x:Name="ForegroundBadge" Background="#1E2733" BorderBrush="#293442" BorderThickness="1" CornerRadius="6" Padding="10,4">
+            <TextBlock x:Name="ForegroundBadgeText" Text="Foreground: No" FontSize="12" FontWeight="SemiBold" Foreground="#A0AAB7" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 2-Column Content: Geometry Preview + Window Information -->
+    <Grid Grid.Row="2" Margin="0,0,0,10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.05*" MinWidth="280" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="1.25*" MinWidth="340" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Left: Window Geometry Preview -->
+      <Border Grid.Column="0" Background="#171B23" BorderBrush="#293442" BorderThickness="1" CornerRadius="10" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock x:Name="PreviewHeaderLabel" Text="Window Geometry Preview" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,8" />
+          <Border Grid.Row="1" Background="#0D1014" BorderBrush="#293442" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <Canvas x:Name="GeometryCanvas" SizeChanged="GeometryCanvas_SizeChanged" />
+          </Border>
+          <WrapPanel Grid.Row="2" Margin="0,8,0,0" Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+              <Rectangle Width="10" Height="10" Stroke="#4B5B70" StrokeThickness="1" Fill="Transparent" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendDesktopText" Text="Desktop" FontSize="11" Foreground="#A0AAB7" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+              <Rectangle Width="10" Height="10" Stroke="#637893" StrokeThickness="1.2" Fill="Transparent" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendMonitorText" Text="Monitor" FontSize="11" Foreground="#A0AAB7" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+              <Rectangle Width="10" Height="10" Stroke="#7D96B5" StrokeDashArray="2 2" StrokeThickness="1" Fill="Transparent" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendWorkAreaText" Text="Work Area" FontSize="11" Foreground="#A0AAB7" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+              <Rectangle Width="10" Height="10" Stroke="#A8C5E5" StrokeThickness="1.5" Fill="Transparent" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendOuterText" Text="Outer" FontSize="11" Foreground="#A8C5E5" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,2">
+              <Rectangle Width="10" Height="10" Stroke="#65D4BC" StrokeThickness="1.5" Fill="#1A65D4BC" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendClientText" Text="Client" FontSize="11" Foreground="#65D4BC" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+              <Rectangle Width="10" Height="10" Stroke="#E0BD87" StrokeThickness="1.5" Fill="Transparent" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock x:Name="LegendClipText" Text="Clip Rect" FontSize="11" Foreground="#E0BD87" />
+            </StackPanel>
+          </WrapPanel>
+        </Grid>
+      </Border>
+
+      <!-- Right: Window Information Tabs -->
+      <Border Grid.Column="2" Background="#171B23" BorderBrush="#293442" BorderThickness="1" CornerRadius="10" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="TabOverview" Style="{StaticResource ObsidianSegmentedTab}" FontSize="12" Padding="10,6" Margin="0,0,4,0" Content="Overview" IsChecked="True" Checked="InfoTab_Checked" />
+            <RadioButton x:Name="TabGeometry" Style="{StaticResource ObsidianSegmentedTab}" FontSize="12" Padding="10,6" Margin="0,0,4,0" Content="Geometry" Checked="InfoTab_Checked" />
+            <RadioButton x:Name="TabDisplay" Style="{StaticResource ObsidianSegmentedTab}" FontSize="12" Padding="10,6" Margin="0,0,4,0" Content="Display &amp; DPI" Checked="InfoTab_Checked" />
+            <RadioButton x:Name="TabCursor" Style="{StaticResource ObsidianSegmentedTab}" FontSize="12" Padding="10,6" Content="Cursor" Checked="InfoTab_Checked" />
+          </StackPanel>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <ItemsControl x:Name="InfoRowsControl">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="#222A35" BorderThickness="0,0,0,1" Padding="2,6">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="150" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" Foreground="#A0AAB7" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#F4F4F5" FontSize="12" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="FullscreenNoticeText" Visibility="Collapsed" Foreground="#E0BD87" FontSize="12" TextWrapping="Wrap" Margin="2,10,2,0" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Bottom: Feature Eligibility -->
+    <Border Grid.Row="3" Background="#171B23" BorderBrush="#293442" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock x:Name="EligibilityHeaderLabel" Text="Feature Eligibility" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,0,0,6" />
+        <ItemsControl x:Name="EligibilityListControl">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="#222A35" BorderThickness="0,0,0,1" Padding="2,4">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="190" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding FeatureName}" Foreground="#F4F4F5" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Background="{Binding PillBackground}" BorderBrush="{Binding PillBorder}" BorderThickness="1" CornerRadius="5" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding PillForeground}" FontSize="11" FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Grid.Column="2" Text="{Binding ReasonText}" Foreground="#A0AAB7" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <!-- Footer -->
+    <Grid Grid.Row="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <CheckBox x:Name="RedactTitleCheckBox" Style="{StaticResource ObsidianCheckBox}" Content="Redact window title" VerticalAlignment="Center" />
+      <TextBlock x:Name="FooterStatusText" Grid.Column="1" Foreground="#65D4BC" FontSize="12" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button x:Name="CopyDiagnosticsButton" Style="{StaticResource ObsidianSecondaryButton}" Content="Copy Diagnostics" Padding="12,7" Margin="0,0,8,0" Click="CopyDiagnosticsButton_Click" />
+        <Button x:Name="ExportTxtButton" Style="{StaticResource ObsidianSecondaryButton}" Content="Export TXT" Padding="12,7" Margin="0,0,8,0" Click="ExportTxtButton_Click" />
+        <Button x:Name="ExportJsonButton" Style="{StaticResource ObsidianPrimaryButton}" Content="Export JSON" Padding="12,7" Click="ExportJsonButton_Click" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

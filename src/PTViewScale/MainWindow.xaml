@@ -793,6 +793,17 @@
                             </Border>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="WindowInspectorButton" Style="{StaticResource SecondaryOutlineButton}"
+                            MinHeight="28" Padding="9,4" Margin="0,0,8,0" VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="WindowInspectorButton"
+                            Click="OpenWindowInspectorClick">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="M 2,3 L 14,3 L 14,12 L 2,12 Z M 2,5.5 L 14,5.5 M 9.5,9.5 L 12.2,12.2 M 8.2,7.2 A 2,2 0 1 0 8.2,11.2 A 2,2 0 1 0 8.2,7.2 Z"
+                                  Stroke="#A8C5E5" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Fill="Transparent" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" />
+                            <TextBlock x:Name="WindowInspectorButtonText" Text="Phân tích cửa sổ" FontSize="12" FontWeight="SemiBold" Foreground="#E6ECF4" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="SettingsButton" Style="{StaticResource SecondaryOutlineButton}"
                             MinHeight="28" Padding="9,4" VerticalAlignment="Center"
                             AutomationProperties.AutomationId="SettingsButton"
@@ -1100,11 +1111,14 @@
                                 </Grid>
                                 <Grid x:Name="PtUtilityRow">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="50*" />
+                                        <ColumnDefinition Width="33*" />
                                         <ColumnDefinition Width="10" />
-                                        <ColumnDefinition Width="50*" />
+                                        <ColumnDefinition Width="34*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="33*" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
@@ -1209,8 +1223,80 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- Focus Mode Card (Play Together) -->
+                                <Border x:Name="FocusModeCard" Grid.Column="2" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
+                                        AutomationProperties.AutomationId="FocusModeCard">
+                                    <DockPanel LastChildFill="False">
+                                        <StackPanel DockPanel.Dock="Top">
+                                            <!-- Header: Cursor Icon + Title + Right Toggle -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="FocusModeIconBadge" Width="30" Height="30" CornerRadius="15"
+                                                        Background="#1F2D3D" BorderBrush="#384759" BorderThickness="1"
+                                                        VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <Path x:Name="FocusModeIconPath" Data="M 4,2 L 4,13.5 L 7.2,10.5 L 9.8,14.5 L 11.4,13.5 L 8.8,9.5 L 12.8,9.5 Z"
+                                                          Stroke="#A8C5E5" StrokeThickness="1.3" StrokeLineJoin="Round"
+                                                          Fill="Transparent" Width="13" Height="13" Stretch="Uniform"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <TextBlock x:Name="FocusModeHeader" Text="Chế độ tập trung"
+                                                               FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="FocusModeSubtitle" Text="Giữ con trỏ trong cửa sổ game."
+                                                               Foreground="#949CAD" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <CheckBox x:Name="FocusModeCardToggle" Grid.Column="2" VerticalAlignment="Center"
+                                                          Style="{StaticResource ObsidianToggleSwitch}"
+                                                          Checked="FocusModeEnabledChanged" Unchecked="FocusModeEnabledChanged"
+                                                          AutomationProperties.AutomationId="FocusModeCardToggle" />
+                                            </Grid>
+
+                                            <!-- Confinement mode selector -->
+                                            <TextBlock x:Name="FocusModeConfinementLabel" Text="Chế độ giới hạn"
+                                                       FontSize="11" Foreground="#949CAD" Margin="0,10,0,4" />
+                                            <ComboBox x:Name="FocusModeCombo" Style="{StaticResource DarkComboBox}"
+                                                      AutomationProperties.AutomationId="FocusModeCombo"
+                                                      SelectionChanged="FocusModeComboChanged" />
+
+                                            <!-- Status + Hotkey -->
+                                            <StackPanel Margin="0,9,0,0">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="FocusModeStatusPrefix" Text="Trạng thái:"
+                                                               FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <Ellipse x:Name="FocusModeStatusDot" Width="7" Height="7" Fill="#949CAD"
+                                                             VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                    <TextBlock x:Name="FocusModeStatusText" Text="Đang tắt"
+                                                               FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0"
+                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                               AutomationProperties.AutomationId="FocusModeStatusText" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="FocusModeReasonText" Visibility="Collapsed"
+                                                           FontSize="11" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                           AutomationProperties.AutomationId="FocusModeReasonText" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,7,0,0">
+                                                    <TextBlock x:Name="FocusModeHotkeyPrefix" Text="Phím tắt:"
+                                                               FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <StackPanel x:Name="FocusModeHotkeyPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Single primary action button (Activate / Release Cursor) -->
+                                        <Button x:Name="FocusModeActionButton" DockPanel.Dock="Bottom"
+                                                Style="{StaticResource SecondaryOutlineButton}"
+                                                MinHeight="34" Margin="0,10,0,0" FontSize="12.5" FontWeight="SemiBold"
+                                                HorizontalAlignment="Stretch"
+                                                AutomationProperties.AutomationId="FocusModeActionButton"
+                                                Content="Kích hoạt" Click="FocusModeActionClick" />
+                                    </DockPanel>
+                                </Border>
+
                                 <!-- Track A: Mini Mode Card (Play Together Steam) -->
-                                <Border x:Name="MiniModeCard" Grid.Column="2" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
+                                <Border x:Name="MiniModeCard" Grid.Column="4" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="14,11"
                                         AutomationProperties.AutomationId="MiniModeCard">
                                     <StackPanel>
                                         <Grid>
@@ -2071,6 +2157,30 @@
                                               Content="Tự khôi phục khi game thoát"
                                               Margin="0,10,0,0" Checked="CustomAutoRestoreChanged" Unchecked="CustomAutoRestoreChanged" />
                                 </StackPanel>
+
+                                <!-- Compact Focus Mode strip for Custom Game -->
+                                <Border x:Name="CustomFocusModeCard" Background="#12161E" BorderBrush="#293442" BorderThickness="1"
+                                        CornerRadius="8" Padding="12,10" Margin="0,12,0,0"
+                                        AutomationProperties.AutomationId="CustomFocusModeCard">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse x:Name="CustomFocusStatusDot" Width="7" Height="7" Fill="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock x:Name="CustomFocusTitle" Text="Chế độ tập trung" FontSize="12.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                <TextBlock x:Name="CustomFocusStateText" Text="· Đang tắt" FontSize="11.5" Foreground="#949CAD" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="CustomFocusHint" Text="Giới hạn con trỏ trong cửa sổ game đã chọn (Ctrl+Alt+F)." FontSize="11" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <Button x:Name="CustomFocusActionButton" Grid.Column="1" Style="{StaticResource SecondaryOutlineButton}"
+                                                MinHeight="30" Padding="12,4" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="CustomFocusActionButton"
+                                                Content="Kích hoạt" Click="FocusModeActionClick" />
+                                    </Grid>
+                                </Border>
                             </StackPanel>
                         </Border>
 
@@ -2532,7 +2642,7 @@
                                             </Grid>
                                         </Border>
 
-                                        <Border Padding="0,12,0,2">
+                                        <Border Padding="0,12,0,12" BorderBrush="#242B35" BorderThickness="0,0,0,1">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -2553,6 +2663,47 @@
                                                             MinWidth="30" MinHeight="28" Padding="7,2" Margin="6,0,0,0" FontSize="12"
                                                             Content="↺" ToolTip="Đặt lại mặc định"
                                                             AutomationProperties.AutomationId="ResetMiniModeHotkey" Click="ResetMiniModeHotkeyClick" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Padding="0,12,0,12" BorderBrush="#242B35" BorderThickness="0,0,0,1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="SettingsFocusModeToggleLabel" Text="Chế độ tập trung (Focus Mode)" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                    <TextBlock x:Name="SettingsFocusModeToggleHint" Text="Cho phép giới hạn con trỏ trong cửa sổ game hoặc màn hình (mặc định tắt khi nâng cấp)." Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <CheckBox x:Name="SettingsFocusModeToggle" Grid.Column="1" Style="{StaticResource ObsidianToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                          Checked="FocusModeEnabledChanged" Unchecked="FocusModeEnabledChanged"
+                                                          AutomationProperties.AutomationId="SettingsFocusModeToggle" />
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Padding="0,12,0,2">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="SettingsFocusModeKeyLabel" Text="Phím tắt Chế độ tập trung" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                    <TextBlock x:Name="SettingsFocusModeKeyHint" Text="Bật hoặc giải phóng giới hạn con trỏ chuột (mặc định Ctrl+Alt+F)." Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Button x:Name="EditFocusModeHotkeyButton" Style="{StaticResource HotkeyButton}"
+                                                            Click="EditFocusModeHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
+                                                            AutomationProperties.AutomationId="EditFocusModeHotkey"
+                                                            AutomationProperties.LabeledBy="{Binding ElementName=SettingsFocusModeKeyLabel}">
+                                                        <StackPanel x:Name="FocusModeHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
+                                                    </Button>
+                                                    <Button x:Name="ResetFocusModeHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                            MinWidth="30" MinHeight="28" Padding="7,2" Margin="6,0,0,0" FontSize="12"
+                                                            Content="↺" ToolTip="Đặt lại mặc định"
+                                                            AutomationProperties.AutomationId="ResetFocusModeHotkey" Click="ResetFocusModeHotkeyClick" />
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -2861,6 +3012,50 @@
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <TextBlock x:Name="SettingsDiagLogsTitle" Text="Mở thư mục nhật ký" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
                                                         <TextBlock x:Name="SettingsDiagLogsHint" Text="Mở thư mục chứa tệp log cục bộ trong File Explorer." FontSize="11.5" Foreground="#949CAD" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </Grid>
+
+                                        <Grid Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="12" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button x:Name="SettingsOpenInspectorButton" Grid.Column="0" Style="{StaticResource SecondaryOutlineButton}"
+                                                    HorizontalContentAlignment="Left" Padding="14,12" MinHeight="64"
+                                                    AutomationProperties.AutomationId="SettingsOpenInspectorButton"
+                                                    Click="OpenWindowInspectorClick">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Path Grid.Column="0" Data="M 2,3 L 14,3 L 14,12 L 2,12 Z M 2,5.5 L 14,5.5"
+                                                          Stroke="#A8C5E5" StrokeThickness="1.2" StrokeLineJoin="Round" Fill="Transparent" Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="SettingsDiagInspectorTitle" Text="Mở Phân tích cửa sổ" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                        <TextBlock x:Name="SettingsDiagInspectorHint" Text="Kiểm tra HWND, kích thước, DPI và điều kiện hỗ trợ tính năng." FontSize="11.5" Foreground="#949CAD" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+
+                                            <Button x:Name="SettingsCopyWindowDiagButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
+                                                    HorizontalContentAlignment="Left" Padding="14,12" MinHeight="64"
+                                                    AutomationProperties.AutomationId="SettingsCopyWindowDiagButton"
+                                                    Click="CopyWindowDiagnosticsClick">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Path Grid.Column="0" Data="M 5,3 L 12,3 L 12,12 L 5,12 Z M 3,5 L 3,14 L 10,14"
+                                                          Stroke="#A8C5E5" StrokeThickness="1.2" StrokeLineJoin="Round" Fill="Transparent" Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="SettingsDiagCopyWinTitle" Text="Sao chép chẩn đoán cửa sổ" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                        <TextBlock x:Name="SettingsDiagCopyWinHint" Text="Sao chép báo cáo ẩn danh của cửa sổ game hiện tại." FontSize="11.5" Foreground="#949CAD" Margin="0,2,0,0" TextWrapping="Wrap" />
                                                     </StackPanel>
                                                 </Grid>
                                             </Button>

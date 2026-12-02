@@ -24,7 +24,7 @@ namespace PTViewScale;
 public partial class MainWindow : Window
 {
     const int ToggleHotkey = 1, RestoreHotkey = 2;
-    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniMode }
+    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniMode, FocusMode }
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
@@ -135,7 +135,9 @@ public partial class MainWindow : Window
         if (args is [FrameHoldSession.ChildArgument, ..]) return FrameHoldSession.RunWatchdog(args[1..]);
         if (args is [FrameHoldSession.VerifyArgument, ..]) return FrameHoldSession.RunVerify(args[1..]);
         if (args is [MiniMode.MiniModeSession.WatchdogArgument]) return MiniMode.MiniModeSession.RunWatchdog();
+        if (args is [FocusMode.CursorRecoveryWatchdog.WatchdogArgument]) return FocusMode.CursorRecoveryWatchdog.RunWatchdog();
         if (args is ["--v14-self-check"]) return RunV14SelfCheck();
+        if (args is ["--v15-self-check"]) return RunV15SelfCheck();
         if (args is ["--preview-confirm"])
         {
             var previewApp = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
@@ -183,7 +185,12 @@ public partial class MainWindow : Window
         frameHoldEnabled = saved.FrameHoldEnabled;
         FrameHoldCardToggle.IsChecked = SettingsFrameHoldToggle.IsChecked = frameHoldEnabled;
         frameHoldSession = new FrameHoldSession();
-        frameHoldSession.StatusChanged += (_, _) => Dispatcher.BeginInvoke(RefreshFrameHoldStatus);
+        frameHoldSession.StatusChanged += (_, _) =>
+        {
+            if (frameHoldSession.IsHolding)
+                ReleaseFocusModeForTransition("frame_hold_active");
+            Dispatcher.BeginInvoke(RefreshFrameHoldStatus);
+        };
         frameHoldSession.SetHotkey(frameHoldBinding);
         frameHoldSession.SetEnabled(frameHoldEnabled);
         WidthInput.Text = saved.Width.ToString();
@@ -256,6 +263,7 @@ public partial class MainWindow : Window
 
         InitializeV11();
         InitializeV14(saved);
+        InitializeV15(saved);
         ApplyLanguage(refreshDisplayCombos: false);
         timer.Tick += (_, _) => OnTimerTick();
     }
@@ -290,13 +298,47 @@ public partial class MainWindow : Window
         Grid.SetRow(FrameHoldColRestore, narrow ? 2 : 0);
         FrameHoldColRestore.Margin = new Thickness(0, narrow ? 10 : 0, 0, 0);
 
-        bool stackUtilities = ActualWidth > 0 && ActualWidth < 900;
-        PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(stackUtilities ? 1 : 50, GridUnitType.Star);
-        PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(stackUtilities ? 0 : 10, GridUnitType.Pixel);
-        PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(stackUtilities ? 0 : 50, GridUnitType.Star);
-        Grid.SetColumn(MiniModeCard, stackUtilities ? 0 : 2);
-        Grid.SetRow(MiniModeCard, stackUtilities ? 1 : 0);
-        MiniModeCard.Margin = new Thickness(0, stackUtilities ? 10 : 0, 0, 0);
+        bool threeCol = ActualWidth >= 1460;
+        bool singleCol = ActualWidth > 0 && ActualWidth < 880;
+        if (threeCol)
+        {
+            PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(33, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(10, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(34, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[3].Width = new GridLength(10, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[4].Width = new GridLength(33, GridUnitType.Star);
+            Grid.SetColumn(FrameHoldCard, 0); Grid.SetRow(FrameHoldCard, 0); Grid.SetColumnSpan(FrameHoldCard, 1);
+            Grid.SetColumn(FocusModeCard, 2); Grid.SetRow(FocusModeCard, 0); Grid.SetColumnSpan(FocusModeCard, 1);
+            Grid.SetColumn(MiniModeCard, 4); Grid.SetRow(MiniModeCard, 0); Grid.SetColumnSpan(MiniModeCard, 1);
+            FocusModeCard.Margin = new Thickness(0);
+            MiniModeCard.Margin = new Thickness(0);
+        }
+        else if (!singleCol)
+        {
+            PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(50, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(10, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(50, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[3].Width = new GridLength(0, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[4].Width = new GridLength(0, GridUnitType.Star);
+            Grid.SetColumn(FrameHoldCard, 0); Grid.SetRow(FrameHoldCard, 0); Grid.SetColumnSpan(FrameHoldCard, 1);
+            Grid.SetColumn(FocusModeCard, 2); Grid.SetRow(FocusModeCard, 0); Grid.SetColumnSpan(FocusModeCard, 3);
+            Grid.SetColumn(MiniModeCard, 0); Grid.SetRow(MiniModeCard, 1); Grid.SetColumnSpan(MiniModeCard, 5);
+            FocusModeCard.Margin = new Thickness(0);
+            MiniModeCard.Margin = new Thickness(0, 10, 0, 0);
+        }
+        else
+        {
+            PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(0, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[3].Width = new GridLength(0, GridUnitType.Pixel);
+            PtUtilityRow.ColumnDefinitions[4].Width = new GridLength(0, GridUnitType.Star);
+            Grid.SetColumn(FrameHoldCard, 0); Grid.SetRow(FrameHoldCard, 0); Grid.SetColumnSpan(FrameHoldCard, 1);
+            Grid.SetColumn(FocusModeCard, 0); Grid.SetRow(FocusModeCard, 1); Grid.SetColumnSpan(FocusModeCard, 1);
+            Grid.SetColumn(MiniModeCard, 0); Grid.SetRow(MiniModeCard, 2); Grid.SetColumnSpan(MiniModeCard, 1);
+            FocusModeCard.Margin = new Thickness(0, 10, 0, 0);
+            MiniModeCard.Margin = new Thickness(0, 10, 0, 0);
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -308,6 +350,7 @@ public partial class MainWindow : Window
         canRestore = Native.RegisterHotKey(hwnd, RestoreHotkey, restoreBinding.RegisterModifiers, restoreBinding.VirtualKey);
         canToggle = Native.RegisterHotKey(hwnd, ToggleHotkey, toggleBinding.RegisterModifiers, toggleBinding.VirtualKey);
         RegisterMiniModeHotkeyOnInit();
+        RegisterFocusModeHotkeyOnInit();
         AppLogger.Info($"Started PT ViewScale v{AppLogger.AppVersion} (lang={Localization.CurrentLanguage}, toggle={toggleBinding.CanonicalText}, restore={restoreBinding.CanonicalText}, startInTray={startInTray})");
         if (!canRestore) AppLogger.Warn($"RegisterHotKey failed for restore shortcut {restoreBinding.CanonicalText}");
         if (!canToggle) AppLogger.Warn($"RegisterHotKey failed for toggle shortcut {toggleBinding.CanonicalText}");
@@ -583,6 +626,7 @@ public partial class MainWindow : Window
         trayQuitItem.Text = Localization.T("Thoát hẳn (Quit)", "Quit");
 
         ApplyLanguageV11();
+        ApplyLanguageV15();
 
         if (refreshDisplayCombos)
         {
@@ -621,11 +665,12 @@ public partial class MainWindow : Window
     void SaveFrameHoldHotkey(HotkeyBinding candidate)
     {
         recordingHotkey = HotkeyTarget.None;
-        if (candidate == toggleBinding || candidate == restoreBinding || candidate == miniModeBinding)
+        if (candidate == toggleBinding || candidate == restoreBinding || candidate == miniModeBinding || candidate == focusModeBinding)
         {
             string otherName = candidate == toggleBinding ? FooterToggleLabel.Text
                 : candidate == restoreBinding ? FooterRestoreLabel.Text
-                : SettingsMiniModeKeyLabel.Text;
+                : candidate == miniModeBinding ? SettingsMiniModeKeyLabel.Text
+                : SettingsFocusModeKeyLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
         }
@@ -722,11 +767,18 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (recordingHotkey == HotkeyTarget.FocusMode)
+        {
+            SaveFocusModeHotkey(candidate);
+            return;
+        }
+
         var other = recordingHotkey == HotkeyTarget.Toggle ? restoreBinding : toggleBinding;
-        if (candidate == other || candidate == frameHoldBinding || candidate == miniModeBinding)
+        if (candidate == other || candidate == frameHoldBinding || candidate == miniModeBinding || candidate == focusModeBinding)
         {
             string otherName = candidate == frameHoldBinding ? SettingsFrameHoldKeyLabel.Text
                 : candidate == miniModeBinding ? SettingsMiniModeKeyLabel.Text
+                : candidate == focusModeBinding ? SettingsFocusModeKeyLabel.Text
                 : recordingHotkey == HotkeyTarget.Toggle ? FooterRestoreLabel.Text : FooterToggleLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
@@ -777,7 +829,7 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(HandleDisplayTopologyChanged);
             return 0;
         }
-        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniModeHotkey) return 0;
+        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniModeHotkey && wParam != FocusModeHotkey) return 0;
         handled = true;
         if (recordingHotkey != HotkeyTarget.None)
         {
@@ -785,6 +837,12 @@ public partial class MainWindow : Window
             {
                 if (recordingHotkey == HotkeyTarget.MiniMode) CancelHotkeyRecording();
                 else ShowHotkeyConflict(miniModeBinding, SettingsMiniModeKeyLabel.Text);
+                return 0;
+            }
+            if (wParam == FocusModeHotkey)
+            {
+                if (recordingHotkey == HotkeyTarget.FocusMode) CancelHotkeyRecording();
+                else ShowHotkeyConflict(focusModeBinding, SettingsFocusModeKeyLabel.Text);
                 return 0;
             }
             bool isRestore = wParam == RestoreHotkey;
@@ -798,6 +856,7 @@ public partial class MainWindow : Window
         }
         if (wParam == RestoreHotkey) HandleRestoreAll();
         else if (wParam == MiniModeHotkey) HandleMiniModeToggle();
+        else if (wParam == FocusModeHotkey) HandleFocusModeHotkey();
         else HandleToggleAction();
         return 0;
     }
@@ -817,6 +876,7 @@ public partial class MainWindow : Window
 
     void HandleRestoreAll()
     {
+        EmergencyReleaseFocusMode();
         frameHoldSession.EmergencyRestore();
         if (miniModeSession?.IsActive == true)
         {
@@ -897,7 +957,13 @@ public partial class MainWindow : Window
             MiniModeMagneticSnap: mmCfg?.MagneticSnap ?? current.MiniModeMagneticSnap,
             MiniModeMonitorId: mmCfg?.SavedMonitorId ?? current.MiniModeMonitorId,
             ValMonitorStableKey: stableKey,
-            ValMonitorSelectionMode: valMonitorAutoDetect ? "AutoDetect" : "Manual"));
+            ValMonitorSelectionMode: valMonitorAutoDetect ? "AutoDetect" : "Manual",
+            FocusModeEnabled: focusModeEnabled,
+            FocusModeHotkey: focusModeBinding.CanonicalText,
+            FocusModeConfinement: focusConfinementMode.ToString(),
+            InspectorLiveMonitoring: inspectorLiveMonitoringPref,
+            InspectorWindowWidth: savedInspectorWidth,
+            InspectorWindowHeight: savedInspectorHeight));
     }
 
     void TrayOptionChanged(object sender, RoutedEventArgs e)
@@ -1373,6 +1439,7 @@ public partial class MainWindow : Window
             viewportRestorePending |= restoreOnly;
             return;
         }
+        ReleaseFocusModeForTransition("wide_view_transition");
         if (restoreOnly && viewportChild == null) return;
         if (viewportChild == null && !canRestore) return;
         bool isCustom = viewportChild != null ? activeSessionOwner == ActiveSessionOwner.CustomBorderless : forCustomGame;
@@ -1529,6 +1596,7 @@ public partial class MainWindow : Window
     async Task ApplyDisplayMode(ActiveSessionOwner owner = ActiveSessionOwner.Valorant)
     {
         if (displayBusy || displayChild != null || !canRestore) return;
+        ReleaseFocusModeForTransition("display_mode_transition");
         bool isCustom = owner == ActiveSessionOwner.CustomDisplay;
         if (viewportChild != null || viewportBusy)
         {
@@ -1972,6 +2040,11 @@ public partial class MainWindow : Window
         tickCounter++;
         PollMonitorPickerOnTick();
         bool oneSecondElapsed = timer.Interval.TotalMilliseconds >= 1000 || tickCounter % 4 == 0;
+        if (oneSecondElapsed)
+        {
+            RefreshFocusModeTarget();
+            RefreshFocusModeUi();
+        }
         bool childStateChanged = false;
         if (!viewportBusy && viewportChild?.HasExited == true)
         {
@@ -2422,8 +2495,11 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.FrameHold, true, SettingsFrameHoldKeyLabel.Text);
         RenderHotkeyButton(EditMiniModeHotkeyButton, MiniModeHotkeyContent, miniModeBinding,
             recordingHotkey == HotkeyTarget.MiniMode, canMiniModeHotkey, SettingsMiniModeKeyLabel.Text);
+        RenderHotkeyButton(EditFocusModeHotkeyButton, FocusModeHotkeyContent, focusModeBinding,
+            recordingHotkey == HotkeyTarget.FocusMode, canFocusModeHotkey, SettingsFocusModeKeyLabel.Text);
         RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 44);
         RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 32);
+        RenderFrameHoldKeycaps(FocusModeHotkeyPanel, focusModeBinding, minKeyWidth: 26);
 
         string? warning = hotkeyValidationWarning;
         if (warning == null)
@@ -2451,6 +2527,12 @@ public partial class MainWindow : Window
                 warning = Localization.T(
                     $"Phím tắt Mini Mode {miniModeBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
                     $"Mini Mode shortcut {miniModeBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
+            }
+            else if (!canFocusModeHotkey)
+            {
+                warning = Localization.T(
+                    $"Phím tắt Chế độ tập trung {focusModeBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
+                    $"Focus Mode shortcut {focusModeBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
             }
         }
 
@@ -2687,6 +2769,7 @@ public partial class MainWindow : Window
         DropDisplayChild();
         frameHoldSession.Dispose();
         DisposeV14();
+        DisposeV15();
         AppLogger.Info("Exiting PT ViewScale");
         base.OnClosed(e);
     }

@@ -185,6 +185,7 @@ public partial class MainWindow
     void HandleMiniModeToggle()
     {
         if (miniModeSession == null) return;
+        ReleaseFocusModeForTransition("mini_mode_transition");
         miniModeErrorHint = null;
 
         if (miniModeSession.IsActive)
@@ -296,6 +297,7 @@ public partial class MainWindow
     {
         if (miniModeSession == null || sender is not Button { Tag: string tag }) return;
         if (!Enum.TryParse<MiniModeSnapPosition>(tag, ignoreCase: true, out var pos)) return;
+        ReleaseFocusModeForTransition("smart_snap_reposition");
         miniModeErrorHint = null;
         miniModeSession.SetSnapPosition(pos);
         RefreshMiniModeUi();
@@ -315,11 +317,12 @@ public partial class MainWindow
     void SaveMiniModeHotkey(HotkeyBinding candidate)
     {
         recordingHotkey = HotkeyTarget.None;
-        if (candidate == toggleBinding || candidate == restoreBinding || candidate == frameHoldBinding)
+        if (candidate == toggleBinding || candidate == restoreBinding || candidate == frameHoldBinding || candidate == focusModeBinding)
         {
             string otherName = candidate == toggleBinding ? FooterToggleLabel.Text
                 : candidate == restoreBinding ? FooterRestoreLabel.Text
-                : SettingsFrameHoldKeyLabel.Text;
+                : candidate == frameHoldBinding ? SettingsFrameHoldKeyLabel.Text
+                : SettingsFocusModeKeyLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
         }

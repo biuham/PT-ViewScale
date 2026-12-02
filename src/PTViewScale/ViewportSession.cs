@@ -18,11 +18,13 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
     internal const string DefaultRestoreText = "Ctrl+Alt+R";
     internal const string DefaultFrameHoldText = "`";
     internal const string DefaultMiniModeText = "Ctrl+Alt+M";
+    internal const string DefaultFocusModeText = "Ctrl+Alt+F";
 
     internal static readonly HotkeyBinding DefaultToggle = new(ModControl | ModAlt, 'Z', DefaultToggleText);
     internal static readonly HotkeyBinding DefaultRestore = new(ModControl | ModAlt, 'R', DefaultRestoreText);
     internal static readonly HotkeyBinding DefaultFrameHold = new(0, VkOem3, DefaultFrameHoldText);
     internal static readonly HotkeyBinding DefaultMiniMode = new(ModControl | ModAlt, 'M', DefaultMiniModeText);
+    internal static readonly HotkeyBinding DefaultFocusMode = new(ModControl | ModAlt, 'F', DefaultFocusModeText);
 
     internal uint RegisterModifiers => Modifiers | ModNoRepeat;
 
@@ -127,6 +129,15 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         if (DefaultMiniMode != toggle && DefaultMiniMode != restore && DefaultMiniMode != frameHold)
             return DefaultMiniMode;
         return new HotkeyBinding(ModControl | ModAlt, 'V', "Ctrl+Alt+V");
+    }
+
+    internal static HotkeyBinding NormalizeFocusMode(string? text, HotkeyBinding toggle, HotkeyBinding restore, HotkeyBinding frameHold, HotkeyBinding miniMode)
+    {
+        if (TryParse(text, out var parsed) && parsed != toggle && parsed != restore && parsed != frameHold && parsed != miniMode)
+            return parsed;
+        if (DefaultFocusMode != toggle && DefaultFocusMode != restore && DefaultFocusMode != frameHold && DefaultFocusMode != miniMode)
+            return DefaultFocusMode;
+        return new HotkeyBinding(ModControl | ModAlt, 'K', "Ctrl+Alt+K");
     }
 
     internal static (HotkeyBinding Toggle, HotkeyBinding Restore) NormalizePair(string? toggleText, string? restoreText)
@@ -256,7 +267,13 @@ static class ViewportSession
         string? MiniModeMonitorId = null,
         string? MiniViewHotkey = null,
         string? ValMonitorStableKey = null,
-        string? ValMonitorSelectionMode = null);
+        string? ValMonitorSelectionMode = null,
+        bool FocusModeEnabled = false,
+        string? FocusModeHotkey = null,
+        string? FocusModeConfinement = null,
+        bool InspectorLiveMonitoring = false,
+        double? InspectorWindowWidth = null,
+        double? InspectorWindowHeight = null);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
     internal static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
@@ -317,6 +334,7 @@ static class ViewportSession
                     var (toggle, restore) = HotkeyBinding.NormalizePair(saved.ToggleHotkey, saved.RestoreHotkey);
                     var frameHold = HotkeyBinding.NormalizeFrameHold(saved.FrameHoldHotkey, toggle, restore);
                     var miniMode = HotkeyBinding.NormalizeMiniMode(saved.MiniModeHotkey ?? saved.MiniViewHotkey, toggle, restore, frameHold);
+                    var focusMode = HotkeyBinding.NormalizeFocusMode(saved.FocusModeHotkey, toggle, restore, frameHold, miniMode);
                     return saved with
                     {
                         Width = valid ? saved.Width : defaultWidth,
@@ -331,7 +349,9 @@ static class ViewportSession
                         CustomHeight = customValid ? saved.CustomHeight : DefaultCustomHeight,
                         FrameHoldHotkey = frameHold.CanonicalText,
                         MiniModeHotkey = miniMode.CanonicalText,
-                        MiniViewHotkey = null
+                        MiniViewHotkey = null,
+                        FocusModeHotkey = focusMode.CanonicalText,
+                        FocusModeConfinement = string.IsNullOrWhiteSpace(saved.FocusModeConfinement) ? "LockToGame" : saved.FocusModeConfinement
                     };
                 }
             }
@@ -345,7 +365,11 @@ static class ViewportSession
             RestoreHotkey: HotkeyBinding.DefaultRestoreText,
             FrameHoldEnabled: false,
             FrameHoldHotkey: HotkeyBinding.DefaultFrameHoldText,
-            MiniModeHotkey: HotkeyBinding.DefaultMiniModeText);
+            MiniModeHotkey: HotkeyBinding.DefaultMiniModeText,
+            FocusModeEnabled: false,
+            FocusModeHotkey: HotkeyBinding.DefaultFocusModeText,
+            FocusModeConfinement: "LockToGame",
+            InspectorLiveMonitoring: false);
     }
 
     internal static void SaveSettings(SavedSettings settings)
