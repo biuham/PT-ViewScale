@@ -19,9 +19,11 @@
     "wide-view": ["Wide View", "Wide View"],
     "mini-mode": ["Mini Mode", "Mini Mode"],
     "frame-hold": ["Frame Hold", "Frame Hold"],
+    "focus-mode": ["Focus Mode", "Focus Mode"],
     "wide-viewSub": ["Mở rộng khung hình", "Expand viewport"],
     "mini-modeSub": ["Thu nhỏ & ghim", "Resize & pin"],
     "frame-holdSub": ["Giữ & tiếp tục", "Hold & resume"],
+    "focus-modeSub": ["Khóa con trỏ", "Cursor lock"],
     wideTitle: ["Mở rộng khung hình.", "Expand your view."],
     wideIntro: ["Đổi tỷ lệ của cửa sổ Play Together mà không đổi độ phân giải desktop.", "Change the shape of the Play Together window while keeping your desktop resolution unchanged."],
     widePresets: ["Tỷ lệ có sẵn", "Ratio presets"],
@@ -75,6 +77,27 @@
     playMotion: ["Bật chuyển động", "Play animation"], stopMotion: ["Tắt chuyển động", "Stop animation"],
     frameCaption: ["Cảnh minh họa tương tác, không phải cảnh quay trong game.", "Interactive illustration, not game footage."],
     frameHotkey: ["Phím giữ / tiếp tục", "Hotkey (Hold / Resume)"],
+    focusTitle: ["Khóa con trỏ.", "Confine cursor."],
+    focusAccent: ["Chính xác tuyệt đối.", "Stay in bounds."],
+    focusIntro: ["Mặc định tắt và chỉ bật thủ công khi game ở tiền cảnh. Không bao giờ tự khóa lại; tự nhả khi Alt+Tab và có Watchdog khôi phục độc lập.", "Off by default and manually activated only while foregrounded. Never auto-relocks; releases on Alt+Tab with an independent recovery watchdog."],
+    focusManual: ["Bật thủ công, mặc định tắt", "Manual, off by default"],
+    focusManualNote: ["Chỉ khóa khi bạn bấm bật hoặc nhấn Ctrl+Alt+F; không tự khóa lại.", "Only confines when you toggle it or press Ctrl+Alt+F; never auto-relocks."],
+    focusBounds: ["Hai vùng giới hạn", "Two confinement bounds"],
+    focusBoundsNote: ["Chọn vùng hiển thị game (client area) hoặc toàn màn hình mục tiêu.", "Choose the game client area or the full target monitor."],
+    focusWatchdog: ["Watchdog khôi phục độc lập", "Independent recovery watchdog"],
+    focusWatchdogNote: ["Tự nhả khi Alt+Tab, thu nhỏ, đóng game hoặc nhấn Ctrl+Alt+R.", "Releases on Alt+Tab, minimize, game exit, or Ctrl+Alt+R."],
+    focusFree: ["Con trỏ tự do", "Free Cursor"],
+    focusGame: ["Khóa vào game", "Lock to Game"],
+    focusMonitor: ["Khóa vào màn hình", "Lock to Monitor"],
+    focusControls: ["Chế độ giới hạn con trỏ", "Cursor confinement modes"],
+    focusHotkey: ["Bật / Nhả Focus Mode", "Toggle Focus Mode"],
+    focusStatusFree: ["Tự do · Mặc định tắt", "Free · Off by default"],
+    focusStatusGame: ["Khóa vùng game (Client)", "Locked to Game (Client)"],
+    focusStatusMonitor: ["Khóa toàn màn hình", "Locked to Monitor"],
+    focusBoundsFree: ["Không giới hạn · Toàn desktop", "Unconfined · Full desktop"],
+    focusBoundsGame: ["Vùng game · 1280 × 720", "Client area · 1280 × 720"],
+    focusBoundsMonitor: ["Màn hình 01 · 2560 × 1440", "Monitor 01 · 2560 × 1440"],
+    focusCaption: ["Mô phỏng trực quan trên trình duyệt — không dùng Pointer Lock hay giữ chuột thật. Trên Windows, Focus Mode mặc định tắt, bật thủ công và được bảo vệ bởi Watchdog độc lập.", "Visual browser simulation only — never uses Pointer Lock or traps your real cursor. On Windows, Focus Mode is off by default, manual, and protected by an independent watchdog."],
     valTitle: ["Game của bạn.", "Your game."], valAccent: ["Màn hình bạn chọn.", "Your display."],
     valIntro: ["Chọn màn hình cho Valorant và mô phỏng True Stretched trên màn hình đó.", "Choose a display for Valorant and preview True Stretched on that display."],
     displays: ["Chọn màn hình", "Monitor selection"],
@@ -113,6 +136,7 @@
     borderlessNote: ["Bỏ viền ở ứng dụng tương thích.", "Remove the frame on compatible apps."],
     displayMode: ["Độ phân giải và tần số quét", "Display Resolution & Refresh Rate"],
     displayModeNote: ["Chọn chế độ hiển thị được màn hình hỗ trợ trong ứng dụng.", "Choose a supported display mode in the app."],
+    customFocusNote: ["Hỗ trợ Focus Mode để giữ con trỏ trong vùng game hoặc màn hình mục tiêu khi cửa sổ ở tiền cảnh.", "Supports Focus Mode to confine the cursor to the game client area or target monitor while foregrounded."],
     customRestoreNote: ["Đưa cửa sổ về kích thước ban đầu.", "Return the window to its original dimensions."],
     width: ["Rộng", "Width"], height: ["Cao", "Height"],
     widthShort: ["R", "W"], heightShort: ["C", "H"],
@@ -123,7 +147,7 @@
   };
 
   const games = ["playtogether", "valorant", "custom"];
-  const features = ["wide-view", "mini-mode", "frame-hold"];
+  const features = ["wide-view", "mini-mode", "frame-hold", "focus-mode"];
   const icons = {
     playtogether: "M3 8h14v9H3z M6 5h14v9",
     valorant: "M3 4l8 10 8-10 M11 14h8l-4 5h-4",
@@ -131,6 +155,7 @@
     "wide-view": "M2 6h18v10H2z M6 11h10 M8 9l-2 2 2 2m6-4 2 2-2 2",
     "mini-mode": "M3 4h16v14H3z M11 11h5v4h-5z M6 7l3 3M6 10h3V7",
     "frame-hold": "M3 4h16v14H3z M9 8v6m4-6v6",
+    "focus-mode": "M4 8V4h4M14 4h4v4M4 14v4h4M14 18h4v-4M11 8v6M8 11h6",
     position: "M3 4h16v13H3z M7 19h8m-4-2v2 M11 7v7m-3-3h6",
     restore: "M4 9a7 7 0 1 1 1 7M4 4v5h5",
     last: "M4 8a7 7 0 1 1 0 7M4 4v4h4m3-1v4l3 2",
@@ -198,6 +223,7 @@
       game: "playtogether", feature: "mini-mode", lang: "",
       mini: { size: "medium", position: positions.bottomRight, last: positions.bottomRight, magnetic: true },
       frame: { holding: false, optIn: false },
+      focus: { mode: "free", lastLocked: "game" },
       wide: { ratio: "64:9", custom: [...ratios.customDimensions] },
       valorant: { selected: "01", resolution: resolutions[0], refresh: "144", applied: null },
       custom: { current: [...nativeWindow], target: [...dimensions[0]], borderless: false }
@@ -252,6 +278,31 @@
         <button type="button" class="ws-button" id="fh-motion-opt-in" hidden></button>`)
       + caption("frameCaption");
 
+    const focus = panelHead("focusTitle", "focusIntro", "focusAccent") + `<div class="ws-frame-layout">
+      ${cards([["focusManual", "focusManualNote", "key"], ["focusBounds", "focusBoundsNote", "focus-mode"], ["focusWatchdog", "focusWatchdogNote", "shield"]])}` + canvas(`
+      <div class="sc-desktop ws-focus-stage" id="focus-preview" data-focus-mode="free" data-motion>
+        <div class="sc-editor" aria-hidden="true">
+          ${chrome(label("editor"))}
+          <div class="sc-editor-body"><div class="sc-sidebar"><b data-ws-text="files"></b><ul>${["notes", "assets", "design", "references"].map((key) => `<li>${icon(icons.folder)}${label(key)}</li>`).join("")}</ul></div>
+            <div class="sc-document"><b data-ws-text="notes"></b><div class="sc-notes-section" data-ws-text="overview"></div><span></span><span></span><span></span></div>
+          </div>
+        </div>${taskbar}
+        <div class="ws-focus-monitor-bounds" aria-hidden="true"></div>
+        <div class="sc-focus-window">
+          ${chrome(label("playtogether"))}${art("motion", '<span class="ws-focus-client-bounds" aria-hidden="true"></span>')}
+        </div>
+        <span class="ws-focus-cursor" id="ws-focus-cursor" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 2.5L15.5 10.5L10 11.6L12.4 16.8L10.2 17.8L7.8 12.6L4 15.8V2.5Z" fill="#E9EEF4" stroke="#0D1014" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="ws-stage-corner ws-corner-br mono" id="ws-focus-bounds-readout"></span>
+      </div>`) + `</div>` + toolbar(`<span class="ws-pill" id="ws-focus-status" role="status"></span>
+        <span class="ws-keycaps">${label("focusHotkey")} ${combo("F")}</span><span class="ws-divider" aria-hidden="true"></span>
+        <span class="ws-keycaps">${label("emergency")} ${combo("R")}</span>`, `
+        ${action("focusFree", 'data-focus-mode="free"')}
+        ${action("focusGame", 'data-focus-mode="game"')}
+        ${action("focusMonitor", 'data-focus-mode="monitor"')}`, 'class="ws-actions" role="group" data-ws-aria="focusControls"')
+      + caption("focusCaption");
+
     const valTiles = [["selected", "selectedDisplay", "display"], ["current", "currentResolution", "wide-view"], ["target", "targetResolution", "customDimensions"], ["refresh", "refresh", "speed"], ["unaffected", "unaffected", "display"]];
     const valorant = `<div class="ws-intro-column">${panelHead("valTitle", "valIntro", "valAccent")}
       ${cards([["displays", "displayNote", "display"], ["valMode", "valModeNote", "speed"], ["valRestore", "valRestoreNote", "restore"], ["gpu", "gpuNote", "chip"]])}</div><div class="ws-playground">` + canvas(`
@@ -271,7 +322,7 @@
          </dl></section>${caption("monitorCaption")}</div>`;
 
     const custom = `<div class="ws-intro-column">${panelHead("customTitle", "customIntro", "customAccent")}
-      ${cards([["windowSelector", "windowSelectorNote", "custom"], ["customDimensions", "dimensionsNote", "customDimensions"], ["borderless", "borderlessNote", "borderless"], ["displayMode", "displayModeNote", "speed"], ["restore", "customRestoreNote", "restore"]])}</div><div class="ws-playground">` + canvas(`
+      ${cards([["windowSelector", "windowSelectorNote", "custom"], ["customDimensions", "dimensionsNote", "customDimensions"], ["borderless", "borderlessNote", "borderless"], ["displayMode", "displayModeNote", "speed"], ["focus-mode", "customFocusNote", "focus-mode"], ["restore", "customRestoreNote", "restore"]])}</div><div class="ws-playground">` + canvas(`
        <div class="sc-desktop ws-custom-stage" aria-hidden="true">
          <span class="ws-stage-corner ws-corner-tl mono">${sizeText(desktop)}</span>
          <div id="ws-custom-window">${chrome(label("sampleWindow"))}<div class="ws-sample-body"><span></span>${art()}</div></div>
@@ -296,7 +347,7 @@
           ${panel("playtogether", `<div class="ws-pt-layout"><aside class="ws-sidebar">
             <p class="ws-sidebar-title" data-ws-text="featuresTitle"></p>${tabs(features, "features")}
             <div class="ws-sidebar-foot"><span class="mono">Windows x64</span> · ${label("interactiveDemo")}</div></aside>
-            <div class="ws-main"><div class="ws-stack">${panel("wide-view", wide, " ws-main-panel")}${panel("mini-mode", mini, " ws-main-panel")}${panel("frame-hold", frame, " ws-main-panel")}</div></div></div>`)}
+            <div class="ws-main"><div class="ws-stack">${panel("wide-view", wide, " ws-main-panel")}${panel("mini-mode", mini, " ws-main-panel")}${panel("frame-hold", frame, " ws-main-panel")}${panel("focus-mode", focus, " ws-main-panel")}</div></div></div>`)}
           ${panel("valorant", `<div class="ws-wide-layout">${valorant}</div>`, " ws-main-panel")}
           ${panel("custom", `<div class="ws-wide-layout">${custom}</div>`, " ws-main-panel")}
         </div>
@@ -315,6 +366,8 @@
     const frameStage = id("fh-preview");
     const frameWindow = id("fh-demo-window");
     const frameKey = id("fh-demo-toggle");
+    const focusStage = id("focus-preview");
+    const focusCursor = id("ws-focus-cursor");
     const motionButton = id("fh-motion-opt-in");
     const positionButton = id("ws-position");
     const snap = id("ws-snap-panel");
@@ -328,7 +381,7 @@
     if (landscape) all("[data-scene]").forEach((viewport) => viewport.prepend(landscape.content.cloneNode(true)));
 
     const inView = new Set();
-    const motionStages = [miniStage, frameStage, wideStage];
+    const motionStages = [miniStage, frameStage, focusStage, wideStage];
     function active(feature) {
       return state.game === "playtogether" && state.feature === feature;
     }
@@ -340,6 +393,7 @@
       const visible = (stage) => !paused && inView.has(stage);
       miniStage.classList.toggle("sc-running", active("mini-mode") && visible(miniStage) && !reduced.matches);
       frameStage.classList.toggle("sc-running", active("frame-hold") && visible(frameStage) && !state.frame.holding && (!reduced.matches || state.frame.optIn));
+      focusStage.classList.toggle("sc-running", active("focus-mode") && visible(focusStage) && !reduced.matches);
       wideStage.classList.toggle("sc-running", active("wide-view") && visible(wideStage) && !reduced.matches);
     }
 
@@ -376,6 +430,7 @@
       switch (hash) {
         case "#mini-mode": setFeature("mini-mode"); break;
         case "#frame-hold": setFeature("frame-hold"); break;
+        case "#focus-mode": setFeature("focus-mode"); break;
         case "#monitor-picker": setGame("valorant"); break;
         case "#features": break;
         default: return false;
@@ -439,6 +494,40 @@
       state.frame.holding = holding;
       renderFrame();
       updateMotion();
+    }
+
+    const focusBounds = {
+      free: [4, 96, 4, 90],
+      game: [24, 76, 22, 76],
+      monitor: [2, 98, 2, 98]
+    };
+
+    function clampFocusCursor(xPct, yPct) {
+      const [minX, maxX, minY, maxY] = focusBounds[state.focus.mode] || focusBounds.free;
+      const x = Math.max(minX, Math.min(maxX, xPct));
+      const y = Math.max(minY, Math.min(maxY, yPct));
+      focusCursor.style.setProperty("--cursor-x", `${x.toFixed(1)}%`);
+      focusCursor.style.setProperty("--cursor-y", `${y.toFixed(1)}%`);
+    }
+
+    function renderFocus() {
+      const { mode } = state.focus;
+      focusStage.dataset.focusMode = mode;
+      all("[data-focus-mode]").forEach((button) => pressed(button, button.dataset.focusMode === mode));
+      const status = id("ws-focus-status");
+      const statusKey = mode === "game" ? "focusStatusGame" : mode === "monitor" ? "focusStatusMonitor" : "focusStatusFree";
+      status.textContent = text(statusKey);
+      status.dataset.state = mode === "free" ? "ready" : "pinned";
+      const boundsKey = mode === "game" ? "focusBoundsGame" : mode === "monitor" ? "focusBoundsMonitor" : "focusBoundsFree";
+      id("ws-focus-bounds-readout").textContent = text(boundsKey);
+      clampFocusCursor(52, 50);
+    }
+
+    function setFocusMode(mode) {
+      if (!["free", "game", "monitor"].includes(mode)) return;
+      if (mode !== "free") state.focus.lastLocked = mode;
+      state.focus.mode = mode;
+      renderFocus();
     }
 
     function renderWide() {
@@ -533,6 +622,7 @@
       all("[data-ws-aria]").forEach((node) => node.setAttribute("aria-label", text(node.dataset.wsAria)));
       renderMini();
       renderFrame();
+      renderFocus();
       renderValorant();
     }
 
@@ -558,9 +648,10 @@
     root.addEventListener("click", (event) => {
       const button = event.target.closest("button");
       if (!button) return;
-      const { games: game, features: feature, miniSize, position, ratio, monitor, customPreset } = button.dataset;
+      const { games: game, features: feature, miniSize, position, ratio, monitor, customPreset, focusMode } = button.dataset;
       if (game) setGame(game);
       if (feature) setFeature(feature);
+      if (focusMode) setFocusMode(focusMode);
       if (ratio) {
         state.wide.ratio = ratio;
         renderWide();
@@ -659,6 +750,12 @@
       });
     }
 
+    focusStage.addEventListener("pointermove", (event) => {
+      const rect = focusStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      clampFocusCursor(100 * (event.clientX - rect.left) / rect.width, 100 * (event.clientY - rect.top) / rect.height);
+    });
+
     document.addEventListener("keydown", (event) => {
       if (event.defaultPrevented || event.isComposing) return;
       if (event.key === "Escape" && snap && !snap.hidden) {
@@ -668,13 +765,23 @@
       }
       const target = event.target;
       const editing = target instanceof HTMLElement && (target.matches("input, select, textarea") || target.isContentEditable);
-      if (!active("frame-hold") || !inView.has(frameStage) || document.hidden || event.repeat || editing) return;
-      if (event.key === "`" && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
-        event.preventDefault();
-        setHolding(!state.frame.holding);
-      } else if (event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "r") {
-        event.preventDefault();
-        setHolding(false);
+      if (document.hidden || event.repeat || editing) return;
+      if (active("frame-hold") && inView.has(frameStage)) {
+        if (event.key === "`" && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          setHolding(!state.frame.holding);
+        } else if (event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "r") {
+          event.preventDefault();
+          setHolding(false);
+        }
+      } else if (active("focus-mode") && inView.has(focusStage)) {
+        if (event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "f") {
+          event.preventDefault();
+          setFocusMode(state.focus.mode === "free" ? state.focus.lastLocked : "free");
+        } else if (event.ctrlKey && event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "r") {
+          event.preventDefault();
+          setFocusMode("free");
+        }
       }
     });
 

@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.4.1",
-    file: "PTViewScale-v1.4.1-win-x64.zip",
-    sizeBytes: 69623214,
+    version: "v1.5.0",
+    file: "PTViewScale-v1.5.0-win-x64.zip",
+    sizeBytes: 69695238,
     date: "2026-12-02",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.1/PTViewScale-v1.4.1-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.4.1/SHA256SUMS.txt",
-    sha256: "c3f1e56f506e2403c1081a3e7d8540786eacc989c02ce751980f2c0fa6b6a620"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale-v1.5.0-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/SHA256SUMS.txt",
+    sha256: "30cd6b4e5fa9d9e149c7addb9b493c636541fcb56008318fed55578a19b9cc5f"
   };
 
   const I18N = {
@@ -23,6 +23,7 @@
       "aria.focusPt": "Xem tab Play Together",
       "aria.focusVal": "Xem tab Valorant",
       "aria.focusCustom": "Xem tab Game khác",
+      "aria.focusInspector": "Xem cửa sổ Game Window Inspector",
       "aria.lightbox": "Xem trước ảnh ứng dụng",
       "aria.lbPrev": "Ảnh trước",
       "aria.lbNext": "Ảnh tiếp theo",
@@ -35,7 +36,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "MỚI TRONG v1.4.1 — NÂNG CẤP SMART SNAP",
+      "hero.badge": "MỚI TRONG v1.5.0 — BẢN CẬP NHẬT ĐIỀU KHIỂN CHÍNH XÁC",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -55,12 +56,16 @@
       "showcase.lead": "Khám phá giao diện PT ViewScale thực tế.",
       "showcase.title": "Thiết kế để làm chủ.",
       "showcase.custom": "Game khác",
+      "showcase.inspector": "Kiểm tra cửa sổ",
+      "showcase.inspectorSummary": "Game Window Inspector: Hình học cửa sổ · Màn hình &amp; DPI · Trạng thái con trỏ · Điều kiện tính năng · Xuất chẩn đoán TXT/JSON cục bộ có ẩn thông tin riêng tư.",
       "showcase.hint": "Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab",
-      "showcase.altPlaytogether": "PT ViewScale v1.4.1 — Tab Play Together với khung hình, Frame Hold và Mini Mode",
-      "showcase.altValorant": "PT ViewScale v1.4.1 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
-      "showcase.altCustom": "PT ViewScale v1.4.1 — Tab Game khác với danh sách chọn cửa sổ và xem trước",
+      "showcase.altPlaytogether": "PT ViewScale v1.5.0 — Tab Play Together với khung hình, Frame Hold, Mini Mode và Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.5.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
+      "showcase.altCustom": "PT ViewScale v1.5.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước",
+      "showcase.altInspector": "PT ViewScale v1.5.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.frameHold": "Giữ khung hình",
+      "hotkeys.focusMode": "Focus Mode",
       "hotkeys.restore": "Khôi phục gốc",
       "spec.ultra": "Siêu rộng không viền",
       "spec.stretch": "Kéo giãn thực",
@@ -71,7 +76,7 @@
       "verify.shaTitle": "Xác minh SHA-256 trên trình duyệt",
       "verify.dropTitle": "Chọn hoặc kéo thả tệp ZIP vừa tải để kiểm tra",
       "verify.dropSub": "Tính bằng Web Crypto API ngay trên máy bạn — không tải lên máy chủ. SHA-256 chỉ xác minh tệp khớp với mã băm tham chiếu, không tự chứng minh phần mềm an toàn.",
-      "verify.trust": "Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FrameHoldSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeSession.cs</a>",
+      "verify.trust": "Nguồn tải chính thức duy nhất: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Soi mã Win32: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FrameHoldSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FocusMode/FocusModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FocusModeSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeSession.cs</a>",
       "verify.copy": "Sao chép",
       "verify.copied": "Đã chép",
       "verify.hashing": "Đang tính mã băm SHA-256 cục bộ...",
@@ -89,13 +94,13 @@
       "qs.s2Title": "Mở game của bạn",
       "qs.s2Desc": "Mở Play Together, Valorant hoặc game khác rồi chạy <code>PTViewScale.exe</code>.",
       "qs.s3Title": "Chọn chế độ phù hợp",
-      "qs.s3Desc": "Chọn tỷ lệ khung hình, Mini Mode, Frame Hold hoặc màn hình mục tiêu.",
+      "qs.s3Desc": "Chọn tỷ lệ khung hình, Mini Mode, Frame Hold, Focus Mode hoặc màn hình mục tiêu.",
       "qs.hotkeysTitle": "Phím tắt mặc định",
       "qs.hotkeysNote": "Đây là các phím tắt mặc định và có thể tùy chỉnh trong Cài đặt.",
       "compat.title": "Tương thích &amp; Khôi phục",
       "compat.win": "<strong>Windows x64:</strong> Tối ưu cho Windows 11 x64; bản ZIP mặc định chạy portable, không cần cài thêm runtime.",
       "compat.windowed": "<strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.",
-      "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả khi thoát.",
+      "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả Frame Hold / Focus Mode khi thoát.",
       "compat.limits": "<strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.",
       "finalCta.title1": "Màn hình của bạn.",
       "finalCta.title2": "Luật chơi của bạn.",
@@ -137,6 +142,22 @@
       "faq.aSecondary": "Ứng dụng nhắm tới màn hình đã chọn. Chỉ các cấu hình hỗ trợ áp dụng độc lập mới có hành vi này; kiểm thử đa màn hình vật lý chưa được xác minh đầy đủ.",
       "faq.qIdentify": "Nhận diện màn hình làm gì?",
       "faq.aIdentify": "Hiện số trên màn hình để bạn đối chiếu với sơ đồ và danh sách chọn.",
+      "faq.qFocusWhat": "Focus Mode là gì?",
+      "faq.aFocusWhat": "Giữ con trỏ chuột trong vùng hiển thị game hoặc màn hình mục tiêu bằng API Windows chuẩn (<code>ClipCursor</code>), giúp tránh trượt chuột ra ngoài khi chơi ở chế độ cửa sổ.",
+      "faq.qFocusToggle": "Cách bật và nhả Focus Mode?",
+      "faq.aFocusToggle": "Focus Mode mặc định <strong>tắt</strong>. Chọn chế độ khóa trong tab Play Together hoặc Game khác, nhấn <code>Ctrl+Alt+F</code> để bật/nhả, hoặc nhấn <code>Ctrl+Alt+R</code> để khôi phục khẩn cấp.",
+      "faq.qFocusFg": "Vì sao game phải ở tiền cảnh mới khóa được con trỏ?",
+      "faq.aFocusFg": "Focus Mode chỉ áp dụng khi cửa sổ game mục tiêu đang được chọn ở tiền cảnh (foreground) và không tự khóa lại nếu bạn chưa bật lại thủ công.",
+      "faq.qFocusAltTab": "Khi Alt+Tab hoặc ứng dụng thoát đột ngột thì sao?",
+      "faq.aFocusAltTab": "Con trỏ được <strong>tự động nhả ngay</strong> khi bạn <code>Alt+Tab</code>, thu nhỏ hoặc đóng game, kèm Watchdog độc lập tự giải phóng nếu PT ViewScale thoát đột ngột.",
+      "faq.qFocusVal": "Focus Mode có hỗ trợ Valorant không?",
+      "faq.aFocusVal": "<strong>Không.</strong> Focus Mode chỉ hỗ trợ Play Together và Game khác; tab Valorant chỉ tập trung vào Chọn màn hình và chế độ hiển thị.",
+      "faq.qInspWhat": "Game Window Inspector là gì?",
+      "faq.aInspWhat": "Cửa sổ chẩn đoán chỉ đọc hiển thị Hình học cửa sổ, Màn hình &amp; DPI, Trạng thái con trỏ, Điều kiện khả dụng của từng tính năng và xuất báo cáo TXT/JSON cục bộ.",
+      "faq.qInspMem": "Inspector có đọc bộ nhớ hay can thiệp tiến trình game không?",
+      "faq.aInspMem": "<strong>Không.</strong> Inspector chỉ đọc thông tin cửa sổ, màn hình và DPI qua Windows API công khai — không đọc bộ nhớ, không inject DLL và không sửa tệp game.",
+      "faq.qInspUpload": "Báo cáo chẩn đoán có tự động tải lên mạng không?",
+      "faq.aInspUpload": "<strong>Không.</strong> Tệp TXT/JSON chỉ được lưu cục bộ khi bạn bấm xuất, và tự động ẩn bớt thông tin nhạy cảm trước khi lưu.",
       "faq.q1": "Tại sao Windows SmartScreen hiện cảnh báo?",
       "faq.a1": "Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.",
       "faq.q2": "Cơ chế hoạt động với Anti-cheat?",
@@ -151,6 +172,7 @@
       "aria.focusPt": "Focus Play Together tab",
       "aria.focusVal": "Focus Valorant tab",
       "aria.focusCustom": "Focus Custom Game tab",
+      "aria.focusInspector": "Focus Game Window Inspector preview",
       "aria.lightbox": "App screenshot preview",
       "aria.lbPrev": "Previous preview",
       "aria.lbNext": "Next preview",
@@ -163,7 +185,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "NEW IN v1.4.1 — SMART SNAP ENHANCEMENT",
+      "hero.badge": "NEW IN v1.5.0 — THE PRECISION UPDATE",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",
@@ -183,12 +205,16 @@
       "showcase.lead": "Explore the real PT ViewScale interface.",
       "showcase.title": "Designed for control.",
       "showcase.custom": "Custom Game",
+      "showcase.inspector": "Window Inspector",
+      "showcase.inspectorSummary": "Game Window Inspector: Window Geometry · Display &amp; DPI · Cursor Status · Feature Eligibility · Local TXT/JSON diagnostics export with privacy redaction.",
       "showcase.hint": "Click center preview to zoom · Press ← → to switch tabs",
-      "showcase.altPlaytogether": "PT ViewScale v1.4.1 — Play Together viewport, Frame Hold and Mini Mode",
-      "showcase.altValorant": "PT ViewScale v1.4.1 — Valorant Monitor Picker and target display mode",
-      "showcase.altCustom": "PT ViewScale v1.4.1 — Custom Game window selector and preview",
+      "showcase.altPlaytogether": "PT ViewScale v1.5.0 — Play Together viewport, Frame Hold, Mini Mode and Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.5.0 — Valorant Monitor Picker and target display mode",
+      "showcase.altCustom": "PT ViewScale v1.5.0 — Custom Game window selector, Focus Mode and preview",
+      "showcase.altInspector": "PT ViewScale v1.5.0 — Game Window Inspector showing window geometry, DPI, cursor status and feature eligibility",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.frameHold": "Frame Hold",
+      "hotkeys.focusMode": "Focus Mode",
       "hotkeys.restore": "Instant restore",
       "spec.ultra": "Ultrawide Borderless",
       "spec.stretch": "True Stretched",
@@ -199,7 +225,7 @@
       "verify.shaTitle": "In-browser SHA-256 verifier",
       "verify.dropTitle": "Click or drop your downloaded ZIP file here",
       "verify.dropSub": "Computed locally via Web Crypto API — never uploaded. SHA-256 only verifies integrity against the reference hash, not software safety.",
-      "verify.trust": "Official download sources only: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Inspect Win32 code: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FrameHoldSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeSession.cs</a>",
+      "verify.trust": "Official download sources only: <strong>pt-viewscale.vercel.app</strong> &amp; <strong>GitHub</strong> · Inspect Win32 code: <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/ViewportSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">ViewportSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FrameHoldSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FrameHoldSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/FocusMode/FocusModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">FocusModeSession.cs</a> · <a href=\"https://github.com/biuham/PT-ViewScale/blob/main/src/PTViewScale/DisplayModeSession.cs\" target=\"_blank\" rel=\"noopener noreferrer\">DisplayModeSession.cs</a>",
       "verify.copy": "Copy",
       "verify.copied": "Copied",
       "verify.hashing": "Computing SHA-256 locally...",
@@ -217,13 +243,13 @@
       "qs.s2Title": "Open your game",
       "qs.s2Desc": "Launch Play Together, Valorant, or another game, then run <code>PTViewScale.exe</code>.",
       "qs.s3Title": "Choose your mode",
-      "qs.s3Desc": "Pick an aspect ratio, Mini Mode, Frame Hold, or your target display.",
+      "qs.s3Desc": "Pick an aspect ratio, Mini Mode, Frame Hold, Focus Mode, or your target display.",
       "qs.hotkeysTitle": "Default hotkeys",
       "qs.hotkeysNote": "These are default hotkeys and can be customized in Settings.",
       "compat.title": "Compatibility &amp; Recovery",
       "compat.win": "<strong>Windows x64:</strong> Built for Windows 11 x64; the default ZIP runs portable with no extra runtime required.",
       "compat.windowed": "<strong>Windowed mode:</strong> Mini Mode and Frame Hold require Play Together (Steam) in windowed mode with a valid title bar.",
-      "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog.",
+      "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog for Frame Hold &amp; Focus Mode.",
       "compat.limits": "<strong>Known limits:</strong> Windows 10 and physical multi-monitor setups are not yet fully verified; no absolute anti-cheat guarantee is claimed.",
       "finalCta.title1": "Your screen.",
       "finalCta.title2": "Your rules.",
@@ -265,6 +291,22 @@
       "faq.aSecondary": "The app targets the selected display. Independent changes depend on a supported configuration; physical multi-monitor behavior has not been fully verified.",
       "faq.qIdentify": "What is Monitor Identify?",
       "faq.aIdentify": "It shows a number on each display so you can match it to the arrangement and picker.",
+      "faq.qFocusWhat": "What is Focus Mode?",
+      "faq.aFocusWhat": "It confines the mouse cursor to the game client area or target monitor using standard Windows APIs (<code>ClipCursor</code>), preventing accidental clicks outside windowed games.",
+      "faq.qFocusToggle": "How do I activate and release Focus Mode?",
+      "faq.aFocusToggle": "Focus Mode is <strong>off by default</strong>. Choose a confinement mode in Play Together or Custom Game, press <code>Ctrl+Alt+F</code> to toggle, or press <code>Ctrl+Alt+R</code> for Emergency Restore.",
+      "faq.qFocusFg": "Why must the game be in the foreground?",
+      "faq.aFocusFg": "Focus Mode only confines the cursor while the target game window is active in the foreground, and it never auto-relocks without manual activation.",
+      "faq.qFocusAltTab": "What happens on Alt+Tab or unexpected exit?",
+      "faq.aFocusAltTab": "Confinement <strong>releases immediately</strong> when you <code>Alt+Tab</code>, minimize, or close the game, backed by an independent watchdog if PT ViewScale exits unexpectedly.",
+      "faq.qFocusVal": "Does Focus Mode support Valorant?",
+      "faq.aFocusVal": "<strong>No.</strong> Focus Mode is only available for Play Together and Custom Game; the Valorant tab focuses strictly on Monitor Picker and display modes.",
+      "faq.qInspWhat": "What is Game Window Inspector?",
+      "faq.aInspWhat": "A read-only diagnostic window showing Window Geometry, Display &amp; DPI, Cursor Status, Feature Eligibility, and local TXT/JSON diagnostics export.",
+      "faq.qInspMem": "Does Inspector read game memory or inject into processes?",
+      "faq.aInspMem": "<strong>No.</strong> Inspector only queries public Windows window, display, and DPI APIs — no memory reading, no DLL injection, and no game file edits.",
+      "faq.qInspUpload": "Are diagnostics uploaded automatically?",
+      "faq.aInspUpload": "<strong>No.</strong> TXT/JSON reports are saved locally only when you export them, with automatic privacy redaction applied before writing.",
       "faq.q1": "Why does Windows SmartScreen warn on launch?",
       "faq.a1": "This open-source build has no commercial code-signing certificate. Only proceed (<strong>More info</strong> → <strong>Run anyway</strong>) if you downloaded directly from official GitHub Releases, verified the SHA-256 against <code>SHA256SUMS.txt</code>, and trust the source code.",
       "faq.q2": "How does it behave with Anti-cheat?",
@@ -282,7 +324,8 @@
   const SHOT_ALT_KEYS = {
     playtogether: "showcase.altPlaytogether",
     valorant: "showcase.altValorant",
-    custom: "showcase.altCustom"
+    custom: "showcase.altCustom",
+    inspector: "showcase.altInspector"
   };
 
   let currentLang = resolveInitialLang();
@@ -536,9 +579,14 @@
       const prev = (activeIdx - 1 + n) % n;
       const next = (activeIdx + 1) % n;
       cards.forEach((c, i) => {
-        c.classList.toggle("is-focused", i === activeIdx);
-        c.classList.toggle("is-prev", i === prev);
-        c.classList.toggle("is-next", i === next);
+        const focused = i === activeIdx;
+        const isPrev = i === prev;
+        const isNext = i === next;
+        c.classList.toggle("is-focused", focused);
+        c.classList.toggle("is-prev", isPrev);
+        c.classList.toggle("is-next", isNext);
+        c.tabIndex = (focused || isPrev || isNext) ? 0 : -1;
+        c.setAttribute("aria-hidden", String(!focused && !isPrev && !isNext));
       });
       tabs.forEach((t, i) => {
         const active = i === activeIdx;

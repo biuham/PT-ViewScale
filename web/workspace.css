@@ -1091,15 +1091,102 @@ input[type="checkbox"].ws-toggle-switch:checked::before,
   margin-top: 0;
 }
 
-#ws-panel-frame-hold .ws-cards > div {
+#ws-panel-frame-hold .ws-cards > div,
+#ws-panel-focus-mode .ws-cards > div {
   border: 0;
   border-inline-start: 2px solid var(--ws-line);
   border-radius: 0;
   background: transparent;
 }
 
-#ws-panel-frame-hold .ws-cards dt svg {
+#ws-panel-frame-hold .ws-cards dt svg,
+#ws-panel-focus-mode .ws-cards dt svg {
   background: transparent;
+}
+
+/* 7b. Focus Mode */
+.ws-focus-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.ws-focus-stage .sc-editor {
+  inset: 6% 10% 14% 4%;
+}
+
+.sc-focus-window {
+  position: absolute;
+  left: 22%;
+  top: 14%;
+  width: 56%;
+  height: 66%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ws-active-win);
+  border: 1px solid var(--ws-ice);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.sc-focus-window .sc-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+}
+
+.ws-focus-monitor-bounds,
+.ws-focus-client-bounds {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.ws-focus-monitor-bounds {
+  inset: 4px;
+  border: 2px dashed rgba(168, 197, 229, 0.85);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(168, 197, 229, 0.22), inset 0 0 24px rgba(168, 197, 229, 0.08);
+  z-index: 4;
+}
+
+.ws-focus-client-bounds {
+  inset: 4px;
+  border: 2px dashed rgba(101, 212, 188, 0.9);
+  border-radius: 4px;
+  box-shadow: inset 0 0 18px rgba(101, 212, 188, 0.14);
+  z-index: 3;
+}
+
+.ws-focus-stage[data-focus-mode="monitor"] .ws-focus-monitor-bounds,
+.ws-focus-stage[data-focus-mode="game"] .ws-focus-client-bounds {
+  opacity: 1;
+}
+
+.ws-focus-cursor {
+  position: absolute;
+  left: var(--cursor-x, 52%);
+  top: var(--cursor-y, 50%);
+  width: 20px;
+  height: 20px;
+  transform: translate(-3px, -2px);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+  transition: left 90ms ease-out, top 90ms ease-out;
+}
+
+.ws-focus-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#ws-focus-bounds-readout {
+  z-index: 5;
 }
 
 #fh-demo-window .sc-hold-overlay .sc-badge {
@@ -1646,7 +1733,7 @@ input[type="checkbox"].ws-toggle-switch:checked::before,
 
   .ws-features {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
@@ -1736,7 +1823,8 @@ input[type="checkbox"].ws-toggle-switch:checked::before,
     box-shadow: none;
   }
 
-  #ws-panel-frame-hold .ws-cards {
+  #ws-panel-frame-hold .ws-cards,
+  #ws-panel-focus-mode .ws-cards {
     order: 1;
   }
 }
@@ -1789,7 +1877,10 @@ input[type="checkbox"].ws-toggle-switch:checked::before,
   .ws-toggle-track,
   .ws-toggle-track::after,
   .ws-switch input[type="checkbox"],
-  .ws-switch input[type="checkbox"]::before {
+  .ws-switch input[type="checkbox"]::before,
+  .ws-focus-cursor,
+  .ws-focus-monitor-bounds,
+  .ws-focus-client-bounds {
     transition: none;
   }
 }

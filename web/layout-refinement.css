@@ -387,6 +387,10 @@ html[lang="vi"] .fh-title-serif {
   color: var(--text-2);
 }
 
+.qs-hotkey-item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .qs-hotkey-keys {
   display: inline-flex;
   align-items: center;
