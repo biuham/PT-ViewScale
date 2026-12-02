@@ -15,6 +15,34 @@
 
 .nav-wrap {
   max-width: var(--max-w);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.nav-wrap.is-nav-hidden {
+  transform: translateY(calc(-100% - 24px));
+  pointer-events: none;
+}
+
+/* Unified anchor scroll offset so Smart Sticky Navigation never covers section titles */
+.section,
+section[id],
+#features,
+#compare,
+#showcase,
+#specs,
+#verify,
+#quick-start,
+#faq,
+#final-cta,
+[data-workspace-root] {
+  scroll-margin-top: 104px;
+}
+
+/* Minor Game Workspace cleanup: remove redundant nested top padding */
+.ws-pt-layout .ws-wide-layout {
+  padding-top: 0;
+  align-items: start;
 }
 
 /* Neutral Graphite Surface + Cinematic Slate-Blue Horizon Backdrop */
@@ -800,10 +828,109 @@ html[lang="vi"] .hero-horizon .title-serif {
   color: var(--accent);
 }
 
-/* Final CTA Closing Horizon */
-.final-cta-shell {
-  background: linear-gradient(180deg, rgba(20, 23, 29, 0.72), rgba(12, 14, 18, 0.96));
-  border-color: var(--border);
+/* Compact Final Download Panel (Consolidated CTA) */
+.final-cta-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 184px;
+  padding: clamp(26px, 3vw, 36px) clamp(24px, 3.6vw, 44px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-top-color: rgba(164, 185, 209, 0.24);
+  background:
+    radial-gradient(62% 110% at 100% 0%, rgba(164, 185, 209, 0.11), rgba(20, 23, 29, 0) 68%),
+    linear-gradient(135deg, rgba(22, 27, 35, 0.96), rgba(14, 17, 22, 0.98));
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42);
+}
+
+.final-cta-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.final-cta-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.final-cta-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.final-cta-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  color: var(--text);
+}
+
+.final-cta-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.final-cta-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-2);
+}
+
+.final-cta-cta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.final-cta-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+
+.final-cta-links a {
+  transition: color 160ms ease;
+}
+
+.final-cta-links a:hover {
+  color: var(--accent);
+}
+
+.final-cta-links .sep {
+  color: var(--text-3);
+}
+
+@media (max-width: 860px) {
+  .final-cta-panel {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    gap: 20px;
+    padding: 24px 20px;
+  }
+
+  .final-cta-cta {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .final-cta-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Laptop Compactness (1220px - 1440px, e.g. 1366x768) */
@@ -961,9 +1088,26 @@ html[lang="vi"] .hero-horizon .title-serif {
   .fan-card.is-focused {
     width: 100%;
   }
+
+  .section,
+  section[id],
+  #features,
+  #compare,
+  #showcase,
+  #specs,
+  #verify,
+  #quick-start,
+  #faq,
+  #final-cta,
+  [data-workspace-root] {
+    scroll-margin-top: 84px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nav-wrap {
+    transition: none;
+  }
   .hero-float-card,
   .hfc-diagram-frame,
   .hfc-key-pulse,

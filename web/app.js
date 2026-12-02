@@ -112,7 +112,6 @@
       "verify.unavailable": "Trình duyệt không hỗ trợ Web Crypto API trong ngữ cảnh này.",
       "toast.smartscreen": "Nếu Windows SmartScreen hiện lên → chọn <strong>More info</strong> → <strong>Run anyway</strong>",
       "toast.verify": "Xác minh SHA-256",
-      "float.free": "Miễn phí",
       "qs.title": "Bắt đầu trong 3 bước.",
       "qs.tag": "3 BƯỚC",
       "qs.s1Title": "Tải xuống &amp; giải nén",
@@ -128,10 +127,10 @@
       "compat.windowed": "<strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.",
       "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả Frame Hold / Focus Mode khi thoát.",
       "compat.limits": "<strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.",
-      "finalCta.title1": "Làm chủ khung hình.",
-      "finalCta.title2": "Vượt mọi giới hạn.",
+      "finalCta.title": "Sẵn sàng làm chủ khung hình?",
       "finalCta.sub": "Miễn phí. Mã nguồn mở. Portable.",
-      "finalCta.github": "Xem trên GitHub ↗",
+      "finalCta.releaseNotes": "Ghi chú phát hành ↗",
+      "finalCta.github": "GitHub ↗",
       "footer.desc": "Công cụ điều chỉnh khung hình, ghim cửa sổ và chọn màn hình chơi game mã nguồn mở cho Windows x64.",
       "footer.colProduct": "SẢN PHẨM",
       "footer.colResources": "TÀI NGUYÊN",
@@ -287,7 +286,6 @@
       "verify.unavailable": "Web Crypto API is unavailable in this browser context.",
       "toast.smartscreen": "If Windows SmartScreen appears → click <strong>More info</strong> → <strong>Run anyway</strong>",
       "toast.verify": "Verify SHA-256",
-      "float.free": "Free",
       "qs.title": "Get started in 3 steps.",
       "qs.tag": "3 STEPS",
       "qs.s1Title": "Download &amp; extract",
@@ -303,10 +301,10 @@
       "compat.windowed": "<strong>Windowed mode:</strong> Mini Mode and Frame Hold require Play Together (Steam) in windowed mode with a valid title bar.",
       "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog for Frame Hold &amp; Focus Mode.",
       "compat.limits": "<strong>Known limits:</strong> Windows 10 and physical multi-monitor setups are not yet fully verified; no absolute anti-cheat guarantee is claimed.",
-      "finalCta.title1": "Take control.",
-      "finalCta.title2": "Beyond the boundaries.",
+      "finalCta.title": "Ready to take control?",
       "finalCta.sub": "Free. Open source. Portable.",
-      "finalCta.github": "View on GitHub ↗",
+      "finalCta.releaseNotes": "Release notes ↗",
+      "finalCta.github": "GitHub ↗",
       "footer.desc": "Open-source viewport scaling, window pinning, and display selection utility for Windows x64.",
       "footer.colProduct": "PRODUCT",
       "footer.colResources": "RESOURCES",
@@ -632,7 +630,7 @@
       if (dialog && dialog.open) syncLightbox();
     };
 
-    const setActive = (idx) => {
+    const setActive = (idx, syncHash = false) => {
       const n = cards.length;
       activeIdx = ((idx % n) + n) % n;
       const prev = (activeIdx - 1 + n) % n;
@@ -652,6 +650,13 @@
         t.classList.toggle("is-active", active);
         t.setAttribute("aria-selected", String(active));
       });
+      if (syncHash) {
+        if (activeIdx === 3 && location.hash !== "#window-inspector") {
+          history.pushState(null, "", "#window-inspector");
+        } else if (activeIdx !== 3 && location.hash === "#window-inspector") {
+          history.replaceState(null, "", "#showcase");
+        }
+      }
       if (dialog && dialog.open) syncLightbox();
     };
 
@@ -673,11 +678,11 @@
           syncLightbox();
           dialog.showModal();
         } else {
-          setActive(i);
+          setActive(i, true);
         }
       });
     });
-    tabs.forEach((tab, i) => tab.addEventListener("click", () => setActive(i)));
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => setActive(i, true)));
 
     // Keyboard navigation (← / →) inside showcase or open lightbox
     document.addEventListener("keydown", (e) => {
@@ -686,7 +691,7 @@
       const inDialog = dialog && dialog.open;
       if (!inShowcase && !inDialog) return;
       e.preventDefault();
-      setActive(activeIdx + (e.key === "ArrowRight" ? 1 : -1));
+      setActive(activeIdx + (e.key === "ArrowRight" ? 1 : -1), true);
     });
 
     // Touch swipe on mobile
@@ -695,7 +700,7 @@
       stage.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
       stage.addEventListener("touchend", (e) => {
         const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) setActive(activeIdx + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 40) setActive(activeIdx + (dx < 0 ? 1 : -1), true);
       }, { passive: true });
     }
 
@@ -708,6 +713,7 @@
     }
 
     setActive(0);
+    window.PTVShowcase = { setActive };
   }
 
   function wireDownloadToast() {
@@ -731,94 +737,86 @@
     verifyLink?.addEventListener("click", hide);
   }
 
-  function wireFloatingBar() {
-    const heroTarget = document.querySelector("#hero-section [data-download-link]");
-    const showcaseSection = document.getElementById("showcase");
-    const verifySection = document.getElementById("verify");
-    const dropzone = document.getElementById("hash-dropzone");
-    const finalCta = document.getElementById("final-cta");
-    const footer = document.querySelector("footer.footer");
+  function wireSmartNavbar() {
+    const navWrap = document.querySelector(".nav-wrap");
+    if (!navWrap) return;
     const lightbox = document.getElementById("lightbox");
-    const bar = document.getElementById("float-bar");
-    const workspace = document.querySelector("[data-workspace-root]");
-    const compare = document.getElementById("compare-stage");
-    if (!heroTarget || !bar) return;
+    const TOP_ZONE = 72;
+    const HIDE_AFTER = 96;
+    const DOWN_THRESHOLD = 24;
+    const UP_THRESHOLD = 16;
 
-    const mobileMq = window.matchMedia("(max-width: 768px)");
-    const visible = new Set([heroTarget]);
-    const workspacePointers = new Set();
-    let workspaceTimer;
-    let verifierHovered = false;
+    let lastY = Math.max(0, window.scrollY);
+    let deltaAcc = 0;
+    let lastDir = 0;
+    let hidden = false;
+    let lockUntil = 0;
+    let ticking = false;
 
-    const syncBar = () => {
-      const pastHero = !visible.has(heroTarget);
-      const hidden = !pastHero || visible.has(workspace) || visible.has(showcaseSection)
-        || visible.has(finalCta) || visible.has(footer)
-        || (mobileMq.matches && visible.has(verifySection)) || lightbox?.open
-        || compare?.hasAttribute("data-compare-dragging")
-        || workspacePointers.size > 0 || workspaceTimer !== undefined
-        || workspace?.matches(':focus-within, [data-smart-snap-open="true"]')
-        || verifierHovered || verifySection?.matches(":focus-within") || dropzone?.matches(".is-dragover");
-      document.body.classList.toggle("is-scrolled", pastHero);
-      bar.inert = Boolean(hidden);
-      bar.setAttribute("aria-hidden", String(bar.inert));
+    const setHidden = (next) => {
+      if (hidden === next) return;
+      hidden = next;
+      navWrap.classList.toggle("is-nav-hidden", hidden);
+      navWrap.setAttribute("aria-hidden", String(hidden));
     };
 
-    const targets = [heroTarget, workspace, showcaseSection, verifySection, finalCta, footer].filter(Boolean);
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          if (isIntersecting) visible.add(target);
-          else visible.delete(target);
-        });
-        syncBar();
-      });
-      targets.forEach((target) => io.observe(target));
-    }
-    mobileMq.addEventListener("change", syncBar);
-
-    for (const area of [workspace, verifySection]) {
-      area?.addEventListener("focusin", syncBar);
-      area?.addEventListener("focusout", () => queueMicrotask(syncBar));
-    }
-    verifySection?.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "touch") return;
-      verifierHovered = true;
-      syncBar();
-    });
-    verifySection?.addEventListener("pointerleave", () => {
-      verifierHovered = false;
-      syncBar();
-    });
-
-    const keepWorkspaceClear = () => {
-      clearTimeout(workspaceTimer);
-      workspaceTimer = setTimeout(() => {
-        workspaceTimer = undefined;
-        syncBar();
-      }, 1200);
-      syncBar();
+    const lockReveal = (ms = 750) => {
+      lockUntil = performance.now() + ms;
+      deltaAcc = 0;
+      lastDir = 0;
+      setHidden(false);
     };
-    workspace?.addEventListener("pointerdown", (event) => {
-      workspacePointers.add(event.pointerId);
-      keepWorkspaceClear();
-    });
-    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      window.addEventListener(type, (event) => {
-        if (workspacePointers.delete(event.pointerId)) keepWorkspaceClear();
-      }, true);
-    }
-    window.addEventListener("blur", () => {
-      workspacePointers.clear();
-      verifierHovered = false;
-      syncBar();
+
+    const isInteracting = () =>
+      navWrap.matches(":hover, :focus-within") || Boolean(lightbox?.open);
+
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, window.scrollY);
+      const dy = y - lastY;
+      lastY = y;
+
+      if (y <= TOP_ZONE || isInteracting() || performance.now() < lockUntil) {
+        deltaAcc = 0;
+        lastDir = 0;
+        setHidden(false);
+        return;
+      }
+
+      if (Math.abs(dy) < 3) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (dir !== lastDir) {
+        deltaAcc = 0;
+        lastDir = dir;
+      }
+      deltaAcc += Math.abs(dy);
+
+      if (dir === 1 && y > HIDE_AFTER && deltaAcc >= DOWN_THRESHOLD) {
+        setHidden(true);
+        deltaAcc = 0;
+      } else if (dir === -1 && deltaAcc >= UP_THRESHOLD) {
+        setHidden(false);
+        deltaAcc = 0;
+      }
+    };
+
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+
+    navWrap.addEventListener("focusin", () => lockReveal(400));
+
+    // Keep navbar stable during in-page anchor navigation so scroll handler never fights anchor jumps
+    document.addEventListener("click", (event) => {
+      const anchor = event.target.closest('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (href && href.length > 1) lockReveal(750);
     });
 
-    const observer = new MutationObserver(syncBar);
-    for (const [target, attribute] of [[lightbox, "open"], [compare, "data-compare-dragging"], [workspace, "data-smart-snap-open"], [dropzone, "class"]]) {
-      if (target) observer.observe(target, { attributes: true, attributeFilter: [attribute] });
-    }
-    syncBar();
+    window.PTVNav = { lockReveal, isHidden: () => hidden };
   }
 
   async function verifyLocalFile(file) {
@@ -968,18 +966,29 @@
 
   function wireFeatureStrip() {
     const inspectorLink = document.querySelector('[data-strip-target="window-inspector"]');
-    const jumpInspector = (e) => {
-      const tab = document.querySelector('#showcase .showcase-tab[data-fan="3"]');
+    const jumpInspector = (e, { push = false, scroll = true } = {}) => {
       const showcase = document.getElementById("showcase");
-      if (!tab || !showcase) return;
+      if (!showcase) return;
       if (e) e.preventDefault();
-      tab.click();
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      showcase.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
-      history.replaceState(null, "", "#window-inspector");
+      window.PTVShowcase?.setActive(3, false);
+      if (push && location.hash !== "#window-inspector") {
+        history.pushState(null, "", "#window-inspector");
+      }
+      if (scroll) {
+        window.PTVNav?.lockReveal(750);
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        showcase.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+      }
     };
-    inspectorLink?.addEventListener("click", jumpInspector);
-    if (location.hash === "#window-inspector") jumpInspector();
+    inspectorLink?.addEventListener("click", (e) => jumpInspector(e, { push: true, scroll: true }));
+    const syncFromLocation = () => {
+      if (location.hash === "#window-inspector") jumpInspector(null, { push: false, scroll: true });
+    };
+    window.addEventListener("hashchange", syncFromLocation);
+    window.addEventListener("popstate", () => {
+      if (location.hash === "#window-inspector") jumpInspector(null, { push: false, scroll: false });
+    });
+    if (location.hash === "#window-inspector") jumpInspector(null, { push: false, scroll: true });
   }
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -992,7 +1001,7 @@
   wireFannedShowcase();
   wireFeatureStrip();
   wireDownloadToast();
-  wireFloatingBar();
+  wireSmartNavbar();
   wireHashDropzone();
   wireCopyButtons();
   wireReveal();

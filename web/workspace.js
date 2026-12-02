@@ -413,30 +413,52 @@
       updateMotion();
     }
 
-    function setGame(game) {
-      if (!games.includes(game) || state.game === game) return;
-      state.game = game;
-      updateTabs();
+    function canonicalHash() {
+      if (state.game === "valorant") return "#monitor-picker";
+      if (state.game === "custom") return "#custom-game";
+      return `#${state.feature}`;
     }
 
-    function setFeature(feature) {
-      if (!features.includes(feature) || active(feature)) return;
-      state.game = "playtogether";
-      state.feature = feature;
-      updateTabs();
+    function syncHash() {
+      const target = canonicalHash();
+      if (location.hash !== target) history.pushState(null, "", target);
     }
 
-    function openFromHash(hash = location.hash) {
+    function setGame(game, sync = false) {
+      if (!games.includes(game)) return;
+      if (state.game !== game) {
+        state.game = game;
+        updateTabs();
+      }
+      if (sync) syncHash();
+    }
+
+    function setFeature(feature, sync = false) {
+      if (!features.includes(feature)) return;
+      if (!active(feature)) {
+        state.game = "playtogether";
+        state.feature = feature;
+        updateTabs();
+      }
+      if (sync) syncHash();
+    }
+
+    function openFromHash(hash = location.hash, scroll = true) {
       switch (hash) {
-        case "#wide-view": setFeature("wide-view"); break;
-        case "#mini-mode": setFeature("mini-mode"); break;
-        case "#frame-hold": setFeature("frame-hold"); break;
-        case "#focus-mode": setFeature("focus-mode"); break;
-        case "#monitor-picker": setGame("valorant"); break;
+        case "#wide-view": setFeature("wide-view", false); break;
+        case "#mini-mode": setFeature("mini-mode", false); break;
+        case "#frame-hold": setFeature("frame-hold", false); break;
+        case "#focus-mode": setFeature("focus-mode", false); break;
+        case "#monitor-picker":
+        case "#valorant": setGame("valorant", false); break;
+        case "#custom-game": setGame("custom", false); break;
         case "#features": break;
         default: return false;
       }
-      root.scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
+      if (scroll) {
+        window.PTVNav?.lockReveal(750);
+        root.scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth", block: "start" });
+      }
       return true;
     }
 
@@ -650,8 +672,8 @@
       const button = event.target.closest("button");
       if (!button) return;
       const { games: game, features: feature, miniSize, position, ratio, monitor, customPreset, focusMode } = button.dataset;
-      if (game) setGame(game);
-      if (feature) setFeature(feature);
+      if (game) setGame(game, true);
+      if (feature) setFeature(feature, true);
       if (focusMode) setFocusMode(focusMode);
       if (ratio) {
         state.wide.ratio = ratio;
@@ -852,7 +874,8 @@
     window.PTVWorkspace = { setGame, setFeature, applyLang, openFromHash, getState: () => structuredClone(state) };
     document.addEventListener("ptv:langchange", (event) => applyLang(event.detail?.lang));
     document.addEventListener("visibilitychange", updateMotion);
-    window.addEventListener("hashchange", () => openFromHash());
+    window.addEventListener("hashchange", () => openFromHash(location.hash, true));
+    window.addEventListener("popstate", () => openFromHash(location.hash, false));
     compact.addEventListener("change", updateFeatureOrientation);
     reduced.addEventListener("change", () => {
       state.frame.optIn = false;
