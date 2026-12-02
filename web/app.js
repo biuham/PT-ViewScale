@@ -19,6 +19,8 @@
       "aria.lang": "Ngôn ngữ",
       "aria.comparePresets": "Tỷ lệ so sánh",
       "aria.compareRange": "So sánh tỷ lệ khung hình trước và sau",
+      "aria.heroPreviewPresets": "Tỷ lệ khung hình xem trước",
+      "aria.featureStrip": "Tính năng chính",
       "aria.showcaseTabs": "Các tab của PT ViewScale",
       "aria.focusPt": "Xem tab Play Together",
       "aria.focusVal": "Xem tab Valorant",
@@ -36,7 +38,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "MỚI TRONG v1.5.0 — BẢN CẬP NHẬT ĐIỀU KHIỂN CHÍNH XÁC",
+      "hero.badge": "v1.5.0 — BẢN CẬP NHẬT ĐIỀU KHIỂN CHÍNH XÁC",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -48,10 +50,34 @@
       "hero.downloadsSuffix": "lượt tải",
       "hero.net10Zip": "ZIP .NET 10 ↗",
       "hero.runtime": "Yêu cầu .NET 10 Desktop Runtime",
+      "hero.cardEngine": "KHUNG HÌNH",
+      "hero.cardEngineSub": "Siêu rộng không viền",
+      "hero.cardHotkey": "ĐIỀU KHIỂN NHANH",
+      "hero.cardHotkeySub": "Bật/Tắt Wide View",
+      "hero.cardHotkeyMeta": "Chuyển khung không viền tức thì",
+      "hero.cardRecovery": "KHÔI PHỤC AN TOÀN",
+      "hero.cardRec1": "Tự hoàn tác màn hình 15 giây",
+      "hero.cardRec2": "Watchdog độc lập",
+      "hero.cardRec3": "Khôi phục khẩn cấp · Ctrl+Alt+R",
+      "hero.cardWorkspace": "KHÔNG GIAN LÀM VIỆC",
+      "hero.cardWorkspaceMeta": "Điều khiển khung hình & màn hình theo từng game",
+      "hero.previewNative": "Màn hình gốc",
+      "hero.previewTarget": "Khung mục tiêu",
+      "hero.previewHeight": "Chiều cao khung",
+      "hero.previewDisplay": "Độ phân giải màn",
+      "hero.previewDisplayVal": "2560 × 1440 (Gốc)",
+      "hero.previewCaption": "Minh họa tương tác hình học khung hình trên trình duyệt.",
+      "strip.wideView": "Wide View",
+      "strip.miniMode": "Mini Mode",
+      "strip.frameHold": "Frame Hold",
+      "strip.focusMode": "Focus Mode",
+      "strip.inspector": "Window Inspector",
       "compare.before": "TRƯỚC · 16:9",
       "compare.afterPrefix": "SAU · ",
       "compare.val43": "4:3 Kéo giãn",
       "compare.val43After": "SAU · 4:3 KÉO GIÃN",
+      "compare.modeBorderless": "Khung cửa sổ không viền",
+      "compare.modeStretched": "Chế độ hiển thị kéo giãn thực",
       "compare.caption": "Kéo thanh trượt để so sánh. Minh họa bố cục, không phải kết quả render game thực tế.",
       "showcase.lead": "Khám phá giao diện PT ViewScale thực tế.",
       "showcase.title": "Thiết kế để làm chủ.",
@@ -102,8 +128,8 @@
       "compat.windowed": "<strong>Chế độ cửa sổ:</strong> Mini Mode và Frame Hold yêu cầu Play Together (Steam) ở chế độ cửa sổ có thanh tiêu đề hợp lệ.",
       "compat.recovery": "<strong>Khôi phục an toàn:</strong> Hỗ trợ Khôi phục khẩn cấp (<code>Ctrl+Alt+R</code>), tự hoàn tác màn hình sau 15 giây và Watchdog tự nhả Frame Hold / Focus Mode khi thoát.",
       "compat.limits": "<strong>Giới hạn đã biết:</strong> Windows 10 và cấu hình đa màn hình vật lý chưa được kiểm thử đầy đủ; không đưa ra cam kết tuyệt đối về anti-cheat.",
-      "finalCta.title1": "Màn hình của bạn.",
-      "finalCta.title2": "Luật chơi của bạn.",
+      "finalCta.title1": "Làm chủ khung hình.",
+      "finalCta.title2": "Vượt mọi giới hạn.",
       "finalCta.sub": "Miễn phí. Mã nguồn mở. Portable.",
       "finalCta.github": "Xem trên GitHub ↗",
       "footer.desc": "Công cụ điều chỉnh khung hình, ghim cửa sổ và chọn màn hình chơi game mã nguồn mở cho Windows x64.",
@@ -168,6 +194,8 @@
       "aria.lang": "Language",
       "aria.comparePresets": "Comparison presets",
       "aria.compareRange": "Compare before and after aspect ratio",
+      "aria.heroPreviewPresets": "Preview viewport ratio presets",
+      "aria.featureStrip": "Core features",
       "aria.showcaseTabs": "PT ViewScale tabs",
       "aria.focusPt": "Focus Play Together tab",
       "aria.focusVal": "Focus Valorant tab",
@@ -185,7 +213,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "NEW IN v1.5.0 — THE PRECISION UPDATE",
+      "hero.badge": "v1.5.0 — THE PRECISION UPDATE",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",
@@ -197,10 +225,34 @@
       "hero.downloadsSuffix": "downloads",
       "hero.net10Zip": ".NET 10 ZIP ↗",
       "hero.runtime": "Requires .NET 10 Desktop Runtime",
+      "hero.cardEngine": "VIEWPORT ENGINE",
+      "hero.cardEngineSub": "Ultrawide Borderless",
+      "hero.cardHotkey": "QUICK CONTROL",
+      "hero.cardHotkeySub": "Toggle Wide View",
+      "hero.cardHotkeyMeta": "Instant borderless switch",
+      "hero.cardRecovery": "SAFE RECOVERY",
+      "hero.cardRec1": "15s Display Rollback",
+      "hero.cardRec2": "Independent Watchdog",
+      "hero.cardRec3": "Emergency Restore · Ctrl+Alt+R",
+      "hero.cardWorkspace": "WORKSPACE",
+      "hero.cardWorkspaceMeta": "Per-game viewport & display controls",
+      "hero.previewNative": "Native display",
+      "hero.previewTarget": "Target frame",
+      "hero.previewHeight": "Viewport height",
+      "hero.previewDisplay": "Display resolution",
+      "hero.previewDisplayVal": "2560 × 1440 (Native)",
+      "hero.previewCaption": "Interactive viewport geometry demonstration.",
+      "strip.wideView": "Wide View",
+      "strip.miniMode": "Mini Mode",
+      "strip.frameHold": "Frame Hold",
+      "strip.focusMode": "Focus Mode",
+      "strip.inspector": "Window Inspector",
       "compare.before": "BEFORE · 16:9",
       "compare.afterPrefix": "AFTER · ",
       "compare.val43": "4:3 Stretched",
       "compare.val43After": "AFTER · 4:3 STRETCHED",
+      "compare.modeBorderless": "Borderless Viewport",
+      "compare.modeStretched": "True Stretched Display Mode",
       "compare.caption": "Drag to compare. Conceptual framing illustration — not an exact in-engine game render.",
       "showcase.lead": "Explore the real PT ViewScale interface.",
       "showcase.title": "Designed for control.",
@@ -251,8 +303,8 @@
       "compat.windowed": "<strong>Windowed mode:</strong> Mini Mode and Frame Hold require Play Together (Steam) in windowed mode with a valid title bar.",
       "compat.recovery": "<strong>Safe recovery:</strong> Includes Emergency Restore (<code>Ctrl+Alt+R</code>), 15-second display rollback, and an exit watchdog for Frame Hold &amp; Focus Mode.",
       "compat.limits": "<strong>Known limits:</strong> Windows 10 and physical multi-monitor setups are not yet fully verified; no absolute anti-cheat guarantee is claimed.",
-      "finalCta.title1": "Your screen.",
-      "finalCta.title2": "Your rules.",
+      "finalCta.title1": "Take control.",
+      "finalCta.title2": "Beyond the boundaries.",
       "finalCta.sub": "Free. Open source. Portable.",
       "finalCta.github": "View on GitHub ↗",
       "footer.desc": "Open-source viewport scaling, window pinning, and display selection utility for Windows x64.",
@@ -348,11 +400,18 @@
 
   function syncCompareLabel() {
     const afterLabel = document.getElementById("after-label");
+    const modeChip = document.getElementById("compare-mode-chip");
     const preset = COMPARE_PRESETS[activeComparePreset];
     if (!afterLabel || !preset) return;
     afterLabel.textContent = preset.ratio
       ? `${I18N[currentLang]["compare.afterPrefix"]}${preset.ratio}`
       : I18N[currentLang]["compare.val43After"];
+    if (modeChip) {
+      modeChip.textContent = preset.stretched
+        ? I18N[currentLang]["compare.modeStretched"]
+        : I18N[currentLang]["compare.modeBorderless"];
+      modeChip.classList.toggle("is-stretched", preset.stretched);
+    }
   }
 
   function syncShowcaseMedia(lang) {
@@ -835,12 +894,91 @@
     nodes.forEach((n) => io.observe(n));
   }
 
+  function wireHeroPreview() {
+    const root = document.getElementById("hero-preview");
+    const frame = document.getElementById("hp-viewport-frame");
+    const cornerRatio = document.getElementById("hp-corner-ratio");
+    const frameTag = document.getElementById("hp-frame-tag");
+    const targetRes = document.getElementById("hp-target-res");
+    const heightPct = document.getElementById("hp-height-pct");
+    if (!root || !frame) return;
+
+    const presets = {
+      "16:9": { res: "2560 × 1440", pct: "100%", h: 100 },
+      "32:9": { res: "2560 × 720", pct: "50%", h: 50 },
+      "64:9": { res: "2560 × 360", pct: "25%", h: 25 },
+      "16:3": { res: "2560 × 480", pct: "33%", h: 33.333 }
+    };
+
+    const buttons = [...root.querySelectorAll("[data-hp-ratio]")];
+    const apply = (key) => {
+      const p = presets[key];
+      if (!p) return;
+      root.dataset.ratio = key;
+      frame.style.height = `${p.h}%`;
+      if (cornerRatio) cornerRatio.textContent = key;
+      if (frameTag) frameTag.textContent = `${key} · ${p.res}`;
+      if (targetRes) targetRes.textContent = p.res;
+      if (heightPct) heightPct.textContent = p.pct;
+      buttons.forEach((btn) => {
+        const active = btn.dataset.hpRatio === key;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    };
+
+    buttons.forEach((btn) => btn.addEventListener("click", () => apply(btn.dataset.hpRatio)));
+    apply("32:9");
+  }
+
+  function wireHeroMotion() {
+    const hero = document.getElementById("hero-section");
+    if (!hero) return;
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => hero.classList.toggle("is-offscreen", !e.isIntersecting));
+      }, { threshold: 0.01 });
+      io.observe(hero);
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking || hero.classList.contains("is-offscreen")) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(28, Math.max(0, window.scrollY * 0.06));
+        hero.style.setProperty("--hero-parallax", `${y.toFixed(1)}px`);
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function wireFeatureStrip() {
+    const inspectorLink = document.querySelector('[data-strip-target="window-inspector"]');
+    const jumpInspector = (e) => {
+      const tab = document.querySelector('#showcase .showcase-tab[data-fan="3"]');
+      const showcase = document.getElementById("showcase");
+      if (!tab || !showcase) return;
+      if (e) e.preventDefault();
+      tab.click();
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      showcase.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+      history.replaceState(null, "", "#window-inspector");
+    };
+    inspectorLink?.addEventListener("click", jumpInspector);
+    if (location.hash === "#window-inspector") jumpInspector();
+  }
+
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang")));
   });
 
+  wireHeroPreview();
+  wireHeroMotion();
   wireCompareSlider();
   wireFannedShowcase();
+  wireFeatureStrip();
   wireDownloadToast();
   wireFloatingBar();
   wireHashDropzone();

@@ -428,6 +428,7 @@
 
     function openFromHash(hash = location.hash) {
       switch (hash) {
+        case "#wide-view": setFeature("wide-view"); break;
         case "#mini-mode": setFeature("mini-mode"); break;
         case "#frame-hold": setFeature("frame-hold"); break;
         case "#focus-mode": setFeature("focus-mode"); break;
