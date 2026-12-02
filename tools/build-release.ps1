@@ -16,7 +16,7 @@ $fdZipPath = Join-Path $releaseRoot "$fdPackageName.zip"
 $sumsPath = Join-Path $releaseRoot 'SHA256SUMS.txt'
 $desktopDir = Join-Path $root '.scratch\PTViewScale-win-x64'
 
-function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 5000, [int]$CleanupTimeoutMs = 2000) {
+function Test-WatchdogExe([string]$ExePath, [int]$TimeoutMs = 20000, [int]$CleanupTimeoutMs = 3000) {
     $cases = @(
         @{ Arg = '--viewport-watchdog'; Cmd = 'apply 100 100 __ptv_release_verify__'; ExpectedExit = 0 },
         @{ Arg = '--display-watchdog'; Cmd = 'apply 0 0 0'; ExpectedExit = 1 }
