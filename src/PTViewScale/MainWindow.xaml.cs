@@ -167,12 +167,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         toastTimer.Tick += (_, _) => { toastTimer.Stop(); ToastBanner.Visibility = Visibility.Collapsed; };
-        // ponytail: clamp the initial shell to the work area; add per-monitor placement when restoring saved positions.
-        var workArea = SystemParameters.WorkArea;
-        MinWidth = Math.Min(MinWidth, workArea.Width);
-        MinHeight = Math.Min(MinHeight, workArea.Height);
-        Width = Math.Min(Width, workArea.Width);
-        Height = Math.Min(Height, workArea.Height);
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         UpdateResponsiveLayout();
         HeaderVersionText.Text = $"v{AppLogger.AppVersion} · MIT License";
@@ -271,7 +265,6 @@ public partial class MainWindow : Window
     void UpdateResponsiveLayout()
     {
         bool narrow = ActualWidth > 0 && ActualWidth < 720;
-        bool compactHeight = ActualHeight > 0 && ActualHeight < 740;
 
         foreach (var (grid, preview) in new (Grid, FrameworkElement)[] { (PtLayout, PtLargePreview), (ValLayout, ValLargePreview), (CustomLayout, CustomLargePreview) })
         {
@@ -282,31 +275,15 @@ public partial class MainWindow : Window
             preview.Margin = new Thickness(narrow ? 0 : 16, 0, 0, 10);
         }
 
-        PtVisualStageContainer.MinHeight = compactHeight ? 165 : 190;
-
-        FrameHoldBodyGrid.ColumnDefinitions[0].Width = new GridLength(narrow ? 1 : 26, GridUnitType.Star);
-        FrameHoldBodyGrid.ColumnDefinitions[2].Width = new GridLength(narrow ? 0 : 38, GridUnitType.Star);
-        FrameHoldBodyGrid.ColumnDefinitions[4].Width = new GridLength(narrow ? 0 : 36, GridUnitType.Star);
-        FrameHoldDiv1.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
-        FrameHoldDiv2.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
-
-        Grid.SetColumn(FrameHoldColStatus, narrow ? 0 : 2);
-        Grid.SetRow(FrameHoldColStatus, narrow ? 1 : 0);
-        FrameHoldColStatus.Margin = new Thickness(0, narrow ? 10 : 0, 0, 0);
-
-        Grid.SetColumn(FrameHoldColRestore, narrow ? 0 : 4);
-        Grid.SetRow(FrameHoldColRestore, narrow ? 2 : 0);
-        FrameHoldColRestore.Margin = new Thickness(0, narrow ? 10 : 0, 0, 0);
-
-        bool threeCol = ActualWidth >= 1460;
-        bool singleCol = ActualWidth > 0 && ActualWidth < 880;
+        bool threeCol = ActualWidth >= 1160;
+        bool singleCol = ActualWidth > 0 && ActualWidth < 860;
         if (threeCol)
         {
-            PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(33, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[0].Width = new GridLength(28, GridUnitType.Star);
             PtUtilityRow.ColumnDefinitions[1].Width = new GridLength(10, GridUnitType.Pixel);
-            PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(34, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[2].Width = new GridLength(30, GridUnitType.Star);
             PtUtilityRow.ColumnDefinitions[3].Width = new GridLength(10, GridUnitType.Pixel);
-            PtUtilityRow.ColumnDefinitions[4].Width = new GridLength(33, GridUnitType.Star);
+            PtUtilityRow.ColumnDefinitions[4].Width = new GridLength(42, GridUnitType.Star);
             Grid.SetColumn(FrameHoldCard, 0); Grid.SetRow(FrameHoldCard, 0); Grid.SetColumnSpan(FrameHoldCard, 1);
             Grid.SetColumn(FocusModeCard, 2); Grid.SetRow(FocusModeCard, 0); Grid.SetColumnSpan(FocusModeCard, 1);
             Grid.SetColumn(MiniModeCard, 4); Grid.SetRow(MiniModeCard, 0); Grid.SetColumnSpan(MiniModeCard, 1);
@@ -891,6 +868,7 @@ public partial class MainWindow : Window
     {
         if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
         if (ModeTabs.SelectedContent is UIElement content) FadeIn(content);
+        RefreshFocusModeTarget();
         Refresh();
     }
 
@@ -1162,7 +1140,7 @@ public partial class MainWindow : Window
         if (PtVisualStage is null || PtPreviewScreen is null) return;
         bool hasVisualStage = PtVisualStage.ActualWidth > 0 && PtVisualStage.ActualHeight > 0;
         double stageW = hasVisualStage ? PtVisualStage.ActualWidth : 360.0;
-        double stageH = hasVisualStage ? PtVisualStage.ActualHeight : 172.0;
+        double stageH = hasVisualStage ? PtVisualStage.ActualHeight : PtVisualStageContainer.MinHeight;
         bool valid = TryReadTargetSize(out int width, out int height, out _);
         var layout = ViewportGeometry.Compute(stageW, stageH,
             ptMonitorW, ptMonitorH, valid ? width : ptMonitorW, valid ? height : ptMonitorH);
@@ -1200,7 +1178,9 @@ public partial class MainWindow : Window
                 PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
                 PtPreviewBand.Opacity = 1.0;
             }
-            var techLayout = ViewportGeometry.Compute(stageW, 172, ptMonitorW, ptMonitorH, width, height);
+            double technicalWidth = PtTechWireframeStage.ActualWidth;
+            var techLayout = ViewportGeometry.Compute(technicalWidth > 0 ? technicalWidth : stageW,
+                PtTechWireframeStage.Height, ptMonitorW, ptMonitorH, width, height);
             PtTechWireframeScreen.Width = techLayout.DisplayWidth;
             PtTechWireframeScreen.Height = techLayout.DisplayHeight;
             PtTechWireframeBand.Width = techLayout.ViewportWidth;
@@ -2499,7 +2479,6 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.FocusMode, canFocusModeHotkey, SettingsFocusModeKeyLabel.Text);
         RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 44);
         RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 32);
-        RenderFrameHoldKeycaps(FocusModeHotkeyPanel, focusModeBinding, minKeyWidth: 26);
 
         string? warning = hotkeyValidationWarning;
         if (warning == null)

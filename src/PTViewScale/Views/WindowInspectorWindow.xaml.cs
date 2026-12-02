@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -25,7 +26,7 @@ public partial class WindowInspectorWindow : Window
             $"{Window.Title} — {Window.ProcessName} ({Window.Width}×{Window.Height})";
     }
 
-    sealed record InfoRowItem(string Label, string Value);
+    sealed record InfoRowItem(string Label, string Value, FontFamily ValueFont);
 
     sealed record EligibilityRowItem(
         string FeatureName,
@@ -37,6 +38,9 @@ public partial class WindowInspectorWindow : Window
 
     [DllImport("user32.dll")]
     static extern nint GetForegroundWindow();
+
+    static readonly FontFamily UiFont = new("Segoe UI Variable Text, Segoe UI");
+    static readonly FontFamily MonoFont = new("Cascadia Mono, Consolas");
 
     readonly IWindowInspectionService _inspectionService;
     readonly Func<(nint Hwnd, DetectedGameKind Kind)> _currentGameProvider;
@@ -110,8 +114,15 @@ public partial class WindowInspectorWindow : Window
     void ClampToWorkArea()
     {
         var work = SystemParameters.WorkArea;
-        if (Width > work.Width) Width = Math.Max(MinWidth, work.Width - 16);
-        if (Height > work.Height) Height = Math.Max(MinHeight, work.Height - 16);
+        if (work.Width <= 0 || work.Height <= 0) return;
+
+        double maxW = Math.Max(320, work.Width - 16);
+        double maxH = Math.Max(240, work.Height - 16);
+        if (MinWidth > maxW) MinWidth = maxW;
+        if (MinHeight > maxH) MinHeight = maxH;
+        if (Width > work.Width) Width = Math.Max(MinWidth, maxW);
+        if (Height > work.Height) Height = Math.Max(MinHeight, maxH);
+
         if (Left < work.Left || Left + Width > work.Right)
             Left = work.Left + Math.Max(0, (work.Width - Width) / 2);
         if (Top < work.Top || Top + Height > work.Bottom)
@@ -126,11 +137,14 @@ public partial class WindowInspectorWindow : Window
         RefreshButton.Content = Localization.T("Làm mới", "Refresh");
         LiveMonitoringToggle.Content = Localization.T("Theo dõi trực tiếp", "Live Monitoring");
         PreviewHeaderLabel.Text = Localization.T("Sơ đồ kích thước và vị trí", "Window Geometry Preview");
+        GeometryEmptyText.Text = Localization.T("Chọn cửa sổ để xem hình học", "Select a window to inspect its geometry");
         EligibilityHeaderLabel.Text = Localization.T("Khả năng sử dụng tính năng", "Feature Eligibility");
+        EligibilityEmptyNoticeText.Text = Localization.T("Chọn cửa sổ game để kiểm tra mức tương thích tính năng.", "Select a game window to check feature compatibility.");
         RedactTitleCheckBox.Content = Localization.T("Ẩn tiêu đề cửa sổ khi xuất", "Redact window title");
         CopyDiagnosticsButton.Content = Localization.T("Sao chép chẩn đoán", "Copy Diagnostics");
-        ExportTxtButton.Content = Localization.T("Xuất TXT", "Export TXT");
-        ExportJsonButton.Content = Localization.T("Xuất JSON", "Export JSON");
+        ExportReportButton.Content = Localization.T("Xuất báo cáo ▾", "Export Report ▾");
+        ExportTxtMenuItem.Header = Localization.T("Xuất TXT (.txt)", "Export TXT (.txt)");
+        ExportJsonMenuItem.Header = Localization.T("Xuất JSON (.json)", "Export JSON (.json)");
 
         TabOverview.Content = Localization.T("Tổng quan", "Overview");
         TabGeometry.Content = Localization.T("Kích thước", "Geometry");
@@ -182,14 +196,14 @@ public partial class WindowInspectorWindow : Window
         try
         {
             var currentKind = _selectedGameKind;
-            GameSelectorCombo.ItemsSource = new GameChoiceItem[]
+            var choices = new GameChoiceItem[]
             {
                 new(DetectedGameKind.PlayTogether, "Play Together"),
                 new(DetectedGameKind.Valorant, "Valorant"),
                 new(DetectedGameKind.CustomGame, Localization.T("Game tùy chỉnh", "Custom Game"))
             };
-            GameSelectorCombo.SelectedItem = ((GameChoiceItem[])GameSelectorCombo.ItemsSource)
-                .FirstOrDefault(x => x.Kind == currentKind);
+            GameSelectorCombo.ItemsSource = choices;
+            GameSelectorCombo.SelectedItem = choices.FirstOrDefault(x => x.Kind == currentKind);
         }
         finally
         {
@@ -222,6 +236,7 @@ public partial class WindowInspectorWindow : Window
         var (hwnd, _) = _currentGameProvider();
         if (hwnd != 0 && hwnd != _ownHwnd)
             _targetHwnd = hwnd;
+        PopulateWindowPicker();
         RefreshNow();
     }
 
@@ -288,7 +303,7 @@ public partial class WindowInspectorWindow : Window
         }
         else
         {
-            PickWindowButton.Content = Localization.T("Chọn nhanh", "Pick Window");
+            PickWindowButton.Content = Localization.T("Chọn cửa sổ", "Pick Window");
         }
     }
 
@@ -305,6 +320,9 @@ public partial class WindowInspectorWindow : Window
         {
             StopLiveMonitoring();
         }
+
+        if (_lastSnapshot != null)
+            UpdateSnapshotStatusBadge(_lastSnapshot);
     }
 
     void StopLiveMonitoring()
@@ -328,91 +346,156 @@ public partial class WindowInspectorWindow : Window
         string unknown = Localization.T("Không rõ", "Unknown");
         if (!s.Identity.IsWindowValid)
         {
-            TargetTitleText.Text = Localization.T("Chưa chọn cửa sổ hợp lệ", "No valid window selected");
-            TargetMetaText.Text = s.Identity.Hwnd == 0
-                ? Localization.T("Hãy chọn một cửa sổ từ danh sách hoặc nhấn Chọn nhanh.", "Select a window from the picker or click Pick Window.")
-                : $"HWND: 0x{s.Identity.Hwnd:X} | {FeatureEligibilityService.GetLocalizedReason(s.InspectionErrorCode ?? "InvalidWindow")}";
+            TargetTitleText.Text = Localization.T("Chưa chọn cửa sổ", "No window selected");
+            if (s.Identity.Hwnd == 0)
+            {
+                TargetMetaText.Text = Localization.T(
+                    "Chọn một cửa sổ từ danh sách hoặc bấm Chọn cửa sổ.",
+                    "Select a window from the picker or click Pick Window.");
+                TargetMetaText.FontFamily = UiFont;
+            }
+            else
+            {
+                TargetMetaText.Text = $"HWND: 0x{s.Identity.Hwnd:X} | {FeatureEligibilityService.GetLocalizedReason(s.InspectionErrorCode ?? "InvalidWindow")}";
+                TargetMetaText.FontFamily = MonoFont;
+            }
+
+            WindowModeBadge.Visibility = Visibility.Collapsed;
+            ForegroundBadge.Visibility = Visibility.Collapsed;
         }
         else
         {
-            TargetTitleText.Text = string.IsNullOrWhiteSpace(s.Identity.WindowTitle) ? "(Untitled)" : s.Identity.WindowTitle;
-            TargetMetaText.Text = $"{s.Identity.ProcessName} | PID: {s.Identity.ProcessId} | HWND: 0x{s.Identity.Hwnd:X} | {s.Identity.DetectedGame}";
+            TargetTitleText.Text = string.IsNullOrWhiteSpace(s.Identity.WindowTitle)
+                ? Localization.T("(Không có tiêu đề)", "(Untitled)")
+                : s.Identity.WindowTitle;
+            TargetMetaText.Text = $"{s.Identity.ProcessName} | PID: {s.Identity.ProcessId} | HWND: 0x{s.Identity.Hwnd:X} | {FeatureEligibilityService.GetLocalizedGameKind(s.Identity.DetectedGame)}";
+            TargetMetaText.FontFamily = MonoFont;
+
+            WindowModeBadge.Visibility = Visibility.Visible;
+            WindowModeBadgeText.Text = FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode);
+
+            ForegroundBadge.Visibility = Visibility.Visible;
+            ForegroundBadgeText.Text = s.State.IsForeground
+                ? Localization.T("Tiêu điểm: Có", "Foreground: Yes")
+                : Localization.T("Tiêu điểm: Không", "Foreground: No");
+            ForegroundBadgeText.Foreground = BrushFromHex(s.State.IsForeground ? "#65D4BC" : "#A0AAB7");
+            ForegroundBadge.Background = BrushFromHex(s.State.IsForeground ? "#142A27" : "#1E2733");
+            ForegroundBadge.BorderBrush = BrushFromHex(s.State.IsForeground ? "#2A6B5E" : "#293442");
         }
 
-        WindowModeBadgeText.Text = FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode);
-        ForegroundBadgeText.Text = s.State.IsForeground
-            ? Localization.T("Tiêu điểm: Có", "Foreground: Yes")
-            : Localization.T("Tiêu điểm: Không", "Foreground: No");
-        ForegroundBadgeText.Foreground = BrushFromHex(s.State.IsForeground ? "#65D4BC" : "#A0AAB7");
+        UpdateSnapshotStatusBadge(s);
 
-        FullscreenNoticeText.Visibility = s.State.IsFullscreenLikeUnknown ? Visibility.Visible : Visibility.Collapsed;
-        FullscreenNoticeText.Text = s.State.IsFullscreenLikeUnknown
+        FullscreenNoticeText.Visibility = s.Identity.IsWindowValid && s.State.IsFullscreenLikeUnknown
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        FullscreenNoticeText.Text = s.Identity.IsWindowValid && s.State.IsFullscreenLikeUnknown
             ? Localization.T("Cửa sổ dạng toàn màn hình — chưa rõ chế độ.", "Fullscreen-like window — exact mode unknown.")
             : string.Empty;
 
         RenderInfoTabs(s, unknown);
         DrawGeometryPreview(s);
-        RenderEligibility(eligibility);
+        RenderEligibility(s, eligibility);
+    }
+
+    void UpdateSnapshotStatusBadge(WindowSnapshot s)
+    {
+        bool isLive = LiveMonitoringToggle.IsChecked == true;
+        string modeLabel = isLive
+            ? Localization.T("Trực tiếp", "Live")
+            : Localization.T("Ảnh chụp", "Snapshot");
+        string timeText = s.TimestampUtc.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        SnapshotStatusText.Text = $"{modeLabel} · {timeText}";
+        SnapshotStatusDot.Fill = BrushFromHex(isLive ? "#65D4BC" : "#A8C5E5");
+        SnapshotStatusText.Foreground = BrushFromHex(isLive ? "#65D4BC" : "#A0AAB7");
     }
 
     void RenderInfoTabs(WindowSnapshot s, string? unknownLabel = null)
     {
         string unknown = unknownLabel ?? Localization.T("Không rõ", "Unknown");
+        const string dash = "—";
+        bool valid = s.Identity.IsWindowValid;
         var rows = new List<InfoRowItem>();
 
         if (TabOverview.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Trạng thái cửa sổ", "Window Valid"), YesNo(s.Identity.IsWindowValid)));
-            rows.Add(new(Localization.T("Chế độ cửa sổ", "Window Mode"), FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode)));
-            rows.Add(new(Localization.T("Lớp cửa sổ", "Window Class"), string.IsNullOrEmpty(s.Identity.WindowClass) ? unknown : s.Identity.WindowClass));
-            rows.Add(new(Localization.T("Quyền Admin", "Elevated"), s.Identity.IsElevated.HasValue ? YesNo(s.Identity.IsElevated.Value) : unknown));
-            rows.Add(new(Localization.T("Thanh tiêu đề", "Title Bar"), s.State.HasCaption ? Localization.T("Có", "Available") : Localization.T("Không", "Missing")));
-            rows.Add(new(Localization.T("Viền đổi cỡ", "Resize Border"), YesNo(s.State.HasResizeBorder)));
-            rows.Add(new(Localization.T("Luôn trên cùng", "Topmost"), YesNo(s.State.IsTopmost)));
-            rows.Add(new(Localization.T("Bị ẩn (Cloaked)", "Cloaked"), s.State.IsCloaked.HasValue ? YesNo(s.State.IsCloaked.Value) : unknown));
+            rows.Add(new(Localization.T("Trạng thái cửa sổ", "Window Valid"), YesNo(valid), UiFont));
+            rows.Add(new(Localization.T("Chế độ cửa sổ", "Window Mode"), valid ? FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode) : dash, UiFont));
+            rows.Add(new(Localization.T("Lớp cửa sổ", "Window Class"), valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? s.Identity.WindowClass : dash, valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Quyền Admin", "Elevated"), valid ? (s.Identity.IsElevated.HasValue ? YesNo(s.Identity.IsElevated.Value) : unknown) : dash, UiFont));
+            rows.Add(new(Localization.T("Thanh tiêu đề", "Title Bar"), valid ? (s.State.HasCaption ? Localization.T("Có", "Available") : Localization.T("Không", "Missing")) : dash, UiFont));
+            rows.Add(new(Localization.T("Viền đổi cỡ", "Resize Border"), valid ? YesNo(s.State.HasResizeBorder) : dash, UiFont));
+            rows.Add(new(Localization.T("Luôn trên cùng", "Topmost"), valid ? YesNo(s.State.IsTopmost) : dash, UiFont));
+            rows.Add(new(Localization.T("Bị ẩn (Cloaked)", "Cloaked"), valid ? (s.State.IsCloaked.HasValue ? YesNo(s.State.IsCloaked.Value) : unknown) : dash, UiFont));
         }
         else if (TabGeometry.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Ngoài cửa sổ", "Outer Bounds"), FormatRect(s.Geometry.OuterBounds, unknown)));
-            rows.Add(new(Localization.T("Khung hiển thị (DWM)", "Visible Frame"), s.Geometry.VisibleFrameBounds is { } vf ? FormatRect(vf, unknown) : unknown));
-            rows.Add(new(Localization.T("Vùng nội dung (Screen)", "Client Screen"), FormatRect(s.Geometry.ClientScreenBounds, unknown)));
-            rows.Add(new(Localization.T("Kích thước nội dung", "Client Size"), $"{s.Geometry.ClientWidth} × {s.Geometry.ClientHeight} px"));
-            rows.Add(new(Localization.T("Tỷ lệ nội dung", "Client Aspect"), s.Geometry.ClientAspectRatio is { } ca ? ca.ToString("F3", CultureInfo.InvariantCulture) : unknown));
-            rows.Add(new(Localization.T("Tỷ lệ cửa sổ", "Window Aspect"), s.Geometry.WindowAspectRatio is { } wa ? wa.ToString("F3", CultureInfo.InvariantCulture) : unknown));
+            rows.Add(new(Localization.T("Ngoài cửa sổ", "Outer Bounds"), valid ? FormatRect(s.Geometry.OuterBounds, unknown) : dash, valid && s.Geometry.OuterBounds.IsValid ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Khung hiển thị (DWM)", "Visible Frame"), valid && s.Geometry.VisibleFrameBounds is { } vf ? FormatRect(vf, unknown) : dash, valid && s.Geometry.VisibleFrameBounds is { IsValid: true } ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Vùng nội dung (Screen)", "Client Screen"), valid ? FormatRect(s.Geometry.ClientScreenBounds, unknown) : dash, valid && s.Geometry.ClientScreenBounds.IsValid ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Kích thước nội dung", "Client Size"), valid ? $"{s.Geometry.ClientWidth} × {s.Geometry.ClientHeight} px" : dash, valid ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Tỷ lệ nội dung", "Client Aspect"), valid && s.Geometry.ClientAspectRatio is { } ca ? ca.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.ClientAspectRatio.HasValue ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Tỷ lệ cửa sổ", "Window Aspect"), valid && s.Geometry.WindowAspectRatio is { } wa ? wa.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.WindowAspectRatio.HasValue ? MonoFont : UiFont));
         }
         else if (TabDisplay.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Tên hiển thị", "Display Name"), s.Monitor.DisplayName ?? unknown));
-            rows.Add(new(Localization.T("Thiết bị", "Device"), s.Monitor.DeviceName ?? unknown));
-            rows.Add(new(Localization.T("Màn hình chính", "Primary"), s.Monitor.IsPrimary.HasValue ? YesNo(s.Monitor.IsPrimary.Value) : unknown));
-            rows.Add(new(Localization.T("Độ phân giải", "Resolution"), s.Monitor.ResolutionWidth is { } rw && s.Monitor.ResolutionHeight is { } rh ? $"{rw} × {rh}" : unknown));
-            rows.Add(new(Localization.T("Tần số quét", "Refresh Rate"), s.Monitor.RefreshRateHz is { } hz ? $"{hz} Hz" : unknown));
-            rows.Add(new("DPI / Scaling", s.Monitor.Dpi is { } dpi && s.Monitor.ScalingPercent is { } sc ? $"{dpi} ({sc}%)" : unknown));
-            rows.Add(new(Localization.T("Vùng màn hình", "Monitor Bounds"), FormatRect(s.Monitor.MonitorBounds, unknown)));
-            rows.Add(new(Localization.T("Vùng làm việc", "Working Area"), FormatRect(s.Monitor.WorkingArea, unknown)));
+            rows.Add(new(Localization.T("Tên hiển thị", "Display Name"), valid ? (s.Monitor.DisplayName ?? unknown) : dash, UiFont));
+            rows.Add(new(Localization.T("Thiết bị", "Device"), valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? s.Monitor.DeviceName : dash, valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Màn hình chính", "Primary"), valid ? (s.Monitor.IsPrimary.HasValue ? YesNo(s.Monitor.IsPrimary.Value) : unknown) : dash, UiFont));
+            rows.Add(new(Localization.T("Độ phân giải", "Resolution"), valid && s.Monitor.ResolutionWidth is { } rw && s.Monitor.ResolutionHeight is { } rh ? $"{rw} × {rh}" : dash, valid && s.Monitor.ResolutionWidth.HasValue ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Tần số quét", "Refresh Rate"), valid && s.Monitor.RefreshRateHz is { } hz ? $"{hz} Hz" : dash, valid && s.Monitor.RefreshRateHz.HasValue ? MonoFont : UiFont));
+            rows.Add(new("DPI / Scaling", valid && s.Monitor.Dpi is { } dpi && s.Monitor.ScalingPercent is { } sc ? $"{dpi} ({sc}%)" : dash, valid && s.Monitor.Dpi.HasValue ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Vùng màn hình", "Monitor Bounds"), valid ? FormatRect(s.Monitor.MonitorBounds, unknown) : dash, valid && s.Monitor.MonitorBounds.IsValid ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Vùng làm việc", "Working Area"), valid ? FormatRect(s.Monitor.WorkingArea, unknown) : dash, valid && s.Monitor.WorkingArea.IsValid ? MonoFont : UiFont));
         }
         else if (TabCursor.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Trạng thái Focus Mode", "Focus Mode State"), s.Cursor.FocusModeState));
-            rows.Add(new(Localization.T("Clip hiện tại", "Current Clip"), s.Cursor.CurrentClipRect is { } cc ? FormatRect(cc, unknown) : unknown));
-            rows.Add(new(Localization.T("Clip mục tiêu", "Target Clip"), s.Cursor.TargetClipRect is { } tc ? FormatRect(tc, unknown) : Localization.T("Không có", "None")));
-            rows.Add(new(Localization.T("Giới hạn hệ thống", "System Confinement"), YesNo(s.Cursor.SystemConfinementDetected)));
-            rows.Add(new(Localization.T("Suy luận quyền giữ", "Ownership Inference"), s.Cursor.OwnershipInferenceCode));
-            rows.Add(new(Localization.T("Màn hình ảo", "Virtual Desktop"), s.Cursor.VirtualDesktopBounds is { } vd ? FormatRect(vd, unknown) : unknown));
+            rows.Add(new(Localization.T("Trạng thái Focus Mode", "Focus Mode State"), FeatureEligibilityService.GetLocalizedFocusModeState(s.Cursor.FocusModeState), UiFont));
+            rows.Add(new(Localization.T("Clip hiện tại", "Current Clip"), s.Cursor.CurrentClipRect is { } cc ? FormatRect(cc, unknown) : dash, s.Cursor.CurrentClipRect is { IsValid: true } ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Clip mục tiêu", "Target Clip"), s.Cursor.TargetClipRect is { } tc ? FormatRect(tc, unknown) : Localization.T("Không có", "None"), s.Cursor.TargetClipRect is { IsValid: true } ? MonoFont : UiFont));
+            rows.Add(new(Localization.T("Giới hạn hệ thống", "System Confinement"), YesNo(s.Cursor.SystemConfinementDetected), UiFont));
+            rows.Add(new(Localization.T("Suy luận quyền giữ", "Ownership Inference"), FeatureEligibilityService.GetLocalizedOwnershipInference(s.Cursor.OwnershipInferenceCode), UiFont));
+            rows.Add(new(Localization.T("Màn hình ảo", "Virtual Desktop"), s.Cursor.VirtualDesktopBounds is { } vd ? FormatRect(vd, unknown) : dash, s.Cursor.VirtualDesktopBounds is { IsValid: true } ? MonoFont : UiFont));
         }
 
         InfoRowsControl.ItemsSource = rows;
     }
 
-    void RenderEligibility(IReadOnlyList<FeatureEligibilityItem> items)
+    void RenderEligibility(WindowSnapshot s, IReadOnlyList<FeatureEligibilityItem> items)
     {
+        if (!s.Identity.IsWindowValid)
+        {
+            EligibilityEmptyNotice.Visibility = Visibility.Visible;
+            EligibilityEmptyNoticeText.Text = s.Identity.Hwnd == 0
+                ? Localization.T("Chọn cửa sổ game để kiểm tra mức tương thích tính năng.", "Select a game window to check feature compatibility.")
+                : FeatureEligibilityService.GetLocalizedReason(s.InspectionErrorCode ?? "InvalidWindow");
+
+            string notEvaluated = FeatureEligibilityService.GetLocalizedNotEvaluatedStatus();
+            var neutralBg = BrushFromHex("#202936");
+            var neutralBorder = BrushFromHex("#293442");
+            var neutralFg = BrushFromHex("#A0AAB7");
+
+            EligibilityListControl.ItemsSource = items.Select(item => new EligibilityRowItem(
+                FeatureEligibilityService.GetLocalizedFeatureName(item.FeatureKey),
+                notEvaluated,
+                "—",
+                neutralBg,
+                neutralBorder,
+                neutralFg)).ToList();
+            return;
+        }
+
+        EligibilityEmptyNotice.Visibility = Visibility.Collapsed;
+
         var rows = items.Select(item =>
         {
             var (bg, border, fg) = item.Status switch
             {
                 FeatureEligibilityStatus.Available or FeatureEligibilityStatus.Active => ("#142A27", "#2A6B5E", "#65D4BC"),
                 FeatureEligibilityStatus.RequiresForeground or FeatureEligibilityStatus.RequiresMiniMode or FeatureEligibilityStatus.Suspended => ("#2B2316", "#6D5732", "#E0BD87"),
-                _ => ("#281B20", "#5C333B", "#E58A8A")
+                FeatureEligibilityStatus.Unsupported => ("#202936", "#293442", "#A0AAB7"),
+                FeatureEligibilityStatus.Unavailable when item.ReasonCode is "InvalidClientBounds" or "ProcessLookupFailed" or "InvalidWindow" => ("#2B181C", "#6B2D35", "#F87171"),
+                FeatureEligibilityStatus.Unavailable when item.ReasonCode is "DisplayModeTransition" or "FrameHoldActive" or "CursorAlreadyConfined" => ("#2B2316", "#6D5732", "#E0BD87"),
+                _ => ("#202936", "#293442", "#A0AAB7")
             };
 
             return new EligibilityRowItem(
@@ -430,6 +513,17 @@ public partial class WindowInspectorWindow : Window
     void DrawGeometryPreview(WindowSnapshot s)
     {
         GeometryCanvas.Children.Clear();
+
+        if (!s.Identity.IsWindowValid)
+        {
+            GeometryEmptyState.Visibility = Visibility.Visible;
+            GeometryLegendPanel.Opacity = 0.45;
+            return;
+        }
+
+        GeometryEmptyState.Visibility = Visibility.Collapsed;
+        GeometryLegendPanel.Opacity = 1.0;
+
         double cw = GeometryCanvas.ActualWidth;
         double ch = GeometryCanvas.ActualHeight;
         if (cw < 40 || ch < 40) return;
@@ -493,8 +587,16 @@ public partial class WindowInspectorWindow : Window
         FooterStatusText.Text = Localization.T("Đã sao chép chẩn đoán vào clipboard.", "Diagnostics copied to clipboard.");
     }
 
-    void ExportTxtButton_Click(object sender, RoutedEventArgs e) => ExportReport(isJson: false);
-    void ExportJsonButton_Click(object sender, RoutedEventArgs e) => ExportReport(isJson: true);
+    void ExportReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ExportReportButton.ContextMenu is not { } menu) return;
+        menu.PlacementTarget = ExportReportButton;
+        menu.Placement = PlacementMode.Top;
+        menu.IsOpen = true;
+    }
+
+    void ExportTxtMenuItem_Click(object sender, RoutedEventArgs e) => ExportReport(isJson: false);
+    void ExportJsonMenuItem_Click(object sender, RoutedEventArgs e) => ExportReport(isJson: true);
 
     void ExportReport(bool isJson)
     {

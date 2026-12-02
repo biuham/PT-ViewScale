@@ -14,6 +14,8 @@ namespace PTViewScale;
 public partial class MainWindow
 {
     const int FocusModeHotkey = 4;
+    static readonly Brush FocusLockedBrush = Brush("#65D4BC"), FocusWarningBrush = Brush("#E0BD87"),
+        FocusErrorBrush = Brush("#F87171");
 
     sealed record FocusModeComboItem(FocusConfinementMode Mode, string Label)
     {
@@ -94,16 +96,12 @@ public partial class MainWindow
             "Keep the cursor inside your game window.");
         FocusModeConfinementLabel.Text = Localization.T("Chế độ giới hạn", "Confinement mode");
         FocusModeStatusPrefix.Text = Localization.T("Trạng thái:", "Status:");
-        FocusModeHotkeyPrefix.Text = Localization.T("Phím tắt:", "Hotkey:");
 
         updatingFocusModeUi = true;
         PopulateFocusModeCombo();
         updatingFocusModeUi = false;
 
         CustomFocusTitle.Text = Localization.T("Chế độ tập trung", "Focus Mode");
-        CustomFocusHint.Text = Localization.T(
-            $"Giới hạn con trỏ trong cửa sổ game đã chọn ({focusModeBinding.CanonicalText}).",
-            $"Confine cursor to the selected game window ({focusModeBinding.CanonicalText}).");
 
         SettingsFocusModeToggleLabel.Text = Localization.T("Chế độ tập trung (Focus Mode)", "Focus Mode");
         SettingsFocusModeToggleHint.Text = Localization.T(
@@ -130,7 +128,6 @@ public partial class MainWindow
         if (trayReleaseCursorItem != null)
             trayReleaseCursorItem.Text = Localization.T("Giải phóng chuột", "Release Cursor");
 
-        RenderFrameHoldKeycaps(FocusModeHotkeyPanel, focusModeBinding, minKeyWidth: 26);
         RefreshFocusModeUi();
         inspectorWindow?.ApplyLanguage();
     }
@@ -201,10 +198,7 @@ public partial class MainWindow
         hotkeyValidationWarning = null;
         CancelHotkeyRecording();
         SaveCurrentSettings();
-        RenderFrameHoldKeycaps(FocusModeHotkeyPanel, focusModeBinding, minKeyWidth: 26);
-        CustomFocusHint.Text = Localization.T(
-            $"Giới hạn con trỏ trong cửa sổ game đã chọn ({focusModeBinding.CanonicalText}).",
-            $"Confine cursor to the selected game window ({focusModeBinding.CanonicalText}).");
+        RefreshFocusModeUi();
         RefreshHotkeyFooter();
     }
 
@@ -240,33 +234,26 @@ public partial class MainWindow
     void FocusModeActionClick(object sender, RoutedEventArgs e)
     {
         if (focusModeSession == null) return;
-        RefreshFocusModeTarget();
         var state = focusModeSession.CurrentStatus.State;
 
-        if (state is FocusModeState.Locked or FocusModeState.Arming or FocusModeState.Activating)
+        if (state is FocusModeState.Locked or FocusModeState.Arming)
         {
             HandleFocusModeRelease("manual_button");
             return;
         }
 
-        if (!focusModeEnabled)
-        {
-            focusModeEnabled = true;
-            updatingFocusModeUi = true;
-            FocusModeCardToggle.IsChecked = SettingsFocusModeToggle.IsChecked = true;
-            updatingFocusModeUi = false;
-            focusModeSession.SetEnabled(true);
-            SaveCurrentSettings();
-        }
+        if (!CanActivateFocusMode(focusModeSession.CurrentStatus)) return;
 
-        focusModeSession.Activate();
+        RefreshFocusModeTarget(explicitActivation: true);
+        if (CanActivateFocusMode(focusModeSession.CurrentStatus))
+            focusModeSession.Activate();
         RefreshFocusModeUi();
     }
 
     void HandleFocusModeHotkey()
     {
         if (focusModeSession == null) return;
-        RefreshFocusModeTarget();
+        RefreshFocusModeTarget(explicitActivation: true);
         focusModeSession.Toggle();
         RefreshFocusModeUi();
     }
@@ -327,7 +314,7 @@ public partial class MainWindow
             IsCustomSelected: ModeTabs.SelectedIndex == 2 && CustomWindowCombo.SelectedItem is CustomWindowComboItem);
     }
 
-    void RefreshFocusModeTarget()
+    void RefreshFocusModeTarget(bool explicitActivation = false)
     {
         if (focusModeSession == null) return;
 
@@ -337,8 +324,10 @@ public partial class MainWindow
             displayTransitionActive: displayBusy || displayRestorePending,
             modeTransitionActive: transitionActive);
 
-        // Do not change active target while locked.
-        if (focusModeSession.CurrentStatus.State == FocusModeState.Locked)
+        // A tab change can select the next idle target, but must not interrupt a session or clear a release reason.
+        var state = focusModeSession.CurrentStatus.State;
+        if (state is FocusModeState.Arming or FocusModeState.Activating or FocusModeState.Locked or FocusModeState.Releasing
+            || (!explicitActivation && state is (FocusModeState.Suspended or FocusModeState.Error)))
             return;
 
         if (ModeTabs.SelectedIndex == 2)
@@ -366,6 +355,10 @@ public partial class MainWindow
         }
     }
 
+    static bool CanActivateFocusMode(FocusModeStatus status) => status.Enabled
+        && status.ConfinementMode != FocusConfinementMode.FreeCursor
+        && status.State is FocusModeState.Ready or FocusModeState.Suspended;
+
     void RefreshFocusModeUi()
     {
         if (focusModeSession == null) return;
@@ -375,38 +368,36 @@ public partial class MainWindow
         bool isArming = st.State == FocusModeState.Arming;
         bool isSuspended = st.State == FocusModeState.Suspended;
         bool isError = st.State == FocusModeState.Error;
-        bool isReady = st.State == FocusModeState.Ready;
+        bool transitioning = st.State is FocusModeState.Activating or FocusModeState.Releasing;
+        var accent = st.State switch
+        {
+            FocusModeState.Locked => FocusLockedBrush,
+            FocusModeState.Error => FocusErrorBrush,
+            FocusModeState.Arming or FocusModeState.Suspended => FocusWarningBrush,
+            FocusModeState.Ready => DotReady,
+            _ => DotMuted
+        };
 
-        FocusModeCard.BorderBrush = isLocked ? ActiveCardBorder
-            : isError ? ErrorCardBorder
-            : (isArming || isSuspended) ? WarnCardBorder
-            : CardBorder;
+        FocusModeCard.BorderBrush = isLocked || isError || isArming || isSuspended ? accent : CardBorder;
 
         FocusModeIconBadge.Background = isLocked ? PillActiveBg : ActiveBg;
-        FocusModeIconBadge.BorderBrush = isLocked ? PillActiveBorder : Brush("#384759");
-        FocusModeIconPath.Stroke = isLocked ? DotActive : DotReady;
+        FocusModeIconBadge.BorderBrush = accent;
+        FocusModeIconPath.Stroke = accent;
 
-        FocusModeStatusDot.Fill = isLocked ? DotActive
-            : isError ? DotError
-            : (isArming || isSuspended) ? DotWarn
-            : isReady ? DotReady
-            : DotMuted;
+        FocusModeStatusDot.Fill = accent;
 
         string stateLabel = isArming
-            ? Localization.T($"Chờ focus game ({st.ArmingSecondsRemaining}s)...", $"Focus game ({st.ArmingSecondsRemaining}s)...")
+            ? Localization.T($"Chuyển sang game ({st.ArmingSecondsRemaining}s)", $"Switch to game ({st.ArmingSecondsRemaining}s)")
             : FocusModeLocalization.StateLabel(st.State);
         FocusModeStatusText.Text = stateLabel;
-        FocusModeStatusText.Foreground = isLocked ? DotActive
-            : isError ? DotError
-            : (isArming || isSuspended) ? DotWarn
-            : PrimaryBg;
+        FocusModeStatusText.Foreground = accent;
 
         string? detail = isLocked
             ? (!string.IsNullOrWhiteSpace(st.TargetDisplayName)
-                ? Localization.T($"Đích: {st.TargetDisplayName}", $"Target: {st.TargetDisplayName}")
-                : null)
-            : (st.State is FocusModeState.Unavailable or FocusModeState.Suspended or FocusModeState.Error or FocusModeState.Arming)
-                ? st.LocalizedMessage
+                ? Localization.T($"Đích: {st.TargetDisplayName}", $"Target: {st.TargetDisplayName}") + $" · {FocusModeLocalization.ModeLabel(st.ConfinementMode)}"
+                : FocusModeLocalization.ModeLabel(st.ConfinementMode))
+            : (st.State is FocusModeState.Unavailable or FocusModeState.Suspended or FocusModeState.Error)
+                ? FocusModeLocalization.FormatReasonMessage(st.ReasonCode)
                 : null;
 
         if (!string.IsNullOrWhiteSpace(detail))
@@ -419,15 +410,16 @@ public partial class MainWindow
             FocusModeReasonText.Visibility = Visibility.Collapsed;
         }
 
-        FocusModeCombo.IsEnabled = !isLocked;
+        FocusModeCombo.IsEnabled = !isLocked && !isArming && !transitioning;
+        FocusModeHotkeyHint.Text = Localization.T($"Phím tắt: {focusModeBinding.CanonicalText}", $"Hotkey: {focusModeBinding.CanonicalText}");
 
         if (isLocked)
         {
             FocusModeActionButton.Content = Localization.T("Giải phóng chuột", "Release Cursor");
             FocusModeActionButton.IsEnabled = true;
             FocusModeActionButton.Background = PillActiveBg;
-            FocusModeActionButton.BorderBrush = PillActiveBorder;
-            FocusModeActionButton.Foreground = PillActiveText;
+            FocusModeActionButton.BorderBrush = accent;
+            FocusModeActionButton.Foreground = accent;
         }
         else if (isArming)
         {
@@ -435,30 +427,28 @@ public partial class MainWindow
             FocusModeActionButton.IsEnabled = true;
             FocusModeActionButton.Background = PillWarnBg;
             FocusModeActionButton.BorderBrush = PillWarnBorder;
-            FocusModeActionButton.Foreground = PillWarnText;
+            FocusModeActionButton.Foreground = accent;
         }
         else
         {
-            FocusModeActionButton.Content = Localization.T("Kích hoạt", "Activate");
-            FocusModeActionButton.IsEnabled = focusModeEnabled
-                && focusConfinementMode != FocusConfinementMode.FreeCursor
-                && st.State is FocusModeState.Ready or FocusModeState.Suspended;
-            FocusModeActionButton.Background = ActiveBg;
-            FocusModeActionButton.BorderBrush = ActiveBorder;
-            FocusModeActionButton.Foreground = PrimaryBg;
+            FocusModeActionButton.Content = transitioning ? stateLabel : Localization.T("Kích hoạt", "Activate");
+            FocusModeActionButton.IsEnabled = CanActivateFocusMode(st);
+            FocusModeActionButton.Background = FocusModeActionButton.IsEnabled ? ActiveBg : System.Windows.Media.Brushes.Transparent;
+            FocusModeActionButton.BorderBrush = FocusModeActionButton.IsEnabled ? ActiveBorder : CardBorder;
+            FocusModeActionButton.Foreground = accent;
         }
 
         // Custom Game Focus Mode strip
         CustomFocusStatusDot.Fill = FocusModeStatusDot.Fill;
         CustomFocusStateText.Text = $"· {stateLabel}";
         CustomFocusStateText.Foreground = FocusModeStatusText.Foreground;
-        CustomFocusModeCard.BorderBrush = isLocked ? ActiveCardBorder : CardBorder;
-        CustomFocusActionButton.Content = isLocked
-            ? Localization.T("Giải phóng chuột", "Release Cursor")
-            : isArming
-                ? Localization.T("Hủy chờ", "Cancel")
-                : Localization.T("Kích hoạt", "Activate");
-        CustomFocusActionButton.IsEnabled = isLocked || isArming || (CustomWindowCombo.SelectedItem is CustomWindowComboItem && focusConfinementMode != FocusConfinementMode.FreeCursor);
+        CustomFocusModeCard.BorderBrush = FocusModeCard.BorderBrush;
+        CustomFocusHint.Text = detail ?? FocusModeHotkeyHint.Text;
+        CustomFocusActionButton.Content = FocusModeActionButton.Content;
+        CustomFocusActionButton.IsEnabled = FocusModeActionButton.IsEnabled;
+        CustomFocusActionButton.Background = FocusModeActionButton.Background;
+        CustomFocusActionButton.BorderBrush = FocusModeActionButton.BorderBrush;
+        CustomFocusActionButton.Foreground = FocusModeActionButton.Foreground;
 
         if (trayReleaseCursorItem != null)
             trayReleaseCursorItem.Enabled = isLocked || isArming;
@@ -614,6 +604,19 @@ public partial class MainWindow
 
         try
         {
+            var workArea = new Rect(-1920, -40, 1920, 1040);
+            var initial = UI.WindowPlacementHelper.ComputeStartupBounds(workArea, null);
+            var upgradedBounds = UI.WindowPlacementHelper.ComputeStartupBounds(workArea,
+                new UI.WindowPlacementHelper.Placement(-1500, 300, 1200, 700, 2));
+            var resizedBounds = UI.WindowPlacementHelper.ComputeStartupBounds(workArea,
+                new UI.WindowPlacementHelper.Placement(-1500, 10, 880, 640, 3));
+            var smallBounds = UI.WindowPlacementHelper.ComputeStartupBounds(new Rect(0, 24, 800, 600), null);
+            Assert(initial is { Width: 1440, Height: 900, Left: -1680, Top: 30 }
+                && upgradedBounds is { Width: 1360, Height: 860, Left: -1500, Top: 140 }
+                && resizedBounds is { Width: 880, Height: 640 }
+                && smallBounds is { Width: 800, Height: 600, Left: 0, Top: 24 },
+                "Startup bounds: center defaults, migrate once, preserve v3 resize, fit small work area");
+
             // WI-01 & WI-02: Real native inspection on desktop/shell or invalid HWND + geometry/DPI
             var realInspector = new WindowInspectionService();
             var vd = realInspector.GetVirtualDesktopBounds();

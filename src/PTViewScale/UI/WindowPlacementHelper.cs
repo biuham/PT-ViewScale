@@ -9,12 +9,11 @@ namespace PTViewScale.UI;
 
 public static class WindowPlacementHelper
 {
-    internal const int CurrentLayoutVersion = 2; // v2: Play Together Frame Hold full-view layout
-    internal const double PreferredWidth = 1160;
-    internal const double PreferredHeight = 840;
-    internal const double UpgradeMinWidth = 1080;
-    internal const double UpgradeMinHeight = 830;
-    internal const double SafeMarginDip = 24;
+    internal const int CurrentLayoutVersion = 3;
+    internal const double PreferredWidth = 1440;
+    internal const double PreferredHeight = 900;
+    internal const double UpgradeMinWidth = 1360;
+    internal const double UpgradeMinHeight = 860;
 
     internal record Placement(double Left, double Top, double Width, double Height, int LayoutVersion = 0);
 
@@ -37,8 +36,7 @@ public static class WindowPlacementHelper
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
 
-        var screen = FindMonitorForSavedPlacement(saved) ?? Forms.Screen.PrimaryScreen!;
-        var workDip = GetWorkingAreaDip(screen);
+        var workDip = FindWorkAreaForSavedPlacement(saved) ?? GetWorkingAreaDip(Forms.Screen.PrimaryScreen!);
 
         var (minW, minH, targetW, targetH, targetL, targetT) = ComputeStartupBounds(workDip, saved);
 
@@ -55,21 +53,21 @@ public static class WindowPlacementHelper
         Rect workDip,
         Placement? saved)
     {
-        double workW = Math.Max(320, workDip.Width);
-        double workH = Math.Max(320, workDip.Height);
-
-        double minW = Math.Min(640, workW);
-        double minH = Math.Min(560, workH);
-
-        double maxStartupW = Math.Max(minW, workW - SafeMarginDip);
-        double maxStartupH = Math.Max(minH, workH - SafeMarginDip);
-
-        double adaptiveDefaultW = Math.Clamp(PreferredWidth, minW, maxStartupW);
-        double adaptiveDefaultH = Math.Clamp(PreferredHeight, minH, maxStartupH);
+        double workW = workDip.Width;
+        double workH = workDip.Height;
 
         bool hasValidSize = saved is { Width: > 0, Height: > 0 }
                             && double.IsFinite(saved.Width)
                             && double.IsFinite(saved.Height);
+        bool restoreUserSize = hasValidSize && saved!.LayoutVersion >= CurrentLayoutVersion;
+        double minW = Math.Min(restoreUserSize ? Math.Clamp(saved!.Width, 640, 1000) : 1000, workW);
+        double minH = Math.Min(restoreUserSize ? Math.Clamp(saved!.Height, 560, 680) : 680, workH);
+
+        double maxStartupW = Math.Max(minW, workW * 0.94);
+        double maxStartupH = Math.Max(minH, workH * 0.94);
+
+        double adaptiveDefaultW = Math.Clamp(PreferredWidth, minW, maxStartupW);
+        double adaptiveDefaultH = Math.Clamp(PreferredHeight, minH, maxStartupH);
 
         double width;
         double height;
@@ -79,19 +77,19 @@ public static class WindowPlacementHelper
             width = adaptiveDefaultW;
             height = adaptiveDefaultH;
         }
-        else if (saved!.LayoutVersion < CurrentLayoutVersion)
+        else if (!restoreUserSize)
         {
-            // Upgrade pre-Frame-Hold saved bounds to fit the new layout if working area allows,
+            // Upgrade older saved bounds to fit the precision layout if working area allows,
             // while preserving any larger user-chosen size.
             double upgradeFloorW = Math.Clamp(UpgradeMinWidth, minW, maxStartupW);
             double upgradeFloorH = Math.Clamp(UpgradeMinHeight, minH, maxStartupH);
-            width = Math.Clamp(Math.Max(saved.Width, upgradeFloorW), minW, workW);
+            width = Math.Clamp(Math.Max(saved!.Width, upgradeFloorW), minW, workW);
             height = Math.Clamp(Math.Max(saved.Height, upgradeFloorH), minH, workH);
         }
         else
         {
             // Respect explicit user resize from current layout version, clamped to current monitor.
-            width = Math.Clamp(saved.Width, minW, workW);
+            width = Math.Clamp(saved!.Width, minW, workW);
             height = Math.Clamp(saved.Height, minH, workH);
         }
 
@@ -103,8 +101,8 @@ public static class WindowPlacementHelper
         double top;
         if (hasValidPos && IsReasonablyOnWorkArea(workDip, saved!.Left, saved.Top, width, height))
         {
-            left = Math.Clamp(saved.Left, workDip.Left, workDip.Left + workW - width);
-            top = Math.Clamp(saved.Top, workDip.Top, workDip.Top + workH - height);
+            left = Math.Clamp(saved.Left, workDip.Left, workDip.Left + (workW - width));
+            top = Math.Clamp(saved.Top, workDip.Top, workDip.Top + (workH - height));
         }
         else
         {
@@ -112,7 +110,7 @@ public static class WindowPlacementHelper
             top = workDip.Top + (workH - height) / 2;
         }
 
-        return (minW, minH, Math.Round(width), Math.Round(height), Math.Round(left), Math.Round(top));
+        return (minW, minH, width, height, left, top);
     }
 
     private static bool IsReasonablyOnWorkArea(Rect workDip, double left, double top, double width, double height)
@@ -124,7 +122,7 @@ public static class WindowPlacementHelper
         return overlapX >= Math.Min(160, width * 0.4) && overlapY >= Math.Min(120, height * 0.4);
     }
 
-    private static Forms.Screen? FindMonitorForSavedPlacement(Placement? saved)
+    private static Rect? FindWorkAreaForSavedPlacement(Placement? saved)
     {
         if (saved is null || !double.IsFinite(saved.Left) || !double.IsFinite(saved.Top))
             return null;
@@ -132,13 +130,16 @@ public static class WindowPlacementHelper
         double probeX = saved.Left + (double.IsFinite(saved.Width) && saved.Width > 0 ? saved.Width / 2 : 0);
         double probeY = saved.Top + (double.IsFinite(saved.Height) && saved.Height > 0 ? saved.Height / 2 : 0);
 
+        Rect? primaryWorkArea = null;
         foreach (var candidate in Forms.Screen.AllScreens)
         {
             var rect = GetWorkingAreaDip(candidate);
             if (probeX >= rect.Left && probeX < rect.Right && probeY >= rect.Top && probeY < rect.Bottom)
-                return candidate;
+                return rect;
+            if (candidate.Primary)
+                primaryWorkArea = rect;
         }
-        return null;
+        return primaryWorkArea;
     }
 
     internal static Rect GetWorkingAreaDip(Forms.Screen screen)
