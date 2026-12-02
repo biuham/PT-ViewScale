@@ -66,7 +66,7 @@
       "hero.previewHeight": "Chiều cao khung",
       "hero.previewDisplay": "Độ phân giải màn",
       "hero.previewDisplayVal": "2560 × 1440 (Gốc)",
-      "hero.previewCaption": "Minh họa tương tác hình học khung hình trên trình duyệt.",
+      "hero.previewCaption": "Minh họa hình học khung cửa sổ — thể hiện tỷ lệ khung hình, không phải góc nhìn FOV trong game.",
       "strip.wideView": "Wide View",
       "strip.miniMode": "Mini Mode",
       "strip.frameHold": "Frame Hold",
@@ -241,7 +241,7 @@
       "hero.previewHeight": "Viewport height",
       "hero.previewDisplay": "Display resolution",
       "hero.previewDisplayVal": "2560 × 1440 (Native)",
-      "hero.previewCaption": "Interactive viewport geometry demonstration.",
+      "hero.previewCaption": "Interactive viewport geometry demonstration — window framing ratio, not in-game camera FOV.",
       "strip.wideView": "Wide View",
       "strip.miniMode": "Mini Mode",
       "strip.frameHold": "Frame Hold",
@@ -656,6 +656,18 @@
     };
 
     cards.forEach((card, i) => {
+      const img = card.querySelector("img");
+      if (img) {
+        img.addEventListener("error", () => {
+          const src = img.getAttribute("src") || "";
+          if (src.endsWith(".webp")) {
+            img.src = src.replace(/\.webp$/, ".png");
+          } else {
+            card.classList.add("is-img-error");
+          }
+        });
+        img.addEventListener("load", () => card.classList.remove("is-img-error"));
+      }
       card.addEventListener("click", () => {
         if (i === activeIdx && dialog && typeof dialog.showModal === "function") {
           syncLightbox();
@@ -889,7 +901,7 @@
           }
         });
       },
-      { threshold: 0.01 }
+      { threshold: 0.01, rootMargin: "240px 0px" }
     );
     nodes.forEach((n) => io.observe(n));
   }

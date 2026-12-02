@@ -20,13 +20,13 @@
   --err: #E0919C;
   --err-dim: rgba(224, 145, 156, 0.12);
   --text: #F4F5F7;
-  --text-2: #969FAB;
-  --text-3: #6F7885;
+  --text-2: #A7B0BC;
+  --text-3: #8E99A8;
   --radius-sm: 8px;
   --radius-md: 14px;
   --page-gutter: 32px;
   --wide-gutter: 36px;
-  --max-w: min(1480px, 100% - 2 * var(--wide-gutter));
+  --max-w: min(1440px, 100% - 2 * var(--wide-gutter));
   --font-sans: "Geist", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

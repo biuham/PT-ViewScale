@@ -41,16 +41,16 @@ main > .section {
 }
 
 #hero-section {
-  max-width: min(1480px, 100% - 2 * var(--page-gutter));
+  max-width: var(--max-w);
   margin-inline: auto;
 }
 
 #showcase {
-  max-width: min(1480px, 100% - 2 * var(--page-gutter));
+  max-width: var(--max-w);
 }
 
 #features {
-  max-width: min(1480px, 100% - 2 * var(--page-gutter));
+  max-width: var(--max-w);
   position: relative;
   z-index: 30;
   border-radius: 20px;
