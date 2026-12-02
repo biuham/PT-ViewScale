@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/logo.svg" alt="PT ViewScale Logo" width="88" height="88" />
   <h1>PT ViewScale</h1>
-  <p><strong>v1.4.1 · Obsidian Edition</strong> — <em>Your screen. Your rules. 視野を広げる。</em></p>
+  <p><strong>v1.5.0 · Obsidian Edition</strong> — <em>Your screen. Your rules. 視野を広げる。</em></p>
   <p>
     Lightweight Windows x64 display &amp; borderless viewport utility for <strong>Play Together</strong>, <strong>Valorant</strong>, and custom games — built strictly on standard Win32 APIs with independent crash-recovery watchdogs.
   </p>
@@ -42,6 +42,15 @@
 | **Play Together** | Applies a centered borderless ultrawide viewport without touching desktop resolution (`64:9`, `16:3`, `32:9`, custom `Width × Height`, live preview). Includes **Frame Hold** (opt-in, default OFF) to hold and resume the windowed game frame with a single hotkey (default `` ` ``). | Snapshots original window style, rect, and placement; `--viewport-watchdog` and independent `--frame-hold-watchdog` automatically restore on exit, focus change, or crash. |
 | **Valorant** | Multi-monitor scan, `CDS_TEST`-verified `4:3` / `5:4` / `16:10` modes at highest `Hz`, temporary switch (no registry writes), and built-in **NVIDIA / AMD / Intel** GPU scaling guide. | 15-second confirm countdown with auto-revert, `--display-watchdog` crash rollback, and optional auto-restore on game exit. |
 | **Custom Game** | Lists running windows with automatic Admin/UIPI detection. Supports **Borderless Viewport** or **Display Resolution + Hz** with optional auto-restore on exit. | Strict 3-tab mutual exclusion (one active session at a time) and global emergency restore (`Ctrl+Alt+R`). |
+
+### New in v1.5.0 — The Precision Update
+
+*More precision. More control.*
+
+- **Focus Mode (Cursor Confinement):** Optional, default-OFF cursor confinement supporting **Free Cursor**, **Lock to Game** (client area), and **Lock to Monitor** with configurable hotkey (`Ctrl+Alt+F`). Supports Play Together and compatible Custom Game windows; never auto-relocks after release, respects external `ClipCursor` confinement, and pairs with an independent `--cursor-watchdog` crash-recovery process plus Emergency Restore (`Ctrl+Alt+R`).
+- **Game Window Inspector:** Read-only Win32 window inspection window from the header showing window identity (HWND/PID/process/class), live schematic geometry preview, Display & DPI, cursor clip state, and per-feature eligibility diagnostics (`Wide View`, `Mini Mode`, `Frame Hold`, `Smart Snap`, `Display Mode`, `Focus Mode`). Supports Snapshot / Live Monitoring (default OFF), Pick Window, and local TXT/JSON diagnostics export with title redaction on by default.
+- **Refined Obsidian Workspace:** Adaptive `1440 × 900 DIP` startup layout with enlarged viewport schematic, unified `Frame Hold | Focus Mode | Mini Mode` card row, full Focus Mode controls in Custom Game, dedicated Focus Mode section in **Settings → Shortcuts**, and full VI/EN localization.
+- **Known Limitations:** Focus Mode does not support Valorant or Exclusive Fullscreen in this release; physical multi-monitor hardware remains unverified; Inspector does not infer FPS or internal render resolution from window geometry.
 
 ### New in v1.4.1 — Smart Snap Enhancement
 
