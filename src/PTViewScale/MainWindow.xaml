@@ -628,6 +628,8 @@
             </Setter>
         </Style>
 
+        <Geometry x:Key="FocusCursorIcon">M 4,2 L 4,13.5 L 7.2,10.5 L 9.8,14.5 L 11.4,13.5 L 8.8,9.5 L 12.8,9.5 Z</Geometry>
+
         <Style x:Key="Keycap" TargetType="Border">
             <Setter Property="Background" Value="#1E242E" />
             <Setter Property="BorderBrush" Value="#303945" />
@@ -846,8 +848,13 @@
                                     </Grid.RowDefinitions>
 
                                     <!-- Left Column: Controls -->
-                                    <Border Style="{StaticResource CardPanel}" Margin="0,0,0,10" VerticalAlignment="Top" Padding="16,12">
-                                        <StackPanel>
+                                    <Border Style="{StaticResource CardPanel}" Margin="0,0,0,10" Padding="16,12">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Bottom" Background="#101318" BorderBrush="#242B35" BorderThickness="1" CornerRadius="7" Padding="10,7">
+                                                <TextBlock x:Name="PtSummaryText" FontSize="11.5" Foreground="#949CAD"
+                                                           Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                            <StackPanel>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Border Width="32" Height="32" CornerRadius="8" Background="#1F2D3D" BorderBrush="#303945" BorderThickness="1" Margin="0,0,10,0">
                                                     <Path Data="M 4,5 L 12,5 A 3.5,3.5 0 0 1 15.5,8.5 L 15.5,11 A 2,2 0 0 1 12.2,12.5 L 10.5,10.8 L 5.5,10.8 L 3.8,12.5 A 2,2 0 0 1 0.5,11 L 0.5,8.5 A 3.5,3.5 0 0 1 4,5 Z M 4.5,7.2 L 4.5,9.6 M 3.3,8.4 L 5.7,8.4 M 11.2,7.6 A 0.6,0.6 0 1 0 11.2,8.8 A 0.6,0.6 0 1 0 11.2,7.6 Z M 12.8,8.8 A 0.6,0.6 0 1 0 12.8,10 A 0.6,0.6 0 1 0 12.8,8.8 Z"
@@ -954,12 +961,8 @@
                                                             Content="✕" Click="PtProfileCancelClick" />
                                                 </Grid>
                                             </StackPanel>
-                                            <Border Background="#101318" BorderBrush="#242B35" BorderThickness="1" CornerRadius="7" Padding="10,7">
-                                                <TextBlock x:Name="PtSummaryText" Text="Khung không viền · Màn hình 2560×1440"
-                                                           FontSize="11.5" Foreground="#949CAD" Typography.NumeralAlignment="Tabular"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </Border>
-                                        </StackPanel>
+                                            </StackPanel>
+                                        </DockPanel>
                                     </Border>
 
                                     <!-- Right Column: Live Viewport Preview -->
@@ -998,14 +1001,13 @@
                                                     <Grid Margin="0,0,0,8">
                                                         <TextBlock x:Name="PtPreviewMonitorLabel" Text="MÀN HÌNH: 2560×1440"
                                                                    FontFamily="Consolas" FontSize="10" FontWeight="SemiBold" Foreground="#949CAD" VerticalAlignment="Center" />
-                                                        <TextBlock Text="BORDERLESS VIEWPORT" HorizontalAlignment="Right"
+                                                        <TextBlock x:Name="PtPreviewModeTag" HorizontalAlignment="Right"
                                                                    FontFamily="Consolas" FontSize="10" FontWeight="SemiBold" Foreground="#A8C5E5" VerticalAlignment="Center" />
                                                     </Grid>
 
-                                                    <Grid x:Name="PtVisualStageContainer" MinHeight="160">
+                                                    <Grid x:Name="PtVisualStageContainer" MinHeight="220" SizeChanged="PtVisualStageSizeChanged">
                                                         <!-- Visual Mode -->
-                                                        <Grid x:Name="PtVisualStage" Height="{Binding MinHeight, ElementName=PtVisualStageContainer}"
-                                                              SizeChanged="PtVisualStageSizeChanged">
+                                                         <Grid x:Name="PtVisualStage">
                                                             <Border x:Name="PtPreviewScreen"
                                                                     Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1.5"
                                                                     CornerRadius="5" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" />
@@ -1030,7 +1032,7 @@
                                                             </Border>
                                                             <!-- Centered Ratio + Pixel Overlay (never clipped) -->
                                                             <StackPanel x:Name="PtVisualLabel" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
-                                                                <TextBlock x:Name="PtVisualRatioText" Text="64:9" FontSize="36" FontWeight="Bold"
+                                                                 <TextBlock x:Name="PtVisualRatioText" Text="64:9" FontSize="20" FontWeight="Bold"
                                                                            Foreground="#F4F4F5" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" LineHeight="38" />
                                                                 <TextBlock x:Name="PtVisualSizeText" Text="2560 × 360" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold"
                                                                            Foreground="#A8C5E5" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" Margin="0,2,0,0" />
@@ -1043,7 +1045,7 @@
 
                                                         <!-- Technical Mode -->
                                                         <StackPanel x:Name="PtTechStage" Visibility="Collapsed" VerticalAlignment="Center">
-                                                                 <Grid x:Name="PtTechWireframeStage" Height="116" Margin="0,0,0,5" SizeChanged="PtVisualStageSizeChanged">
+                                                                 <Grid x:Name="PtTechWireframeStage" Height="138" Margin="0,0,0,3" SizeChanged="PtVisualStageSizeChanged">
                                                                     <Border x:Name="PtTechWireframeScreen" Background="{StaticResource PreviewGridBrush}" BorderBrush="#303945" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                                     <Border x:Name="PtTechWireframeBand" BorderBrush="#7594B7" BorderThickness="1" Background="#1F2D3D" HorizontalAlignment="Center" VerticalAlignment="Center"><Grid>
                                                                         <Path Data="M 0,7 L 0,0 L 7,0" Stroke="#F4F4F5" StrokeThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -1052,20 +1054,20 @@
                                                                         <Path Data="M 7,0 L 7,7 L 0,7" Stroke="#F4F4F5" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                                                                     </Grid></Border>
                                                                 </Grid>
-                                                            <Grid Margin="0,0,0,5">
-                                                                <TextBlock x:Name="PtTechMonitorLabel" Text="Màn hình gốc" FontSize="11" Foreground="#949CAD" />
+                                                             <Grid Margin="0,0,0,1">
+                                                                 <TextBlock x:Name="PtTechMonitorLabel" Text="Màn hình gốc" FontSize="11" Foreground="#949CAD" />
                                                                 <TextBlock x:Name="PtTechMonitorVal" Text="2560 × 1440" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#F4F4F5" HorizontalAlignment="Right" />
                                                             </Grid>
-                                                            <Grid Margin="0,0,0,5">
-                                                                <TextBlock x:Name="PtTechTargetLabel" Text="Khung mục tiêu" FontSize="11" Foreground="#949CAD" />
+                                                             <Grid Margin="0,0,0,1">
+                                                                 <TextBlock x:Name="PtTechTargetLabel" Text="Khung mục tiêu" FontSize="11" Foreground="#949CAD" />
                                                                 <TextBlock x:Name="PtTechTargetVal" Text="2560 × 360" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#A8C5E5" HorizontalAlignment="Right" />
                                                             </Grid>
-                                                            <Grid Margin="0,0,0,5">
-                                                                <TextBlock x:Name="PtTechOffsetLabel" Text="Vị trí căn giữa" FontSize="11" Foreground="#949CAD" />
+                                                             <Grid Margin="0,0,0,1">
+                                                                 <TextBlock x:Name="PtTechOffsetLabel" Text="Vị trí căn giữa" FontSize="11" Foreground="#949CAD" />
                                                                 <TextBlock x:Name="PtTechOffsetVal" Text="X=0, Y=540" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#F4F4F5" HorizontalAlignment="Right" />
                                                             </Grid>
-                                                            <Grid Margin="0,0,0,5">
-                                                                <TextBlock x:Name="PtTechFovLabel" Text="Mở rộng FOV ngang" FontSize="11" Foreground="#949CAD" />
+                                                             <Grid Margin="0,0,0,1">
+                                                                 <TextBlock x:Name="PtTechFovLabel" Text="Mở rộng FOV ngang" FontSize="11" Foreground="#949CAD" />
                                                                 <TextBlock x:Name="PtTechFovVal" Text="4.00× vs 16:9" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold" Foreground="#5EEAD4" HorizontalAlignment="Right" />
                                                             </Grid>
                                                             <Grid>
@@ -1127,8 +1129,9 @@
                                     <Border.Resources>
                                         <ResourceDictionary Source="Themes/ObsidianTokens.xaml" />
                                     </Border.Resources>
-                                    <StackPanel>
-                                        <!-- Header: Pause Icon + Title + Steam Pill + Subtitle + Right Toggle -->
+                                     <DockPanel>
+                                      <StackPanel DockPanel.Dock="Top">
+                                         <!-- Header: Pause Icon + Title + Steam Pill + Subtitle + Right Toggle -->
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
@@ -1153,55 +1156,54 @@
                                                                    FontSize="10" FontWeight="SemiBold" Foreground="#949CAD" />
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock x:Name="FrameHoldSubtitle" Foreground="{StaticResource SecondaryTextBrush}"
-                                                           FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <CheckBox x:Name="FrameHoldCardToggle" Grid.Column="2" VerticalAlignment="Center"
                                                       Style="{StaticResource ObsidianToggleSwitch}"
                                                       Checked="FrameHoldEnabledChanged" Unchecked="FrameHoldEnabledChanged"
                                                       AutomationProperties.AutomationId="FrameHoldCardToggle"
                                                       AutomationProperties.LabeledBy="{Binding ElementName=FrameHoldHeader}" />
-                                        </Grid>
-
-                                        <Border Height="1" Background="#242B35" Margin="0,6,0,6" />
-
-                                        <StackPanel>
-                                            <WrapPanel>
+                                         </Grid>
+                                         <TextBlock x:Name="FrameHoldSubtitle" Foreground="#949CAD" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                         <Border Height="1" Background="#242B35" Margin="0,6,0,6" />
+                                      </StackPanel>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
                                                 <StackPanel Margin="0,0,10,0">
                                                     <TextBlock x:Name="FrameHoldKeyLabel" Style="{StaticResource SectionLabel}" Text="PHÍM TẮT" Margin="0,0,0,4" />
-                                                    <StackPanel x:Name="FrameHoldKeycapPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+                                                    <StackPanel x:Name="FrameHoldKeycapPanel" Orientation="Horizontal" />
                                                 </StackPanel>
-                                                <StackPanel>
-                                                    <TextBlock x:Name="FrameHoldRestoreLabel" Style="{StaticResource SectionLabel}" Text="KHÔI PHỤC KHẨN CẤP" Margin="0,0,0,4" />
-                                                    <StackPanel x:Name="FrameHoldRestoreKeycaps" Orientation="Horizontal" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </WrapPanel>
-
-                                            <StackPanel Margin="0,5,0,0">
-                                                <TextBlock x:Name="FrameHoldStatusLabel" Style="{StaticResource SectionLabel}" Text="TRẠNG THÁI" Margin="0,0,0,5" />
-                                                <DockPanel VerticalAlignment="Center" MinHeight="22">
-                                                    <Border x:Name="FrameHoldStatusIconBorder" Width="20" Height="20" CornerRadius="10"
-                                                            Background="Transparent" BorderBrush="#949CAD" BorderThickness="1.5"
-                                                            VerticalAlignment="Center" Margin="0,0,6,0">
-                                                        <Path x:Name="FrameHoldStatusIconPath" Data="M 4,7 L 10,7"
-                                                              Stroke="#949CAD" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                              Width="10" Height="10" Stretch="Uniform"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                    <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock x:Name="FrameHoldStatus" FontSize="13" FontWeight="SemiBold"
+                                                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                                    <TextBlock x:Name="FrameHoldStatusLabel" Style="{StaticResource SectionLabel}" Text="TRẠNG THÁI" TextTrimming="CharacterEllipsis" Margin="0,0,0,4" />
+                                                    <DockPanel MinHeight="22">
+                                                        <Border x:Name="FrameHoldStatusIconBorder" Width="16" Height="16" CornerRadius="8"
+                                                                Background="Transparent" BorderBrush="#949CAD" BorderThickness="1.5"
+                                                                VerticalAlignment="Center" Margin="0,0,5,0">
+                                                            <Path x:Name="FrameHoldStatusIconPath" Data="M 4,7 L 10,7"
+                                                                  Stroke="#949CAD" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                                  Width="10" Height="10" Stretch="Uniform"
+                                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
+                                                        <TextBlock x:Name="FrameHoldStatus" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    AutomationProperties.AutomationId="FrameHoldStatus"
                                                                    AutomationProperties.LiveSetting="Polite"
                                                                    ToolTipService.ShowDuration="10000" />
-                                                        <TextBlock x:Name="FrameHoldResumeHint" Foreground="{StaticResource WarningBrush}"
-                                                                   Visibility="Collapsed" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
-                                                    </StackPanel>
-                                                </DockPanel>
-                                            </StackPanel>
-
+                                                    </DockPanel>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock x:Name="FrameHoldRestoreLabel" Style="{StaticResource SectionLabel}" Text="KHÔI PHỤC KHẨN CẤP" Margin="0,0,0,4" />
+                                                    <StackPanel x:Name="FrameHoldRestoreKeycaps" Orientation="Horizontal" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock x:Name="FrameHoldResumeHint" Foreground="{StaticResource WarningBrush}"
+                                                       Visibility="Collapsed" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
                                         </StackPanel>
-                                    </StackPanel>
+                                    </DockPanel>
                                 </Border>
 
                                 <!-- Focus Mode Card (Play Together) -->
@@ -1219,67 +1221,63 @@
                                                 <Border x:Name="FocusModeIconBadge" Width="30" Height="30" CornerRadius="15"
                                                         Background="#1F2D3D" BorderBrush="#384759" BorderThickness="1"
                                                         VerticalAlignment="Center" Margin="0,0,10,0">
-                                                    <Path x:Name="FocusModeIconPath" Data="M 4,2 L 4,13.5 L 7.2,10.5 L 9.8,14.5 L 11.4,13.5 L 8.8,9.5 L 12.8,9.5 Z"
+                                                 <Path x:Name="FocusModeIconPath" Data="{StaticResource FocusCursorIcon}"
                                                           Stroke="#A8C5E5" StrokeThickness="1.3" StrokeLineJoin="Round"
                                                           Fill="Transparent" Width="13" Height="13" Stretch="Uniform"
                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                    <TextBlock x:Name="FocusModeHeader" Text="Chế độ tập trung"
-                                                               FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
-                                                    <TextBlock x:Name="FocusModeSubtitle" Text="Giữ con trỏ trong cửa sổ game."
-                                                               Foreground="#949CAD" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                                </StackPanel>
+                                                 <TextBlock x:Name="FocusModeHeader" Grid.Column="1" Text="Chế độ tập trung"
+                                                            FontSize="14.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
                                                 <CheckBox x:Name="FocusModeCardToggle" Grid.Column="2" VerticalAlignment="Center"
                                                           Style="{StaticResource ObsidianToggleSwitch}"
                                                           Checked="FocusModeEnabledChanged" Unchecked="FocusModeEnabledChanged"
                                                           AutomationProperties.AutomationId="FocusModeCardToggle"
                                                           AutomationProperties.LabeledBy="{Binding ElementName=FocusModeHeader}" />
-                                            </Grid>
-
-                                            <!-- Confinement mode selector -->
-                                            <TextBlock x:Name="FocusModeConfinementLabel" Text="Chế độ giới hạn"
-                                                       FontSize="11" Foreground="#949CAD" Margin="0,6,0,3" />
-                                            <ComboBox x:Name="FocusModeCombo" Style="{StaticResource DarkComboBox}"
-                                                      AutomationProperties.AutomationId="FocusModeCombo"
-                                                      SelectionChanged="FocusModeComboChanged" />
-
-                                            <!-- Status + Hotkey -->
-                                            <StackPanel Margin="0,5,0,0">
-                                                <WrapPanel>
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                             </Grid>
+                                             <TextBlock x:Name="FocusModeSubtitle" Foreground="#949CAD" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                             <Border Height="1" Background="#242B35" Margin="0,6,0,6" />
+                                             <DockPanel>
+                                                 <TextBlock x:Name="FocusModeConfinementLabel" FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                 <ComboBox x:Name="FocusModeCombo" Style="{StaticResource DarkComboBox}"
+                                                           AutomationProperties.AutomationId="FocusModeCombo"
+                                                           AutomationProperties.LabeledBy="{Binding ElementName=FocusModeConfinementLabel}"
+                                                           SelectionChanged="FocusModeComboChanged" />
+                                             </DockPanel>
+                                             <TextBlock x:Name="FocusModeReasonText" Visibility="Collapsed"
+                                                        FontSize="11" Foreground="#949CAD" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"
+                                                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                        AutomationProperties.AutomationId="FocusModeReasonText" />
+                                         </StackPanel>
+                                         <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                                 <WrapPanel>
+                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,3">
                                                         <TextBlock x:Name="FocusModeStatusPrefix" Text="Trạng thái:"
                                                                    FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
                                                         <Ellipse x:Name="FocusModeStatusDot" Width="7" Height="7" Fill="#949CAD"
                                                                  VerticalAlignment="Center" Margin="0,0,5,0" />
-                                                        <TextBlock x:Name="FocusModeStatusText" Text="Đang tắt"
-                                                                   FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"
+                                                         <TextBlock x:Name="FocusModeStatusText" Text="Đang tắt"
+                                                                    FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"
                                                                    AutomationProperties.AutomationId="FocusModeStatusText"
                                                                    AutomationProperties.LiveSetting="Polite" />
                                                     </StackPanel>
-                                                    <TextBlock x:Name="FocusModeHotkeyHint" FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" />
-                                                </WrapPanel>
-                                                <TextBlock x:Name="FocusModeReasonText" Visibility="Collapsed"
-                                                           FontSize="11" Foreground="#949CAD" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                           AutomationProperties.AutomationId="FocusModeReasonText" />
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <!-- Single primary action button (Activate / Release Cursor) -->
-                                        <Button x:Name="FocusModeActionButton" DockPanel.Dock="Bottom"
-                                                Style="{StaticResource SecondaryOutlineButton}"
-                                                MinHeight="28" Padding="8,3" Margin="0,5,0,0" FontSize="12" FontWeight="SemiBold"
+                                                     <StackPanel x:Name="FocusModeHotkeyPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3" />
+                                                 </WrapPanel>
+                                         <Button x:Name="FocusModeActionButton"
+                                                 Style="{StaticResource SecondaryOutlineButton}"
+                                                 MinHeight="28" Padding="8,3" FontSize="11.5" FontWeight="SemiBold"
                                                 HorizontalAlignment="Stretch"
-                                                AutomationProperties.AutomationId="FocusModeActionButton"
-                                                Content="Kích hoạt" Click="FocusModeActionClick" />
+                                                 AutomationProperties.AutomationId="FocusModeActionButton"
+                                                 Content="Kích hoạt" Click="FocusModeActionClick" />
+                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
 
                                 <!-- Track A: Mini Mode Card (Play Together Steam) -->
                                  <Border x:Name="MiniModeCard" Grid.Column="4" Grid.Row="0" Style="{StaticResource CardPanel}" Padding="12,9"
                                         AutomationProperties.AutomationId="MiniModeCard">
-                                    <StackPanel>
-                                        <Grid>
+                                     <DockPanel LastChildFill="False">
+                                      <StackPanel DockPanel.Dock="Top">
+                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
@@ -1306,12 +1304,9 @@
                                                         </StackPanel>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock x:Name="MiniModeSubtitle" Foreground="#949CAD"
-                                                           Text="Thu nhỏ và ghim cửa sổ game thật, tương tác trực tiếp trong khi đa nhiệm."
-                                                           FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <Button x:Name="MiniModeSmartSnapButton" Grid.Column="2" Style="{StaticResource SecondaryOutlineButton}"
-                                                    MinHeight="26" Padding="8,3" VerticalAlignment="Top"
+                                                     MinHeight="28" Padding="8,3" VerticalAlignment="Center"
                                                     AutomationProperties.AutomationId="MiniModeSmartSnapButton"
                                                     Click="MiniModeSmartSnapButtonClick">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1321,7 +1316,8 @@
                                                     <TextBlock x:Name="MiniModeSmartSnapButtonText" Text="Vị trí" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
-                                        </Grid>
+                                         </Grid>
+                                         <TextBlock x:Name="MiniModeSubtitle" Foreground="#949CAD" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" />
 
                                         <Popup x:Name="SmartSnapPopup"
                                                PlacementTarget="{Binding ElementName=MiniModeSmartSnapButton}"
@@ -1515,7 +1511,9 @@
                                                     AutomationProperties.AutomationId="MiniModeApplyCustomButton" Click="MiniModeApplyCustomClick" />
                                         </Grid>
 
-                                         <WrapPanel Margin="0,6,0,0">
+                                      </StackPanel>
+                                      <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                          <WrapPanel>
                                              <CheckBox x:Name="MiniModeAlwaysOnTopCheck" Style="{StaticResource DarkCheckBox}" IsChecked="True"
                                                        Content="Luôn nổi" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0"
                                                        AutomationProperties.AutomationId="MiniModeAlwaysOnTopCheck"
@@ -1526,17 +1524,18 @@
                                                            FontSize="10.5" Foreground="#5EEAD4" FontWeight="SemiBold" Visibility="Collapsed"
                                                            AutomationProperties.AutomationId="MiniModeActualSizeText" />
                                                 <Button x:Name="MiniModeRestoreButton" Style="{StaticResource SecondaryOutlineButton}"
-                                                        MinHeight="26" Padding="8,2" FontSize="11" Margin="0,0,5,0"
+                                                         MinHeight="28" Padding="8,2" FontSize="11.5" Margin="0,0,5,0"
                                                         AutomationProperties.AutomationId="MiniModeRestoreButton"
                                                         Content="Khôi phục" Click="MiniModeRestoreClick" />
                                                 <Button x:Name="MiniModeToggleButton" Style="{StaticResource SecondaryOutlineButton}"
-                                                        MinHeight="26" Padding="9,2" FontSize="11" FontWeight="SemiBold"
+                                                         MinHeight="28" Padding="9,2" FontSize="11.5" FontWeight="SemiBold"
                                                         AutomationProperties.AutomationId="MiniModeToggleButton"
                                                         Content="Bật Mini Mode" Click="MiniModeToggleClick" />
                                             </WrapPanel>
                                          </WrapPanel>
-                                        <TextBlock x:Name="MiniModeHintText" Visibility="Collapsed" FontSize="11" Foreground="#F5B971" TextWrapping="Wrap" Margin="0,5,0,0" />
-                                    </StackPanel>
+                                         <TextBlock x:Name="MiniModeHintText" Visibility="Collapsed" FontSize="11" Foreground="#F5B971" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                      </StackPanel>
+                                     </DockPanel>
                                 </Border>
                                 </Grid>
                             </StackPanel>
@@ -2132,29 +2131,43 @@
                                               Margin="0,10,0,0" Checked="CustomAutoRestoreChanged" Unchecked="CustomAutoRestoreChanged" />
                                 </StackPanel>
 
-                                <!-- Compact Focus Mode strip for Custom Game -->
+                                <!-- Compact Focus Mode controls for Custom Game -->
                                 <Border x:Name="CustomFocusModeCard" Background="#12161E" BorderBrush="#293442" BorderThickness="1"
-                                        CornerRadius="8" Padding="8,5" Margin="0,8,0,0"
+                                        CornerRadius="8" Padding="10,8" Margin="0,8,0,0"
                                         AutomationProperties.AutomationId="CustomFocusModeCard">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                            <WrapPanel VerticalAlignment="Center">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <CheckBox x:Name="CustomFocusModeToggle" DockPanel.Dock="Right" Style="{StaticResource ObsidianToggleSwitch}"
+                                                      Checked="FocusModeEnabledChanged" Unchecked="FocusModeEnabledChanged"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=CustomFocusTitle}" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource FocusCursorIcon}" Stroke="{Binding Stroke, ElementName=FocusModeIconPath}"
+                                                      StrokeThickness="1.3" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" />
+                                                <TextBlock x:Name="CustomFocusTitle" FontSize="13" FontWeight="Bold" Foreground="#F4F4F5" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,6,0,5">
+                                            <TextBlock x:Name="CustomFocusConfinementLabel" FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <ComboBox x:Name="CustomFocusModeCombo" Style="{StaticResource DarkComboBox}"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=CustomFocusConfinementLabel}"
+                                                      SelectionChanged="FocusModeComboChanged" />
+                                        </DockPanel>
+                                        <WrapPanel>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,3">
+                                                <TextBlock x:Name="CustomFocusStatusPrefix" FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
                                                 <Ellipse x:Name="CustomFocusStatusDot" Width="7" Height="7" Fill="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                <TextBlock x:Name="CustomFocusTitle" Text="Chế độ tập trung" FontSize="12.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                                <TextBlock x:Name="CustomFocusStateText" Text="· Đang tắt" FontSize="11.5" Foreground="#949CAD" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                            </WrapPanel>
-                                            <TextBlock x:Name="CustomFocusHint" FontSize="11" Foreground="#949CAD" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                        <Button x:Name="CustomFocusActionButton" Grid.Column="1" Style="{StaticResource SecondaryOutlineButton}"
-                                                MinHeight="28" Padding="8,3" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                <TextBlock x:Name="CustomFocusStateText" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                           AutomationProperties.LiveSetting="Polite" />
+                                            </StackPanel>
+                                            <StackPanel x:Name="CustomFocusHotkeyPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,3" />
+                                            <Button x:Name="CustomFocusActionButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                MinHeight="28" Padding="8,3" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                                 AutomationProperties.AutomationId="CustomFocusActionButton"
                                                 Content="Kích hoạt" Click="FocusModeActionClick" />
-                                    </Grid>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="CustomFocusHint" FontSize="11" Foreground="#949CAD" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    </StackPanel>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -2565,8 +2578,8 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Card 2: Play Together -->
-                                <Border Style="{StaticResource CardPanel}" Padding="20,14">
+                                 <!-- Card 2: Play Together -->
+                                 <Border Style="{StaticResource CardPanel}" Padding="20,14" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
                                             <Path Data="M 3,5.5 L 13,5.5 A 2.5,2.5 0 0 1 15.5,8 L 15,11.5 A 1.8,1.8 0 0 1 12,12 L 10.5,10.5 L 5.5,10.5 L 4,12 A 1.8,1.8 0 0 1 1,11.5 L 0.5,8 A 2.5,2.5 0 0 1 3,5.5 Z M 4.5,7 L 4.5,9.2 M 3.4,8.1 L 5.6,8.1 M 11,7.5 A 0.5,0.5 0 1 1 11,7.6 M 12.5,8.7 A 0.5,0.5 0 1 1 12.5,8.8"
@@ -2617,7 +2630,7 @@
                                             </Grid>
                                         </Border>
 
-                                        <Border Padding="0,12,0,12" BorderBrush="#242B35" BorderThickness="0,0,0,1">
+                                         <Border Padding="0,12,0,2">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -2642,7 +2655,19 @@
                                             </Grid>
                                         </Border>
 
-                                        <Border Padding="0,12,0,12" BorderBrush="#242B35" BorderThickness="0,0,0,1">
+                                     </StackPanel>
+                                 </Border>
+
+                                 <!-- Card 3: Focus Mode -->
+                                 <Border Style="{StaticResource CardPanel}" Padding="20,14">
+                                     <StackPanel>
+                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
+                                             <Path Data="{StaticResource FocusCursorIcon}" Stroke="#A8C5E5" StrokeThickness="1.3" StrokeLineJoin="Round"
+                                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                             <TextBlock x:Name="SettingsFocusModeGroupTitle" FontSize="14" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                         </StackPanel>
+                                         <Border Height="1" Background="#242B35" Margin="0,0,0,4" />
+                                         <Border Padding="0,12" BorderBrush="#242B35" BorderThickness="0,0,0,1">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -2654,7 +2679,8 @@
                                                 </StackPanel>
                                                 <CheckBox x:Name="SettingsFocusModeToggle" Grid.Column="1" Style="{StaticResource ObsidianToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                           Checked="FocusModeEnabledChanged" Unchecked="FocusModeEnabledChanged"
-                                                          AutomationProperties.AutomationId="SettingsFocusModeToggle" />
+                                                           AutomationProperties.AutomationId="SettingsFocusModeToggle"
+                                                           AutomationProperties.LabeledBy="{Binding ElementName=SettingsFocusModeToggleLabel}" />
                                             </Grid>
                                         </Border>
 

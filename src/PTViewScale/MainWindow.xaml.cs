@@ -481,6 +481,7 @@ public partial class MainWindow : Window
         AutomationProperties.SetName(HeightInput, Localization.T("Chiều cao", "Height"));
         PtPreviewHeader.Text = Localization.Obsidian.PreviewHeader;
         PtPreviewSubtitle.Text = Localization.Obsidian.PreviewSubtitle;
+        PtPreviewModeTag.Text = Localization.T("KHUNG HÌNH KHÔNG VIỀN", "BORDERLESS VIEWPORT");
         PtPreviewVisualBtn.Content = Localization.Obsidian.PreviewVisual;
         PtPreviewTechBtn.Content = Localization.Obsidian.PreviewTechnical;
         PtTechMonitorLabel.Text = Localization.Obsidian.TechMonitorLabel;
@@ -603,6 +604,9 @@ public partial class MainWindow : Window
         trayQuitItem.Text = Localization.T("Thoát hẳn (Quit)", "Quit");
 
         ApplyLanguageV11();
+        FrameHoldSubtitle.Text = Localization.T(
+            "Giữ và tiếp tục khung hình khi game ở chế độ cửa sổ.",
+            "Hold and resume the frame while the game is in windowed mode.");
         ApplyLanguageV15();
 
         if (refreshDisplayCombos)
@@ -867,6 +871,7 @@ public partial class MainWindow : Window
     void ModeTabsChanged(object sender, SelectionChangedEventArgs e)
     {
         if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
+        ReleaseFocusModeForTransition("ModeTransitionActive");
         if (ModeTabs.SelectedContent is UIElement content) FadeIn(content);
         RefreshFocusModeTarget();
         Refresh();
@@ -1137,19 +1142,16 @@ public partial class MainWindow : Window
 
     void UpdateSizePreview()
     {
-        if (PtVisualStage is null || PtPreviewScreen is null) return;
-        bool hasVisualStage = PtVisualStage.ActualWidth > 0 && PtVisualStage.ActualHeight > 0;
-        double stageW = hasVisualStage ? PtVisualStage.ActualWidth : 360.0;
-        double stageH = hasVisualStage ? PtVisualStage.ActualHeight : PtVisualStageContainer.MinHeight;
+        if (PtVisualStageContainer is null || PtPreviewScreen is null) return;
+        double stageW = PtVisualStageContainer.ActualWidth;
+        if (stageW <= 0) stageW = 360.0;
+        double stageH = Math.Max(PtVisualStageContainer.ActualHeight, PtVisualStageContainer.MinHeight);
         bool valid = TryReadTargetSize(out int width, out int height, out _);
         var layout = ViewportGeometry.Compute(stageW, stageH,
             ptMonitorW, ptMonitorH, valid ? width : ptMonitorW, valid ? height : ptMonitorH);
         double boxW = layout.DisplayWidth, boxH = layout.DisplayHeight;
-        if (hasVisualStage)
-        {
-            PtPreviewScreen.Width = boxW;
-            PtPreviewScreen.Height = boxH;
-        }
+        PtPreviewScreen.Width = boxW;
+        PtPreviewScreen.Height = boxH;
         PtPreviewMonitorLabel.Text = $"{Localization.Obsidian.PreviewMonitorPrefix} {ptMonitorW}×{ptMonitorH}";
         PtSummaryText.Text = Localization.T($"Màn hình gốc: {ptMonitorW} × {ptMonitorH}", $"Native display: {ptMonitorW} × {ptMonitorH}");
         PtTechMonitorVal.Text = $"{ptMonitorW} × {ptMonitorH}";
@@ -1161,23 +1163,17 @@ public partial class MainWindow : Window
             string ratio = $"{width / a}:{height / a}";
             RatioText.Text = ratio;
 
-            if (hasVisualStage)
-            {
-                PtPreviewBand.Width = layout.ViewportWidth;
-                PtPreviewBand.Height = layout.ViewportHeight;
-                bool fullStackFits = layout.ViewportHeight >= 58.0;
-                PtVisualLabel.VerticalAlignment = VerticalAlignment.Center;
-                PtVisualRatioText.FontSize = 20;
-                PtVisualLabel.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
-                PtOutsideRatio.Visibility = PtOutsideSize.Visibility = fullStackFits ? Visibility.Collapsed : Visibility.Visible;
-                PtOutsideRatio.Text = ratio;
-                PtOutsideSize.Text = $"{width} × {height}";
-                PtOutsideRatio.Margin = new Thickness(0, 0, 0, layout.ViewportHeight + 24);
-                PtOutsideSize.Margin = new Thickness(0, layout.ViewportHeight + 24, 0, 0);
-                PtVisualSizeText.Visibility = Visibility.Visible;
-                PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
-                PtPreviewBand.Opacity = 1.0;
-            }
+            PtPreviewBand.Width = layout.ViewportWidth;
+            PtPreviewBand.Height = layout.ViewportHeight;
+            bool fullStackFits = layout.ViewportHeight >= 58.0;
+            PtVisualLabel.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
+            PtOutsideRatio.Visibility = PtOutsideSize.Visibility = fullStackFits ? Visibility.Collapsed : Visibility.Visible;
+            PtOutsideRatio.Text = ratio;
+            PtOutsideSize.Text = $"{width} × {height}";
+            PtOutsideRatio.Margin = new Thickness(0, 0, 0, layout.ViewportHeight + 24);
+            PtOutsideSize.Margin = new Thickness(0, layout.ViewportHeight + 24, 0, 0);
+            PtVisualSubText.Visibility = fullStackFits ? Visibility.Visible : Visibility.Collapsed;
+            PtPreviewBand.Opacity = 1.0;
             double technicalWidth = PtTechWireframeStage.ActualWidth;
             var techLayout = ViewportGeometry.Compute(technicalWidth > 0 ? technicalWidth : stageW,
                 PtTechWireframeStage.Height, ptMonitorW, ptMonitorH, width, height);
@@ -1200,12 +1196,11 @@ public partial class MainWindow : Window
         else
         {
             RatioText.Text = "--";
-            if (hasVisualStage)
-            {
-                PtPreviewBand.Width = Math.Min(140.0, boxW);
-                PtPreviewBand.Height = Math.Min(42.0, boxH);
-                PtPreviewBand.Opacity = 0.35;
-            }
+            PtPreviewBand.Width = Math.Min(140.0, boxW);
+            PtPreviewBand.Height = Math.Min(42.0, boxH);
+            PtVisualLabel.Visibility = Visibility.Visible;
+            PtVisualSubText.Visibility = PtOutsideRatio.Visibility = PtOutsideSize.Visibility = Visibility.Collapsed;
+            PtPreviewBand.Opacity = 0.35;
             PtVisualRatioText.Text = "--";
             PtVisualSizeText.Text = Localization.T("Kích thước không hợp lệ", "Invalid size");
             PtTechTargetVal.Text = "--";
@@ -2477,8 +2472,8 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.MiniMode, canMiniModeHotkey, SettingsMiniModeKeyLabel.Text);
         RenderHotkeyButton(EditFocusModeHotkeyButton, FocusModeHotkeyContent, focusModeBinding,
             recordingHotkey == HotkeyTarget.FocusMode, canFocusModeHotkey, SettingsFocusModeKeyLabel.Text);
-        RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 44);
-        RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 32);
+        RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 22);
+        RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 22);
 
         string? warning = hotkeyValidationWarning;
         if (warning == null)
@@ -2538,11 +2533,11 @@ public partial class MainWindow : Window
                 container.Children.Add(new TextBlock
                 {
                     Text = "+",
-                    FontSize = 12,
+                    FontSize = 11,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = Brush("#6B7485"),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(6, 0, 6, 0)
+                    Margin = new Thickness(3, 0, 3, 0)
                 });
             }
 
@@ -2553,14 +2548,14 @@ public partial class MainWindow : Window
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
                 MinWidth = minKeyWidth,
-                MinHeight = 32,
-                Padding = new Thickness(10, 4, 10, 4),
+                MinHeight = 22,
+                Padding = new Thickness(5, 2, 5, 2),
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock
                 {
                     Text = keycaps[i],
                     FontFamily = new FontFamily("Consolas"),
-                    FontSize = keycaps[i].Length == 1 ? 14 : 12,
+                    FontSize = 11.5,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = Brush("#E6ECF4"),
                     HorizontalAlignment = HorizontalAlignment.Center,

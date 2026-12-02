@@ -41,6 +41,8 @@ internal static class FeatureEligibilityService
             return new("mini_mode", FeatureEligibilityStatus.Unavailable, s.Identity.Hwnd == 0 ? "TargetNotFound" : "InvalidWindow", false, false);
         if (s.Identity.DetectedGame == DetectedGameKind.Valorant)
             return new("mini_mode", FeatureEligibilityStatus.Unsupported, "UnsupportedGame", false, false);
+        if (s.Identity.DetectedGame != DetectedGameKind.PlayTogether)
+            return new("mini_mode", FeatureEligibilityStatus.Unsupported, "PlayTogetherOnly", false, false);
         if (ctx.IsMiniModeActive)
             return new("mini_mode", FeatureEligibilityStatus.Active, "ActiveNow", true, true);
         if (s.State.IsMinimized)
@@ -56,6 +58,8 @@ internal static class FeatureEligibilityService
             return new("frame_hold", FeatureEligibilityStatus.Unavailable, s.Identity.Hwnd == 0 ? "TargetNotFound" : "InvalidWindow", false, false);
         if (s.Identity.DetectedGame == DetectedGameKind.Valorant)
             return new("frame_hold", FeatureEligibilityStatus.Unsupported, "UnsupportedGame", false, false);
+        if (s.Identity.DetectedGame != DetectedGameKind.PlayTogether)
+            return new("frame_hold", FeatureEligibilityStatus.Unsupported, "PlayTogetherOnly", false, false);
         if (ctx.IsFrameHoldActive)
             return new("frame_hold", FeatureEligibilityStatus.Active, "FrameHoldActive", true, true);
         if (s.State.IsMinimized)
@@ -73,6 +77,8 @@ internal static class FeatureEligibilityService
             return new("smart_snap", FeatureEligibilityStatus.Unavailable, s.Identity.Hwnd == 0 ? "TargetNotFound" : "InvalidWindow", false, false);
         if (s.Identity.DetectedGame == DetectedGameKind.Valorant)
             return new("smart_snap", FeatureEligibilityStatus.Unsupported, "UnsupportedGame", false, false);
+        if (s.Identity.DetectedGame != DetectedGameKind.PlayTogether)
+            return new("smart_snap", FeatureEligibilityStatus.Unsupported, "PlayTogetherOnly", false, false);
         if (!ctx.IsMiniModeActive)
             return new("smart_snap", FeatureEligibilityStatus.RequiresMiniMode, "RequiresMiniMode", true, false, "enable_mini_mode");
         return new("smart_snap", FeatureEligibilityStatus.Available, "ReadyToActivate", true, true);
@@ -113,6 +119,8 @@ internal static class FeatureEligibilityService
         if (s.Cursor.SystemConfinementDetected &&
             string.Equals(s.Cursor.OwnershipInferenceCode, "external_or_system_clip", StringComparison.Ordinal))
             return new("focus_mode", FeatureEligibilityStatus.Unavailable, "CursorAlreadyConfined", true, false);
+        if (!s.State.IsForeground)
+            return new("focus_mode", FeatureEligibilityStatus.RequiresForeground, "WindowNotForeground", true, false, "focus_game");
 
         return new("focus_mode", FeatureEligibilityStatus.Available, "ReadyToActivate", true, true);
     }
@@ -140,8 +148,9 @@ internal static class FeatureEligibilityService
         "InvalidWindow" => Localization.T("Cửa sổ không còn hợp lệ hoặc đã đóng.", "Window is no longer valid or has closed."),
         "ProcessLookupFailed" => Localization.T("Không thể đọc thông tin tiến trình của cửa sổ.", "Unable to read process information for this window."),
         "UnsupportedGame" => Localization.T("Tính năng không áp dụng cho game đang chọn.", "Feature is not applicable to the selected game."),
+        "PlayTogetherOnly" => Localization.T("Chỉ hỗ trợ Play Together (Steam).", "Play Together (Steam) only."),
         "WindowMinimized" => Localization.T("Cửa sổ đang thu nhỏ; hãy khôi phục trước.", "Window is minimized; restore it first."),
-        "WindowNotForeground" => Localization.T("Được hỗ trợ — hãy đưa game lên tiêu điểm để kích hoạt.", "Supported — focus the game to activate."),
+        "WindowNotForeground" => Localization.T("Được hỗ trợ — chuyển tiêu điểm sang cửa sổ đích để kích hoạt.", "Supported — focus the target window to activate."),
         "MissingTitleBar" => Localization.T("Cửa sổ không có thanh tiêu đề Windows hợp lệ.", "The selected game window does not have a valid Windows title bar."),
         "RequiresMiniMode" => Localization.T("Chỉ khả dụng khi Mini Mode đang bật.", "Only available while Mini Mode is active."),
         "DisplayModeTransition" => Localization.T("Màn hình đang trong quá trình chuyển đổi chế độ.", "Display mode transition is currently in progress."),
@@ -187,7 +196,7 @@ internal static class FeatureEligibilityService
         DetectedGameKind.PlayTogether => "Play Together",
         DetectedGameKind.Valorant => "Valorant",
         DetectedGameKind.CustomGame => Localization.T("Game tùy chỉnh", "Custom Game"),
-        _ => Localization.T("Không rõ", "Unknown")
+        _ => Localization.T("Khác / Tùy chỉnh", "Custom / Other")
     };
 
     public static string GetLocalizedFocusModeState(string? state) => state switch

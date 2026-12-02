@@ -26,7 +26,14 @@ public partial class WindowInspectorWindow : Window
             $"{Window.Title} — {Window.ProcessName} ({Window.Width}×{Window.Height})";
     }
 
-    sealed record InfoRowItem(string Label, string Value, FontFamily ValueFont);
+    sealed record InfoRowItem(
+        string Label,
+        string Value,
+        FontFamily ValueFont,
+        string? ToolTipText,
+        bool HasToolTip,
+        bool CanCopy,
+        string CopyMenuHeader);
 
     sealed record EligibilityRowItem(
         string FeatureName,
@@ -168,7 +175,17 @@ public partial class WindowInspectorWindow : Window
         var ctx = _contextProvider();
         var snapshot = _inspectionService.CaptureSnapshot(
             _targetHwnd,
-            _selectedGameKind == DetectedGameKind.Unknown ? null : _selectedGameKind);
+            _targetHwnd == 0 && _selectedGameKind != DetectedGameKind.Unknown ? _selectedGameKind : null);
+
+        if (snapshot.Identity.IsWindowValid &&
+            snapshot.Identity.DetectedGame == DetectedGameKind.Unknown &&
+            _selectedGameKind == DetectedGameKind.CustomGame)
+        {
+            snapshot = snapshot with
+            {
+                Identity = snapshot.Identity with { DetectedGame = DetectedGameKind.CustomGame }
+            };
+        }
 
         if (ctx.FocusModeTargetClipRect != null || !string.IsNullOrEmpty(ctx.FocusModeState))
         {
@@ -221,7 +238,9 @@ public partial class WindowInspectorWindow : Window
                 .Select(w => new WindowPickerItem(w))
                 .ToList();
             WindowSelectorCombo.ItemsSource = items;
-            WindowSelectorCombo.SelectedItem = items.FirstOrDefault(i => i.Window.Hwnd == _targetHwnd);
+            var selected = items.FirstOrDefault(i => i.Window.Hwnd == _targetHwnd);
+            WindowSelectorCombo.SelectedItem = selected;
+            WindowSelectorCombo.ToolTip = selected?.ToString();
         }
         finally
         {
@@ -246,6 +265,7 @@ public partial class WindowInspectorWindow : Window
     {
         if (_isUpdatingUi || WindowSelectorCombo.SelectedItem is not WindowPickerItem item) return;
         _targetHwnd = item.Window.Hwnd;
+        WindowSelectorCombo.ToolTip = item.ToString();
         RefreshNow();
     }
 
@@ -347,17 +367,20 @@ public partial class WindowInspectorWindow : Window
         if (!s.Identity.IsWindowValid)
         {
             TargetTitleText.Text = Localization.T("Chưa chọn cửa sổ", "No window selected");
+            TargetTitleText.ToolTip = null;
             if (s.Identity.Hwnd == 0)
             {
                 TargetMetaText.Text = Localization.T(
                     "Chọn một cửa sổ từ danh sách hoặc bấm Chọn cửa sổ.",
                     "Select a window from the picker or click Pick Window.");
                 TargetMetaText.FontFamily = UiFont;
+                TargetMetaText.ToolTip = null;
             }
             else
             {
                 TargetMetaText.Text = $"HWND: 0x{s.Identity.Hwnd:X} | {FeatureEligibilityService.GetLocalizedReason(s.InspectionErrorCode ?? "InvalidWindow")}";
                 TargetMetaText.FontFamily = MonoFont;
+                TargetMetaText.ToolTip = TargetMetaText.Text;
             }
 
             WindowModeBadge.Visibility = Visibility.Collapsed;
@@ -368,8 +391,10 @@ public partial class WindowInspectorWindow : Window
             TargetTitleText.Text = string.IsNullOrWhiteSpace(s.Identity.WindowTitle)
                 ? Localization.T("(Không có tiêu đề)", "(Untitled)")
                 : s.Identity.WindowTitle;
+            TargetTitleText.ToolTip = TargetTitleText.Text;
             TargetMetaText.Text = $"{s.Identity.ProcessName} | PID: {s.Identity.ProcessId} | HWND: 0x{s.Identity.Hwnd:X} | {FeatureEligibilityService.GetLocalizedGameKind(s.Identity.DetectedGame)}";
             TargetMetaText.FontFamily = MonoFont;
+            TargetMetaText.ToolTip = TargetMetaText.Text;
 
             WindowModeBadge.Visibility = Visibility.Visible;
             WindowModeBadgeText.Text = FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode);
@@ -412,52 +437,68 @@ public partial class WindowInspectorWindow : Window
     void RenderInfoTabs(WindowSnapshot s, string? unknownLabel = null)
     {
         string unknown = unknownLabel ?? Localization.T("Không rõ", "Unknown");
+        string copyHeader = Localization.T("Sao chép giá trị", "Copy value");
         const string dash = "—";
         bool valid = s.Identity.IsWindowValid;
         var rows = new List<InfoRowItem>();
 
+        void AddRow(string label, string value, FontFamily font)
+        {
+            bool meaningful = !string.IsNullOrWhiteSpace(value) && value != dash;
+            rows.Add(new InfoRowItem(label, value, font, meaningful ? value : null, meaningful, meaningful, copyHeader));
+        }
+
         if (TabOverview.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Trạng thái cửa sổ", "Window Valid"), YesNo(valid), UiFont));
-            rows.Add(new(Localization.T("Chế độ cửa sổ", "Window Mode"), valid ? FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode) : dash, UiFont));
-            rows.Add(new(Localization.T("Lớp cửa sổ", "Window Class"), valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? s.Identity.WindowClass : dash, valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Quyền Admin", "Elevated"), valid ? (s.Identity.IsElevated.HasValue ? YesNo(s.Identity.IsElevated.Value) : unknown) : dash, UiFont));
-            rows.Add(new(Localization.T("Thanh tiêu đề", "Title Bar"), valid ? (s.State.HasCaption ? Localization.T("Có", "Available") : Localization.T("Không", "Missing")) : dash, UiFont));
-            rows.Add(new(Localization.T("Viền đổi cỡ", "Resize Border"), valid ? YesNo(s.State.HasResizeBorder) : dash, UiFont));
-            rows.Add(new(Localization.T("Luôn trên cùng", "Topmost"), valid ? YesNo(s.State.IsTopmost) : dash, UiFont));
-            rows.Add(new(Localization.T("Bị ẩn (Cloaked)", "Cloaked"), valid ? (s.State.IsCloaked.HasValue ? YesNo(s.State.IsCloaked.Value) : unknown) : dash, UiFont));
+            AddRow(Localization.T("Trạng thái cửa sổ", "Window Valid"), YesNo(valid), UiFont);
+            AddRow(Localization.T("Chế độ cửa sổ", "Window Mode"), valid ? FeatureEligibilityService.GetLocalizedWindowMode(s.State.WindowMode) : dash, UiFont);
+            AddRow(Localization.T("Lớp cửa sổ", "Window Class"), valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? s.Identity.WindowClass : dash, valid && !string.IsNullOrEmpty(s.Identity.WindowClass) ? MonoFont : UiFont);
+            AddRow(Localization.T("Quyền Admin", "Elevated"), valid ? (s.Identity.IsElevated.HasValue ? YesNo(s.Identity.IsElevated.Value) : unknown) : dash, UiFont);
+            AddRow(Localization.T("Thanh tiêu đề", "Title Bar"), valid ? (s.State.HasCaption ? Localization.T("Có", "Available") : Localization.T("Không", "Missing")) : dash, UiFont);
+            AddRow(Localization.T("Viền đổi cỡ", "Resize Border"), valid ? YesNo(s.State.HasResizeBorder) : dash, UiFont);
+            AddRow(Localization.T("Luôn trên cùng", "Topmost"), valid ? YesNo(s.State.IsTopmost) : dash, UiFont);
+            AddRow(Localization.T("Bị ẩn (Cloaked)", "Cloaked"), valid ? (s.State.IsCloaked.HasValue ? YesNo(s.State.IsCloaked.Value) : unknown) : dash, UiFont);
         }
         else if (TabGeometry.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Ngoài cửa sổ", "Outer Bounds"), valid ? FormatRect(s.Geometry.OuterBounds, unknown) : dash, valid && s.Geometry.OuterBounds.IsValid ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Khung hiển thị (DWM)", "Visible Frame"), valid && s.Geometry.VisibleFrameBounds is { } vf ? FormatRect(vf, unknown) : dash, valid && s.Geometry.VisibleFrameBounds is { IsValid: true } ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Vùng nội dung (Screen)", "Client Screen"), valid ? FormatRect(s.Geometry.ClientScreenBounds, unknown) : dash, valid && s.Geometry.ClientScreenBounds.IsValid ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Kích thước nội dung", "Client Size"), valid ? $"{s.Geometry.ClientWidth} × {s.Geometry.ClientHeight} px" : dash, valid ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Tỷ lệ nội dung", "Client Aspect"), valid && s.Geometry.ClientAspectRatio is { } ca ? ca.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.ClientAspectRatio.HasValue ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Tỷ lệ cửa sổ", "Window Aspect"), valid && s.Geometry.WindowAspectRatio is { } wa ? wa.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.WindowAspectRatio.HasValue ? MonoFont : UiFont));
+            AddRow(Localization.T("Ngoài cửa sổ", "Outer Bounds"), valid ? FormatRect(s.Geometry.OuterBounds, unknown) : dash, valid && s.Geometry.OuterBounds.IsValid ? MonoFont : UiFont);
+            AddRow(Localization.T("Khung hiển thị (DWM)", "Visible Frame"), valid && s.Geometry.VisibleFrameBounds is { } vf ? FormatRect(vf, unknown) : dash, valid && s.Geometry.VisibleFrameBounds is { IsValid: true } ? MonoFont : UiFont);
+            AddRow(Localization.T("Vùng nội dung (Screen)", "Client Screen"), valid ? FormatRect(s.Geometry.ClientScreenBounds, unknown) : dash, valid && s.Geometry.ClientScreenBounds.IsValid ? MonoFont : UiFont);
+            AddRow(Localization.T("Kích thước nội dung", "Client Size"), valid ? $"{s.Geometry.ClientWidth} × {s.Geometry.ClientHeight} px" : dash, valid ? MonoFont : UiFont);
+            AddRow(Localization.T("Tỷ lệ nội dung", "Client Aspect"), valid && s.Geometry.ClientAspectRatio is { } ca ? ca.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.ClientAspectRatio.HasValue ? MonoFont : UiFont);
+            AddRow(Localization.T("Tỷ lệ cửa sổ", "Window Aspect"), valid && s.Geometry.WindowAspectRatio is { } wa ? wa.ToString("F3", CultureInfo.InvariantCulture) : dash, valid && s.Geometry.WindowAspectRatio.HasValue ? MonoFont : UiFont);
         }
         else if (TabDisplay.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Tên hiển thị", "Display Name"), valid ? (s.Monitor.DisplayName ?? unknown) : dash, UiFont));
-            rows.Add(new(Localization.T("Thiết bị", "Device"), valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? s.Monitor.DeviceName : dash, valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Màn hình chính", "Primary"), valid ? (s.Monitor.IsPrimary.HasValue ? YesNo(s.Monitor.IsPrimary.Value) : unknown) : dash, UiFont));
-            rows.Add(new(Localization.T("Độ phân giải", "Resolution"), valid && s.Monitor.ResolutionWidth is { } rw && s.Monitor.ResolutionHeight is { } rh ? $"{rw} × {rh}" : dash, valid && s.Monitor.ResolutionWidth.HasValue ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Tần số quét", "Refresh Rate"), valid && s.Monitor.RefreshRateHz is { } hz ? $"{hz} Hz" : dash, valid && s.Monitor.RefreshRateHz.HasValue ? MonoFont : UiFont));
-            rows.Add(new("DPI / Scaling", valid && s.Monitor.Dpi is { } dpi && s.Monitor.ScalingPercent is { } sc ? $"{dpi} ({sc}%)" : dash, valid && s.Monitor.Dpi.HasValue ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Vùng màn hình", "Monitor Bounds"), valid ? FormatRect(s.Monitor.MonitorBounds, unknown) : dash, valid && s.Monitor.MonitorBounds.IsValid ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Vùng làm việc", "Working Area"), valid ? FormatRect(s.Monitor.WorkingArea, unknown) : dash, valid && s.Monitor.WorkingArea.IsValid ? MonoFont : UiFont));
+            AddRow(Localization.T("Tên hiển thị", "Display Name"), valid ? (s.Monitor.DisplayName ?? unknown) : dash, UiFont);
+            AddRow(Localization.T("Thiết bị", "Device"), valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? s.Monitor.DeviceName : dash, valid && !string.IsNullOrEmpty(s.Monitor.DeviceName) ? MonoFont : UiFont);
+            AddRow(Localization.T("Màn hình chính", "Primary"), valid ? (s.Monitor.IsPrimary.HasValue ? YesNo(s.Monitor.IsPrimary.Value) : unknown) : dash, UiFont);
+            AddRow(Localization.T("Độ phân giải", "Resolution"), valid && s.Monitor.ResolutionWidth is { } rw && s.Monitor.ResolutionHeight is { } rh ? $"{rw} × {rh}" : dash, valid && s.Monitor.ResolutionWidth.HasValue ? MonoFont : UiFont);
+            AddRow(Localization.T("Tần số quét", "Refresh Rate"), valid && s.Monitor.RefreshRateHz is { } hz ? $"{hz} Hz" : dash, valid && s.Monitor.RefreshRateHz.HasValue ? MonoFont : UiFont);
+            AddRow("DPI / Scaling", valid && s.Monitor.Dpi is { } dpi && s.Monitor.ScalingPercent is { } sc ? $"{dpi} ({sc}%)" : dash, valid && s.Monitor.Dpi.HasValue ? MonoFont : UiFont);
+            AddRow(Localization.T("Vùng màn hình", "Monitor Bounds"), valid ? FormatRect(s.Monitor.MonitorBounds, unknown) : dash, valid && s.Monitor.MonitorBounds.IsValid ? MonoFont : UiFont);
+            AddRow(Localization.T("Vùng làm việc", "Working Area"), valid ? FormatRect(s.Monitor.WorkingArea, unknown) : dash, valid && s.Monitor.WorkingArea.IsValid ? MonoFont : UiFont);
         }
         else if (TabCursor.IsChecked == true)
         {
-            rows.Add(new(Localization.T("Trạng thái Focus Mode", "Focus Mode State"), FeatureEligibilityService.GetLocalizedFocusModeState(s.Cursor.FocusModeState), UiFont));
-            rows.Add(new(Localization.T("Clip hiện tại", "Current Clip"), s.Cursor.CurrentClipRect is { } cc ? FormatRect(cc, unknown) : dash, s.Cursor.CurrentClipRect is { IsValid: true } ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Clip mục tiêu", "Target Clip"), s.Cursor.TargetClipRect is { } tc ? FormatRect(tc, unknown) : Localization.T("Không có", "None"), s.Cursor.TargetClipRect is { IsValid: true } ? MonoFont : UiFont));
-            rows.Add(new(Localization.T("Giới hạn hệ thống", "System Confinement"), YesNo(s.Cursor.SystemConfinementDetected), UiFont));
-            rows.Add(new(Localization.T("Suy luận quyền giữ", "Ownership Inference"), FeatureEligibilityService.GetLocalizedOwnershipInference(s.Cursor.OwnershipInferenceCode), UiFont));
-            rows.Add(new(Localization.T("Màn hình ảo", "Virtual Desktop"), s.Cursor.VirtualDesktopBounds is { } vd ? FormatRect(vd, unknown) : dash, s.Cursor.VirtualDesktopBounds is { IsValid: true } ? MonoFont : UiFont));
+            AddRow(Localization.T("Trạng thái Focus Mode", "Focus Mode State"), FeatureEligibilityService.GetLocalizedFocusModeState(s.Cursor.FocusModeState), UiFont);
+            AddRow(Localization.T("Clip hiện tại", "Current Clip"), s.Cursor.CurrentClipRect is { } cc ? FormatRect(cc, unknown) : dash, s.Cursor.CurrentClipRect is { IsValid: true } ? MonoFont : UiFont);
+            AddRow(Localization.T("Clip mục tiêu", "Target Clip"), s.Cursor.TargetClipRect is { } tc ? FormatRect(tc, unknown) : Localization.T("Không có", "None"), s.Cursor.TargetClipRect is { IsValid: true } ? MonoFont : UiFont);
+            AddRow(Localization.T("Giới hạn hệ thống", "System Confinement"), YesNo(s.Cursor.SystemConfinementDetected), UiFont);
+            AddRow(Localization.T("Suy luận quyền giữ", "Ownership Inference"), FeatureEligibilityService.GetLocalizedOwnershipInference(s.Cursor.OwnershipInferenceCode), UiFont);
+            AddRow(Localization.T("Màn hình ảo", "Virtual Desktop"), s.Cursor.VirtualDesktopBounds is { } vd ? FormatRect(vd, unknown) : dash, s.Cursor.VirtualDesktopBounds is { IsValid: true } ? MonoFont : UiFont);
         }
 
         InfoRowsControl.ItemsSource = rows;
+    }
+
+    void CopyInfoValueMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string value } && !string.IsNullOrWhiteSpace(value) && value != "—")
+        {
+            Clipboard.SetText(value);
+            FooterStatusText.Text = Localization.T("Đã sao chép giá trị vào clipboard.", "Value copied to clipboard.");
+        }
     }
 
     void RenderEligibility(WindowSnapshot s, IReadOnlyList<FeatureEligibilityItem> items)
@@ -518,22 +559,62 @@ public partial class WindowInspectorWindow : Window
         {
             GeometryEmptyState.Visibility = Visibility.Visible;
             GeometryLegendPanel.Opacity = 0.45;
+            GeometrySummaryStrip.Visibility = Visibility.Collapsed;
+            GeometrySummaryText.Text = string.Empty;
+            GeometrySummaryStrip.ToolTip = null;
             return;
         }
 
         GeometryEmptyState.Visibility = Visibility.Collapsed;
         GeometryLegendPanel.Opacity = 1.0;
 
+        int? dispW = s.Monitor.ResolutionWidth ?? (s.Monitor.MonitorBounds.IsValid ? s.Monitor.MonitorBounds.Width : null);
+        int? dispH = s.Monitor.ResolutionHeight ?? (s.Monitor.MonitorBounds.IsValid ? s.Monitor.MonitorBounds.Height : null);
+        string? displayLabel = dispW is { } dw && dispH is { } dh
+            ? Localization.T($"Màn hình: {dw} × {dh}", $"Display: {dw} × {dh}")
+            : null;
+
+        bool hasClient = s.Geometry.ClientScreenBounds.IsValid && s.Geometry.ClientWidth > 0 && s.Geometry.ClientHeight > 0;
+        string? clientSizeLabel = hasClient
+            ? Localization.T($"Nội dung: {s.Geometry.ClientWidth} × {s.Geometry.ClientHeight}", $"Client: {s.Geometry.ClientWidth} × {s.Geometry.ClientHeight}")
+            : null;
+        string? clientPosLabel = hasClient
+            ? Localization.T($"Vị trí: X {s.Geometry.ClientScreenBounds.Left}, Y {s.Geometry.ClientScreenBounds.Top}", $"Position: X {s.Geometry.ClientScreenBounds.Left}, Y {s.Geometry.ClientScreenBounds.Top}")
+            : null;
+        string? clientPosShort = hasClient
+            ? Localization.T($"Vị trí: {s.Geometry.ClientScreenBounds.Left}, {s.Geometry.ClientScreenBounds.Top}", $"Pos: {s.Geometry.ClientScreenBounds.Left}, {s.Geometry.ClientScreenBounds.Top}")
+            : null;
+
+        var clipToDraw = s.Cursor.TargetClipRect ?? (s.Cursor.SystemConfinementDetected ? s.Cursor.CurrentClipRect : null);
+        string? clipLabel = clipToDraw is { IsValid: true } activeClip
+            ? Localization.T($"Giới hạn: {activeClip.Width} × {activeClip.Height}", $"Clip: {activeClip.Width} × {activeClip.Height}")
+            : null;
+
+        var summaryParts = new List<string>();
+        if (displayLabel != null) summaryParts.Add(displayLabel);
+        if (clientSizeLabel != null) summaryParts.Add(clientSizeLabel);
+        if (clientPosShort != null) summaryParts.Add(clientPosShort);
+        if (clipLabel != null) summaryParts.Add(clipLabel);
+        string summaryText = string.Join(" · ", summaryParts);
+
         double cw = GeometryCanvas.ActualWidth;
         double ch = GeometryCanvas.ActualHeight;
-        if (cw < 40 || ch < 40) return;
+        if (cw < 40 || ch < 40)
+        {
+            SetGeometrySummaryStrip(summaryParts.Count > 0, summaryText);
+            return;
+        }
 
         var boundsList = new List<ScreenRect>();
         if (s.Cursor.VirtualDesktopBounds is { IsValid: true } vd) boundsList.Add(vd);
         if (s.Monitor.MonitorBounds.IsValid) boundsList.Add(s.Monitor.MonitorBounds);
         if (s.Geometry.OuterBounds.IsValid) boundsList.Add(s.Geometry.OuterBounds);
 
-        if (boundsList.Count == 0) return;
+        if (boundsList.Count == 0)
+        {
+            SetGeometrySummaryStrip(summaryParts.Count > 0, summaryText);
+            return;
+        }
 
         int minX = boundsList.Min(r => r.Left);
         int minY = boundsList.Min(r => r.Top);
@@ -547,20 +628,27 @@ public partial class WindowInspectorWindow : Window
         double offsetX = (cw - totalW * scale) / 2.0;
         double offsetY = (ch - totalH * scale) / 2.0;
 
+        Rect ToCanvasRect(ScreenRect r) => new(
+            offsetX + (r.Left - minX) * scale,
+            offsetY + (r.Top - minY) * scale,
+            Math.Max(2, r.Width * scale),
+            Math.Max(2, r.Height * scale));
+
         void DrawRect(ScreenRect r, string strokeHex, double thickness, string? fillHex = null, double[]? dash = null)
         {
             if (!r.IsValid) return;
+            var cr = ToCanvasRect(r);
             var rect = new Rectangle
             {
-                Width = Math.Max(2, r.Width * scale),
-                Height = Math.Max(2, r.Height * scale),
+                Width = cr.Width,
+                Height = cr.Height,
                 Stroke = BrushFromHex(strokeHex),
                 StrokeThickness = thickness,
                 Fill = fillHex != null ? BrushFromHex(fillHex) : Brushes.Transparent
             };
             if (dash != null) rect.StrokeDashArray = new DoubleCollection(dash);
-            Canvas.SetLeft(rect, offsetX + (r.Left - minX) * scale);
-            Canvas.SetTop(rect, offsetY + (r.Top - minY) * scale);
+            Canvas.SetLeft(rect, cr.Left);
+            Canvas.SetTop(rect, cr.Top);
             GeometryCanvas.Children.Add(rect);
         }
 
@@ -571,9 +659,124 @@ public partial class WindowInspectorWindow : Window
         DrawRect(s.Geometry.OuterBounds, "#A8C5E5", 1.5);
         DrawRect(s.Geometry.ClientScreenBounds, "#65D4BC", 1.5, "#1A65D4BC");
 
-        var clipToDraw = s.Cursor.TargetClipRect ?? (s.Cursor.SystemConfinementDetected ? s.Cursor.CurrentClipRect : null);
         if (clipToDraw is { IsValid: true } c)
             DrawRect(c, "#E0BD87", 1.5, null, [4, 2]);
+
+        var placedLabelRects = new List<Rect>();
+        bool anyLabelOmitted = false;
+
+        Border MakeLabelBadge(string line1, string fg1Hex, string? line2 = null, string? fg2Hex = null, TextAlignment align = TextAlignment.Left)
+        {
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock
+            {
+                Text = line1,
+                FontFamily = MonoFont,
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = BrushFromHex(fg1Hex),
+                TextAlignment = align
+            });
+            if (!string.IsNullOrEmpty(line2))
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = line2,
+                    FontFamily = MonoFont,
+                    FontSize = 10,
+                    Foreground = BrushFromHex(fg2Hex ?? fg1Hex),
+                    TextAlignment = align,
+                    Margin = new Thickness(0, 1, 0, 0)
+                });
+            }
+
+            var badge = new Border
+            {
+                Background = BrushFromHex("#CC0D1014"),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(5, 2, 5, 2),
+                IsHitTestVisible = false,
+                Child = panel
+            };
+            badge.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return badge;
+        }
+
+        bool TryPlaceBadge(Border badge, double x, double y)
+        {
+            var size = badge.DesiredSize;
+            if (x < 2 || y < 2 || x + size.Width > cw - 2 || y + size.Height > ch - 2)
+                return false;
+
+            var candidate = new Rect(x, y, size.Width, size.Height);
+            if (placedLabelRects.Any(r => r.IntersectsWith(candidate)))
+                return false;
+
+            Canvas.SetLeft(badge, x);
+            Canvas.SetTop(badge, y);
+            GeometryCanvas.Children.Add(badge);
+            placedLabelRects.Add(candidate);
+            return true;
+        }
+
+        if (hasClient && clientSizeLabel != null && clientPosLabel != null)
+        {
+            var clientCanvasRect = ToCanvasRect(s.Geometry.ClientScreenBounds);
+            var clientBadge = MakeLabelBadge(clientSizeLabel, "#65D4BC", clientPosLabel, "#A8C5E5", TextAlignment.Center);
+            var sz = clientBadge.DesiredSize;
+            bool fitsInsideClient = clientCanvasRect.Width >= sz.Width + 12 && clientCanvasRect.Height >= sz.Height + 10;
+            if (!fitsInsideClient || !TryPlaceBadge(
+                    clientBadge,
+                    clientCanvasRect.Left + (clientCanvasRect.Width - sz.Width) / 2.0,
+                    clientCanvasRect.Top + (clientCanvasRect.Height - sz.Height) / 2.0))
+            {
+                anyLabelOmitted = true;
+            }
+        }
+
+        if (displayLabel != null && s.Monitor.MonitorBounds.IsValid)
+        {
+            var monCanvasRect = ToCanvasRect(s.Monitor.MonitorBounds);
+            var monBadge = MakeLabelBadge(displayLabel, "#A0AAB7");
+            var sz = monBadge.DesiredSize;
+            bool fitsInsideMon = monCanvasRect.Width >= sz.Width + 12 && monCanvasRect.Height >= sz.Height + 8;
+            bool placed = fitsInsideMon && TryPlaceBadge(monBadge, monCanvasRect.Left + 6, monCanvasRect.Top + 4);
+            if (!placed)
+                placed = TryPlaceBadge(monBadge, monCanvasRect.Left + 2, monCanvasRect.Top - sz.Height - 2);
+            if (!placed)
+                anyLabelOmitted = true;
+        }
+
+        if (clipLabel != null && clipToDraw is { IsValid: true } activeClipRect)
+        {
+            var clipCanvasRect = ToCanvasRect(activeClipRect);
+            var clipBadge = MakeLabelBadge(clipLabel, "#E0BD87");
+            var sz = clipBadge.DesiredSize;
+            bool fitsInsideClip = clipCanvasRect.Width >= sz.Width + 12 && clipCanvasRect.Height >= sz.Height + 8;
+            bool placed = fitsInsideClip && (
+                TryPlaceBadge(clipBadge, clipCanvasRect.Right - sz.Width - 6, clipCanvasRect.Bottom - sz.Height - 4) ||
+                TryPlaceBadge(clipBadge, clipCanvasRect.Right - sz.Width - 6, clipCanvasRect.Top + 4));
+            if (!placed)
+                anyLabelOmitted = true;
+        }
+
+        SetGeometrySummaryStrip(anyLabelOmitted && summaryParts.Count > 0, summaryText);
+    }
+
+    void SetGeometrySummaryStrip(bool visible, string summaryText)
+    {
+        if (visible)
+        {
+            GeometrySummaryText.Text = summaryText;
+            GeometrySummaryStrip.ToolTip = summaryText;
+            GeometrySummaryStrip.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            GeometrySummaryStrip.Visibility = Visibility.Collapsed;
+            GeometrySummaryText.Text = string.Empty;
+            GeometrySummaryStrip.ToolTip = null;
+        }
     }
 
     void CopyDiagnosticsButton_Click(object sender, RoutedEventArgs e)

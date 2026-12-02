@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using PTViewScale.FocusMode;
 using PTViewScale.Views;
@@ -57,7 +58,7 @@ public partial class MainWindow
         focusModeSession.SetEnabled(focusModeEnabled);
 
         updatingFocusModeUi = true;
-        FocusModeCardToggle.IsChecked = SettingsFocusModeToggle.IsChecked = focusModeEnabled;
+        FocusModeCardToggle.IsChecked = CustomFocusModeToggle.IsChecked = SettingsFocusModeToggle.IsChecked = focusModeEnabled;
         PopulateFocusModeCombo();
         updatingFocusModeUi = false;
 
@@ -79,31 +80,30 @@ public partial class MainWindow
     {
         var items = new[]
         {
+            new FocusModeComboItem(FocusConfinementMode.FreeCursor, FocusModeLocalization.ModeLabel(FocusConfinementMode.FreeCursor)),
             new FocusModeComboItem(FocusConfinementMode.LockToGame, FocusModeLocalization.ModeLabel(FocusConfinementMode.LockToGame)),
-            new FocusModeComboItem(FocusConfinementMode.LockToMonitor, FocusModeLocalization.ModeLabel(FocusConfinementMode.LockToMonitor)),
-            new FocusModeComboItem(FocusConfinementMode.FreeCursor, FocusModeLocalization.ModeLabel(FocusConfinementMode.FreeCursor))
+            new FocusModeComboItem(FocusConfinementMode.LockToMonitor, FocusModeLocalization.ModeLabel(FocusConfinementMode.LockToMonitor))
         };
-        FocusModeCombo.ItemsSource = items;
-        FocusModeCombo.SelectedItem = items.FirstOrDefault(i => i.Mode == focusConfinementMode) ?? items[0];
+        FocusModeCombo.ItemsSource = CustomFocusModeCombo.ItemsSource = items;
+        FocusModeCombo.SelectedItem = CustomFocusModeCombo.SelectedItem =
+            items.FirstOrDefault(i => i.Mode == focusConfinementMode) ?? items[1];
     }
 
     void ApplyLanguageV15()
     {
         WindowInspectorButtonText.Text = Localization.T("Phân tích cửa sổ", "Window Inspector");
-        FocusModeHeader.Text = Localization.T("Chế độ tập trung", "Focus Mode");
+        FocusModeHeader.Text = CustomFocusTitle.Text = SettingsFocusModeGroupTitle.Text = Localization.T("Chế độ tập trung", "Focus Mode");
         FocusModeSubtitle.Text = Localization.T(
             "Giữ con trỏ trong cửa sổ game.",
             "Keep the cursor inside your game window.");
-        FocusModeConfinementLabel.Text = Localization.T("Chế độ giới hạn", "Confinement mode");
-        FocusModeStatusPrefix.Text = Localization.T("Trạng thái:", "Status:");
+        FocusModeConfinementLabel.Text = CustomFocusConfinementLabel.Text = Localization.T("Chế độ giới hạn", "Confinement mode");
+        FocusModeStatusPrefix.Text = CustomFocusStatusPrefix.Text = Localization.T("Trạng thái:", "Status:");
 
         updatingFocusModeUi = true;
         PopulateFocusModeCombo();
         updatingFocusModeUi = false;
 
-        CustomFocusTitle.Text = Localization.T("Chế độ tập trung", "Focus Mode");
-
-        SettingsFocusModeToggleLabel.Text = Localization.T("Chế độ tập trung (Focus Mode)", "Focus Mode");
+        SettingsFocusModeToggleLabel.Text = Localization.T("Bật chế độ tập trung", "Enable Focus Mode");
         SettingsFocusModeToggleHint.Text = Localization.T(
             "Cho phép giới hạn con trỏ trong cửa sổ game hoặc màn hình (mặc định tắt).",
             "Allow confining the cursor to your game window or monitor (default off).");
@@ -111,8 +111,7 @@ public partial class MainWindow
         SettingsFocusModeKeyHint.Text = Localization.T(
             "Bật hoặc giải phóng giới hạn con trỏ chuột (mặc định Ctrl+Alt+F).",
             "Toggle or release cursor confinement (default Ctrl+Alt+F).");
-        ResetFocusModeHotkeyButton.Content = "↺";
-        ResetFocusModeHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to Default");
+        ResetFocusModeHotkeyButton.Content = ResetFocusModeHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to default");
 
         SettingsDiagInspectorTitle.Text = Localization.T("Mở Phân tích cửa sổ", "Open Window Inspector");
         SettingsDiagInspectorHint.Text = Localization.T(
@@ -128,6 +127,7 @@ public partial class MainWindow
         if (trayReleaseCursorItem != null)
             trayReleaseCursorItem.Text = Localization.T("Giải phóng chuột", "Release Cursor");
 
+        RefreshFocusModeKeycaps();
         RefreshFocusModeUi();
         inspectorWindow?.ApplyLanguage();
     }
@@ -198,6 +198,7 @@ public partial class MainWindow
         hotkeyValidationWarning = null;
         CancelHotkeyRecording();
         SaveCurrentSettings();
+        RefreshFocusModeKeycaps();
         RefreshFocusModeUi();
         RefreshHotkeyFooter();
     }
@@ -205,13 +206,11 @@ public partial class MainWindow
     void FocusModeEnabledChanged(object sender, RoutedEventArgs e)
     {
         if (initializing || updatingFocusModeUi) return;
-        bool next = sender == SettingsFocusModeToggle
-            ? SettingsFocusModeToggle.IsChecked == true
-            : FocusModeCardToggle.IsChecked == true;
+        bool next = ((ToggleButton)sender).IsChecked == true;
 
         focusModeEnabled = next;
         updatingFocusModeUi = true;
-        FocusModeCardToggle.IsChecked = SettingsFocusModeToggle.IsChecked = next;
+        FocusModeCardToggle.IsChecked = CustomFocusModeToggle.IsChecked = SettingsFocusModeToggle.IsChecked = next;
         updatingFocusModeUi = false;
 
         RefreshFocusModeTarget();
@@ -223,9 +222,12 @@ public partial class MainWindow
     void FocusModeComboChanged(object sender, SelectionChangedEventArgs e)
     {
         if (initializing || updatingFocusModeUi) return;
-        if (FocusModeCombo.SelectedItem is not FocusModeComboItem item) return;
+        if (((ComboBox)sender).SelectedItem is not FocusModeComboItem item) return;
 
         focusConfinementMode = item.Mode;
+        updatingFocusModeUi = true;
+        FocusModeCombo.SelectedItem = CustomFocusModeCombo.SelectedItem = item;
+        updatingFocusModeUi = false;
         focusModeSession?.SetConfinementMode(focusConfinementMode);
         SaveCurrentSettings();
         RefreshFocusModeUi();
@@ -253,8 +255,14 @@ public partial class MainWindow
     void HandleFocusModeHotkey()
     {
         if (focusModeSession == null) return;
+        if (focusModeSession.CurrentStatus.State is FocusModeState.Locked or FocusModeState.Arming or FocusModeState.Activating)
+        {
+            HandleFocusModeRelease("manual_release");
+            return;
+        }
+        if (ModeTabs.SelectedIndex == 1) return;
         RefreshFocusModeTarget(explicitActivation: true);
-        focusModeSession.Toggle();
+        focusModeSession.Activate();
         RefreshFocusModeUi();
     }
 
@@ -324,20 +332,35 @@ public partial class MainWindow
             displayTransitionActive: displayBusy || displayRestorePending,
             modeTransitionActive: transitionActive);
 
-        // A tab change can select the next idle target, but must not interrupt a session or clear a release reason.
-        var state = focusModeSession.CurrentStatus.State;
-        if (state is FocusModeState.Arming or FocusModeState.Activating or FocusModeState.Locked or FocusModeState.Releasing
-            || (!explicitActivation && state is (FocusModeState.Suspended or FocusModeState.Error)))
+        var status = focusModeSession.CurrentStatus;
+        if (status.State is FocusModeState.Arming or FocusModeState.Activating or FocusModeState.Locked)
+        {
+            // A different Custom Game selection must cancel an armed or active lock without retargeting it.
+            if (ModeTabs.SelectedIndex == 2 && ResolveCurrentInspectorTarget().Hwnd != status.TargetHwnd)
+                ReleaseFocusModeForTransition("IdentityChanged");
+            return;
+        }
+        if (status.State == FocusModeState.Releasing
+            || (!explicitActivation && status.State is (FocusModeState.Suspended or FocusModeState.Error)))
             return;
 
         if (ModeTabs.SelectedIndex == 2)
         {
-            if (CustomWindowCombo.SelectedItem is CustomWindowComboItem item)
-                focusModeSession.SetTarget(new FocusTargetRequest(item.Window.Hwnd, DetectedGameKind.CustomGame, AllowCustomGame: true));
-            else if (activeCustomHwnd != 0)
-                focusModeSession.SetTarget(new FocusTargetRequest(activeCustomHwnd, DetectedGameKind.CustomGame, AllowCustomGame: true));
-            else
+            var item = CustomWindowCombo.SelectedItem as CustomWindowComboItem;
+            nint targetHwnd = item?.Window.Hwnd ?? activeCustomHwnd;
+            if (targetHwnd == 0)
+            {
                 focusModeSession.SetTarget(null);
+                return;
+            }
+
+            string processName = item?.Window.ProcessName ?? windowInspectionService.CaptureSnapshot(targetHwnd).Identity.ProcessName ?? string.Empty;
+            bool isValorant = processName.Contains("VALORANT", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(processName, "RiotClientServices", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(processName, GetValorantProcessName(), StringComparison.OrdinalIgnoreCase);
+            focusModeSession.SetTarget(isValorant
+                ? new FocusTargetRequest(targetHwnd, DetectedGameKind.Valorant)
+                : new FocusTargetRequest(targetHwnd, DetectedGameKind.CustomGame, AllowCustomGame: true));
         }
         else if (ModeTabs.SelectedIndex == 1)
         {
@@ -358,6 +381,17 @@ public partial class MainWindow
     static bool CanActivateFocusMode(FocusModeStatus status) => status.Enabled
         && status.ConfinementMode != FocusConfinementMode.FreeCursor
         && status.State is FocusModeState.Ready or FocusModeState.Suspended;
+
+    void RefreshFocusModeKeycaps()
+    {
+        foreach (var panel in new[] { FocusModeHotkeyPanel, CustomFocusHotkeyPanel })
+        {
+            RenderFrameHoldKeycaps(panel, focusModeBinding, minKeyWidth: 22);
+            string label = Localization.T($"Phím tắt: {focusModeBinding.CanonicalText}", $"Hotkey: {focusModeBinding.CanonicalText}");
+            panel.ToolTip = label;
+            System.Windows.Automation.AutomationProperties.SetName(panel, label);
+        }
+    }
 
     void RefreshFocusModeUi()
     {
@@ -410,8 +444,7 @@ public partial class MainWindow
             FocusModeReasonText.Visibility = Visibility.Collapsed;
         }
 
-        FocusModeCombo.IsEnabled = !isLocked && !isArming && !transitioning;
-        FocusModeHotkeyHint.Text = Localization.T($"Phím tắt: {focusModeBinding.CanonicalText}", $"Hotkey: {focusModeBinding.CanonicalText}");
+        FocusModeCombo.IsEnabled = CustomFocusModeCombo.IsEnabled = !isLocked && !isArming && !transitioning;
 
         if (isLocked)
         {
@@ -438,12 +471,12 @@ public partial class MainWindow
             FocusModeActionButton.Foreground = accent;
         }
 
-        // Custom Game Focus Mode strip
         CustomFocusStatusDot.Fill = FocusModeStatusDot.Fill;
-        CustomFocusStateText.Text = $"· {stateLabel}";
+        CustomFocusStateText.Text = stateLabel;
         CustomFocusStateText.Foreground = FocusModeStatusText.Foreground;
         CustomFocusModeCard.BorderBrush = FocusModeCard.BorderBrush;
-        CustomFocusHint.Text = detail ?? FocusModeHotkeyHint.Text;
+        CustomFocusHint.Text = detail ?? string.Empty;
+        CustomFocusHint.Visibility = FocusModeReasonText.Visibility;
         CustomFocusActionButton.Content = FocusModeActionButton.Content;
         CustomFocusActionButton.IsEnabled = FocusModeActionButton.IsEnabled;
         CustomFocusActionButton.Background = FocusModeActionButton.Background;
