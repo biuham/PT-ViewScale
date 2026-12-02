@@ -1,0 +1,72 @@
+# Changelog
+
+All notable releases of **PT ViewScale** are documented here. For official download packages and SHA-256 checksums, see [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases).
+
+---
+
+## [v1.5.0] — The Precision Update (2026-12-02)
+
+**Obsidian Edition** · *More precision. More control.*
+
+### Added
+- **Focus Mode (Cursor Confinement):** Optional, default-OFF Win32 `ClipCursor` confinement with three modes (`Free Cursor`, `Lock to Game`, `Lock to Monitor`), configurable hotkey (`Ctrl+Alt+F`), manual activation with no auto-relock, external clip conflict detection, and independent `--cursor-watchdog` crash recovery. Supported for Play Together and compatible Custom Game windows.
+- **Game Window Inspector:** Independent read-only Win32 diagnostic window displaying Window Identity (`HWND`, `PID`, process, class, title), Window Mode, Window Geometry (monitor, work area, outer/client rect), Display & DPI, Cursor State, aspect-accurate schematic preview, and per-feature eligibility (`Wide View`, `Mini Mode`, `Frame Hold`, `Smart Snap`, `Display Mode`, `Focus Mode`). Includes Snapshot / Live Monitoring (default OFF), Pick Window, and local TXT/JSON diagnostics export with window title redaction enabled by default.
+
+### Improved
+- Adaptive `1440 × 900 DIP` startup layout with responsive fallback and larger Live Viewport Preview.
+- Unified `Frame Hold | Focus Mode | Mini Mode` card row when working area permits.
+- Custom Game Focus Mode controls sharing the single Focus Mode engine.
+- Dedicated Focus Mode section in **Settings → Shortcuts** and full VI/EN localization.
+
+---
+
+## [v1.4.1] — Smart Snap Enhancement (2026-12-02)
+
+*Your window. Right where you want it.*
+
+### Added
+- **Smart Snap (Mini Mode):** Five predefined positions (`Top Left`, `Top Right`, `Center`, `Bottom Left`, `Bottom Right`), **Last Position** memory, and optional **Magnetic Snap** edge alignment.
+- Live repositioning for active Mini Mode windows with DPI-aware monitor working-area calculations in VI/EN.
+
+---
+
+## [v1.4.0] — The Workspace Update (2026-12-01)
+
+*More control. More freedom.*
+
+### Added
+- **Mini Mode (Play Together):** Resize and pin the real game window (`Small 480×270`, `Medium 640×360`, `Large 960×540`, or custom) with Always on Top, direct mouse/keyboard input when focused, configurable hotkey (`Ctrl+Alt+M`), snapshot restore, and independent watchdog recovery.
+- **Monitor Picker (Valorant):** Automatic or manual display detection, monitor identification overlay, and per-monitor resolution/refresh rate selection.
+
+### Improved
+- Custom Game window selector with application icons and window details.
+- Responsive Settings sidebar and bilingual Shortcuts, Updates, and Diagnostics views.
+
+---
+
+## [v1.3.0] — Obsidian Edition (2026-12-01)
+
+### Added
+- **Frame Hold (Play Together · Steam):** Opt-in, default-OFF single-key local frame hold (default `` ` ``, customizable) for windowed Play Together with a standard title bar, automatic release on focus loss/minimize/close, Emergency Restore (`Ctrl+Alt+R`) integration, and independent `--frame-hold-watchdog`.
+- Adaptive DPI-aware startup sizing with backward-compatible window bounds persistence.
+
+---
+
+## [v1.2.0] — Obsidian Edition (2026-11-29)
+
+### Changed
+- Introduced the **Obsidian Edition** desktop visual identity, refined 3-tab workspace (`Play Together`, `Valorant`, `Custom Game`), Live Viewport Preview (Visual and Technical modes), Personal Presets, tray sync, and bilingual VI/EN localization.
+
+---
+
+## [v1.1.0] (2026-11-27)
+
+### Added
+- Custom Game workspace, rebindable global hotkeys, system tray integration, and sanitized local diagnostics export.
+
+---
+
+## [v1.0.0] (2026-11-27)
+
+### Added
+- Initial public release with Play Together borderless ultrawide viewport (`64:9`, `16:3`, `32:9`, custom), Valorant True Stretched display mode with 15-second rollback and GPU scaling guide, and independent crash-recovery watchdogs.
