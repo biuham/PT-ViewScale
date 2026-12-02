@@ -933,6 +933,33 @@ html[lang="vi"] .hero-horizon .title-serif {
   }
 }
 
+/* Mobile micro-fix: stack Valorant select labels above dropdowns & keep Final CTA metadata single-line */
+@media (max-width: 639px) {
+  #ws-panel-valorant .ws-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  #ws-panel-valorant .ws-fields label {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  #ws-panel-valorant select {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 10px 26px;
+  }
+
+  .final-cta-meta-size {
+    display: none;
+  }
+}
+
 /* Laptop Compactness (1220px - 1440px, e.g. 1366x768) */
 @media (min-width: 1220px) and (max-width: 1440px) {
   .hero-stage {
