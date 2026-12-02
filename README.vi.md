@@ -5,11 +5,7 @@
 <div align="center">
   <img src="docs/assets/readme-banner.svg" alt="PT ViewScale — Your screen. Your rules." width="100%" />
 
-  <br /><br />
-
-  **PT ViewScale** · **Your screen. Your rules.** · 視野を広げる。
-
-  <br />
+  <p><strong>PT ViewScale</strong> · <strong>Your screen. Your rules.</strong> · 視野を広げる。</p>
 
   <p>
     <a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0">

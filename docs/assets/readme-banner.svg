@@ -59,8 +59,8 @@
     </g>
 
     <!-- Moon -->
-    <circle cx="1116" cy="88" r="22" fill="#F4F5F7" opacity="0.92"/>
-    <circle cx="1123" cy="82" r="18" fill="#A4B9D1" opacity="0.16"/>
+    <circle cx="990" cy="100" r="16" fill="#F4F5F7" opacity="0.92"/>
+    <circle cx="995" cy="95" r="13" fill="#A4B9D1" opacity="0.16"/>
 
     <!-- Layered Obsidian Horizon mountains -->
     <path d="M 0 248 L 140 218 L 280 236 L 430 198 L 590 226 L 745 174 L 885 208 L 1020 164 L 1155 198 L 1280 176 L 1280 320 L 0 320 Z" fill="url(#mtn-far)"/>
@@ -72,10 +72,10 @@
 
     <!-- Subtle moon reflection on water -->
     <g fill="#A4B9D1" opacity="0.24">
-      <rect x="1084" y="264" width="64" height="1.5" rx="1"/>
-      <rect x="1093" y="272" width="46" height="1.5" rx="1" opacity="0.8"/>
-      <rect x="1100" y="281" width="32" height="1.2" rx="1" opacity="0.6"/>
-      <rect x="1106" y="290" width="20" height="1.2" rx="1" opacity="0.4"/>
+      <rect x="962" y="264" width="56" height="1.5" rx="1"/>
+      <rect x="970" y="272" width="40" height="1.5" rx="1" opacity="0.8"/>
+      <rect x="976" y="281" width="28" height="1.2" rx="1" opacity="0.6"/>
+      <rect x="982" y="290" width="16" height="1.2" rx="1" opacity="0.4"/>
     </g>
 
     <!-- Viewport geometry schematic frame on right -->
