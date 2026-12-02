@@ -1,131 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="PT ViewScale — Your screen. Your rules.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 410" width="1280" height="410" role="img" aria-label="PT ViewScale v1.5.0 — Your screen. Your rules. Obsidian Edition">
   <defs>
-    <clipPath id="card-clip">
-      <rect x="0.5" y="0.5" width="1279" height="319" rx="16" ry="16"/>
+    <clipPath id="banner-clip">
+      <rect x="0.5" y="0.5" width="1279" height="409" rx="16" ry="16"/>
     </clipPath>
-    <linearGradient id="sky-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <clipPath id="vp-active-clip">
+      <rect x="841" y="216" width="256" height="72" rx="2"/>
+    </clipPath>
+    <linearGradient id="sky-bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0C0E12"/>
-      <stop offset="55%" stop-color="#11151C"/>
-      <stop offset="100%" stop-color="#171E28"/>
+      <stop offset="58%" stop-color="#10151D"/>
+      <stop offset="100%" stop-color="#151C26"/>
     </linearGradient>
-    <radialGradient id="moon-glow" cx="78%" cy="32%" r="36%">
-      <stop offset="0%" stop-color="#A4B9D1" stop-opacity="0.22"/>
-      <stop offset="45%" stop-color="#A4B9D1" stop-opacity="0.07"/>
+    <radialGradient id="moon-halo" cx="1086" cy="72" r="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F5F7" stop-opacity="0.16"/>
+      <stop offset="45%" stop-color="#A4B9D1" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#0C0E12" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="jade-glow" cx="14%" cy="50%" r="34%">
-      <stop offset="0%" stop-color="#7BB7A8" stop-opacity="0.09"/>
-      <stop offset="100%" stop-color="#0C0E12" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="mtn-far" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#202630" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#14171D" stop-opacity="0.98"/>
+    <linearGradient id="ridge-far" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#202A38" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#131922" stop-opacity="0.92"/>
     </linearGradient>
-    <linearGradient id="mtn-near" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#171C24"/>
+    <linearGradient id="ridge-mid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#17202C" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0F141C" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="ridge-near" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121821"/>
       <stop offset="100%" stop-color="#0C0E12"/>
     </linearGradient>
-    <linearGradient id="water-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#131820"/>
-      <stop offset="100%" stop-color="#0C0E12"/>
+    <linearGradient id="vp-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#151F2B"/>
+      <stop offset="100%" stop-color="#1E2C3C"/>
     </linearGradient>
-    <linearGradient id="horizon-line" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#202630" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#A4B9D1" stop-opacity="0.32"/>
-      <stop offset="78%" stop-color="#F4F5F7" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#202630" stop-opacity="0"/>
-    </linearGradient>
-    <pattern id="vp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#A4B9D1" stroke-opacity="0.045" stroke-width="1"/>
+    <pattern id="subtle-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#A4B9D1" stroke-opacity="0.03" stroke-width="1"/>
     </pattern>
   </defs>
 
-  <g clip-path="url(#card-clip)">
-    <!-- Obsidian background -->
-    <rect width="1280" height="320" fill="url(#sky-grad)"/>
-    <rect width="1280" height="320" fill="url(#vp-grid)"/>
-    <rect width="1280" height="320" fill="url(#moon-glow)"/>
-    <rect width="1280" height="320" fill="url(#jade-glow)"/>
+  <g clip-path="url(#banner-clip)">
+    <!-- Sky & subtle atmospheric grid -->
+    <rect width="1280" height="410" fill="url(#sky-bg)"/>
+    <rect width="1280" height="410" fill="url(#subtle-grid)"/>
 
-    <!-- Subtle stars -->
-    <g fill="#F4F5F7" opacity="0.45">
-      <circle cx="690" cy="48" r="1.1"/>
-      <circle cx="764" cy="36" r="0.9"/>
-      <circle cx="842" cy="64" r="1.2"/>
-      <circle cx="912" cy="34" r="0.9"/>
-      <circle cx="1118" cy="52" r="1.1"/>
-      <circle cx="1194" cy="76" r="0.9"/>
-      <circle cx="612" cy="72" r="0.8"/>
-    </g>
+    <!-- Soft moonlight in clear upper-right sky (well above technical panel) -->
+    <rect width="1280" height="410" fill="url(#moon-halo)"/>
+    <circle cx="1086" cy="72" r="24" fill="#E6E5DC"/>
+    <circle cx="1093" cy="66" r="20" fill="#F4F5F7" opacity="0.22"/>
 
-    <!-- Moon -->
-    <circle cx="990" cy="100" r="16" fill="#F4F5F7" opacity="0.92"/>
-    <circle cx="995" cy="95" r="13" fill="#A4B9D1" opacity="0.16"/>
+    <!-- Layered Obsidian Horizon slate-blue mountain waves -->
+    <path d="M 0 286 C 145 246, 280 264, 430 286 C 575 306, 650 236, 795 232 C 940 228, 1085 274, 1280 242 L 1280 410 L 0 410 Z" fill="url(#ridge-far)"/>
+    <path d="M 0 322 C 180 288, 340 318, 520 330 C 690 340, 845 278, 1030 284 C 1140 288, 1220 302, 1280 290 L 1280 410 L 0 410 Z" fill="url(#ridge-mid)"/>
+    <path d="M 0 364 C 240 342, 470 368, 720 356 C 950 346, 1130 358, 1280 348 L 1280 410 L 0 410 Z" fill="url(#ridge-near)"/>
 
-    <!-- Layered Obsidian Horizon mountains -->
-    <path d="M 0 248 L 140 218 L 280 236 L 430 198 L 590 226 L 745 174 L 885 208 L 1020 164 L 1155 198 L 1280 176 L 1280 320 L 0 320 Z" fill="url(#mtn-far)"/>
-    <path d="M 0 264 L 195 234 L 350 256 L 520 224 L 685 248 L 830 202 L 970 238 L 1110 194 L 1280 228 L 1280 320 L 0 320 Z" fill="url(#mtn-near)"/>
+    <!-- LEFT SIDE: Brand & Product Identity -->
+    <g transform="translate(48, 34)">
+      <!-- Release pill -->
+      <rect x="0" y="0" width="322" height="30" rx="15" fill="#14171D" stroke="#283240" stroke-width="1"/>
+      <circle cx="17" cy="15" r="3.6" fill="#7BB7A8"/>
+      <text x="31" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.1" fill="#A4B9D1">v1.5.0 — THE PRECISION UPDATE</text>
 
-    <!-- Calm water horizon band -->
-    <rect x="0" y="256" width="1280" height="64" fill="url(#water-grad)" opacity="0.92"/>
-    <rect x="0" y="256" width="1280" height="1" fill="url(#horizon-line)"/>
-
-    <!-- Subtle moon reflection on water -->
-    <g fill="#A4B9D1" opacity="0.24">
-      <rect x="962" y="264" width="56" height="1.5" rx="1"/>
-      <rect x="970" y="272" width="40" height="1.5" rx="1" opacity="0.8"/>
-      <rect x="976" y="281" width="28" height="1.2" rx="1" opacity="0.6"/>
-      <rect x="982" y="290" width="16" height="1.2" rx="1" opacity="0.4"/>
-    </g>
-
-    <!-- Viewport geometry schematic frame on right -->
-    <g transform="translate(768, 52)">
-      <rect x="0" y="0" width="444" height="216" rx="10" fill="#0C0E12" fill-opacity="0.24" stroke="#A4B9D1" stroke-opacity="0.22" stroke-width="1"/>
-      <!-- Inner ultrawide active viewport frame -->
-      <rect x="26" y="76" width="392" height="82" rx="4" fill="#14171D" fill-opacity="0.34" stroke="#7BB7A8" stroke-opacity="0.65" stroke-width="1.25"/>
-      <!-- Precision corner brackets -->
-      <g stroke="#F4F5F7" stroke-width="2" fill="none" stroke-linecap="round">
-        <path d="M 26 90 L 26 76 L 40 76"/>
-        <path d="M 404 76 L 418 76 L 418 90"/>
-        <path d="M 26 144 L 26 158 L 40 158"/>
-        <path d="M 404 158 L 418 158 L 418 144"/>
-      </g>
-      <!-- Subtle center crosshair -->
-      <line x1="214" y1="117" x2="230" y2="117" stroke="#7BB7A8" stroke-opacity="0.55" stroke-width="1"/>
-      <line x1="222" y1="109" x2="222" y2="125" stroke="#7BB7A8" stroke-opacity="0.55" stroke-width="1"/>
-      <circle cx="222" cy="117" r="2.2" fill="#F4F5F7"/>
-      <!-- Technical labels -->
-      <text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2" fill="#A4B9D1" opacity="0.82">VIEWPORT GEOMETRY · WIN32</text>
-      <text x="428" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#7BB7A8" opacity="0.9">64:9 / 32:9 / 4:3</text>
-      <text x="222" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.1" fill="#A4B9D1" opacity="0.72">BORDERLESS · PIN · DISPLAY · FOCUS · INSPECT</text>
-    </g>
-
-    <!-- Left Brand Lockup -->
-    <g transform="translate(64, 58)">
-      <!-- Brand pill -->
-      <rect x="0" y="0" width="238" height="28" rx="14" fill="#14171D" stroke="#202630" stroke-width="1"/>
-      <circle cx="16" cy="14" r="3.5" fill="#7BB7A8"/>
-      <text x="29" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#A4B9D1">v1.5.0 · OBSIDIAN EDITION</text>
-
-      <!-- Logo mark + Title -->
-      <g transform="translate(0, 48)">
-        <rect x="0" y="2" width="56" height="56" rx="13" fill="#14171D" stroke="#A4B9D1" stroke-opacity="0.45" stroke-width="1.5"/>
-        <path d="M 21 20 L 11 30 L 21 40" fill="none" stroke="#F4F5F7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 35 20 L 45 30 L 35 40" fill="none" stroke="#F4F5F7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="28" cy="30" r="3.2" fill="#7BB7A8"/>
-
-        <text x="74" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-0.8" fill="#F4F5F7">PT ViewScale</text>
+      <!-- Logo mark + Large Product Title -->
+      <g transform="translate(0, 52)">
+        <rect x="0" y="2" width="54" height="54" rx="12" fill="#14171D" stroke="#A4B9D1" stroke-opacity="0.48" stroke-width="1.5"/>
+        <path d="M 20 19 L 10 29 L 20 39" fill="none" stroke="#F4F5F7" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 34 19 L 44 29 L 34 39" fill="none" stroke="#F4F5F7" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="27" cy="29" r="3.1" fill="#7BB7A8"/>
+        <text x="72" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-0.9" fill="#F4F5F7">PT ViewScale</text>
       </g>
 
-      <!-- Slogan + Japanese identity -->
-      <text x="2" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#F4F5F7">Your screen. Your rules.</text>
-      <text x="236" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yu Gothic UI', sans-serif" font-size="17" font-weight="400" fill="#A4B9D1">·  視野を広げる。</text>
+      <!-- Brand slogan: clean bold sans + elegant serif italic -->
+      <text x="2" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-0.4" fill="#F4F5F7">Your screen.</text>
+      <text x="210" y="152" font-family="Georgia, 'Times New Roman', Cambria, serif" font-style="italic" font-size="33" font-weight="400" fill="#A4B9D1">Your rules.</text>
 
-      <!-- Subtitle -->
-      <text x="2" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14.5" fill="#A4B9D1" opacity="0.9">Open-source Windows x64 viewport, window pinning, display control, cursor confinement &amp; diagnostics.</text>
+      <!-- Short product description -->
+      <text x="2" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16.5" font-weight="400" fill="#C9D3DF">Viewport scaling. Window control. Display precision.</text>
+      <text x="2" y="222" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#8E9DB0">Free · Open source · Windows x64</text>
+
+      <!-- Obsidian Edition identity -->
+      <text x="2" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" letter-spacing="2.2" fill="#A4B9D1">OBSIDIAN EDITION</text>
+      <text x="2" y="338" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yu Gothic UI', sans-serif" font-size="13" fill="#8E9DB0">視野を広げる。</text>
+    </g>
+
+    <!-- RIGHT SIDE: Clean Technical Viewport Illustration (clear of moon) -->
+    <g>
+      <rect x="706" y="138" width="526" height="226" rx="12" fill="#0C0E12" fill-opacity="0.62" stroke="#2B3645" stroke-width="1"/>
+
+      <!-- Panel header -->
+      <text x="726" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#A4B9D1">VIEWPORT GEOMETRY</text>
+      <rect x="1152" y="148" width="60" height="22" rx="4" fill="#182230" stroke="#36465B" stroke-width="1"/>
+      <text x="1182" y="163" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#F4F5F7">32:9</text>
+
+      <!-- Exact 16:9 Native Monitor Outline (256 x 144) -->
+      <rect x="841" y="180" width="256" height="144" rx="3" fill="#0E131B" fill-opacity="0.5" stroke="#4D5F76" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+      <!-- Exact 32:9 Active Viewport (256 x 72) with mini Obsidian Horizon scene -->
+      <g clip-path="url(#vp-active-clip)">
+        <rect x="841" y="216" width="256" height="72" fill="url(#vp-sky)"/>
+        <!-- Mini moon -->
+        <circle cx="1062" cy="236" r="8" fill="#E6E5DC"/>
+        <!-- Mini slate mountains -->
+        <path d="M 841 264 C 890 246, 945 268, 995 256 C 1035 246, 1065 254, 1097 248 L 1097 288 L 841 288 Z" fill="#121B26"/>
+        <!-- Minimalist sailboat -->
+        <polygon points="944,282 954,264 954,282" fill="#E6EBF2"/>
+        <polygon points="956,282 956,268 965,282" fill="#A4B9D1"/>
+      </g>
+      <rect x="841" y="216" width="256" height="72" rx="2" fill="none" stroke="#A4B9D1" stroke-opacity="0.78" stroke-width="1.35"/>
+
+      <!-- Bottom technical label -->
+      <text x="969" y="346" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#A4B9D1">2560 × 720 · Native resolution unchanged</text>
     </g>
   </g>
 
-  <!-- Crisp outer border for Light & Dark mode contrast -->
-  <rect x="0.5" y="0.5" width="1279" height="319" rx="16" ry="16" fill="none" stroke="#202630" stroke-width="1.25"/>
+  <!-- Crisp border for GitHub Light & Dark Mode -->
+  <rect x="0.5" y="0.5" width="1279" height="409" rx="16" ry="16" fill="none" stroke="#202630" stroke-width="1.25"/>
 </svg>
