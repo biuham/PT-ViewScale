@@ -1,123 +1,237 @@
-<div align="center">
-  <img src="docs/assets/logo.svg" alt="PT ViewScale Logo" width="88" height="88" />
-  <h1>PT ViewScale</h1>
-  <p><strong>v1.5.0 · Obsidian Edition</strong> — <em>Your screen. Your rules. 視野を広げる。</em></p>
-  <p>
-    Lightweight Windows x64 display &amp; borderless viewport utility for <strong>Play Together</strong>, <strong>Valorant</strong>, and custom games — built strictly on standard Win32 APIs with independent crash-recovery watchdogs.
-  </p>
-  <p>
-    <a href="https://github.com/biuham/PT-ViewScale/releases/latest">
-      <img src="https://img.shields.io/github/v/release/biuham/PT-ViewScale?label=Release&amp;color=0284C7&amp;style=flat-square" alt="Latest Release" />
-    </a>
-    <a href="https://pt-viewscale.vercel.app/">
-      <img src="https://img.shields.io/badge/Website-pt--viewscale.vercel.app-0E1B2B?style=flat-square" alt="Official Website" />
-    </a>
-    <img src="https://img.shields.io/badge/Platform-Windows%20x64-0E1B2B?style=flat-square" alt="Windows x64" />
-    <img src="https://img.shields.io/badge/.NET-10%20Portable-0E1B2B?style=flat-square" alt=".NET 10 Portable" />
-    <img src="https://img.shields.io/badge/UI-VI%20%7C%20EN-0E1B2B?style=flat-square" alt="Bilingual UI" />
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-0E1B2B?style=flat-square" alt="MIT License" />
-    </a>
-  </p>
-  <p>
-    <a href="https://pt-viewscale.vercel.app/"><strong>Website</strong></a>
-    · <a href="https://github.com/biuham/PT-ViewScale/releases/latest"><strong>Download Latest</strong></a>
-    · <a href="#features">Features</a>
-    · <a href="#quick-start">Quick Start</a>
-    · <a href="#safety--transparency">Safety</a>
-    · <a href="#build-from-source">Build</a>
-  </p>
+<div align="right">
+  <strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a>
 </div>
 
-| Play Together — Viewport, Frame Hold & Mini Mode | Valorant — Monitor Picker & True Stretched | Custom Game — Window Selector |
-| :---: | :---: | :---: |
-| ![Play Together viewport, Frame Hold and Mini Mode](web/assets/app-playtogether.png) | ![Valorant Monitor Picker](web/assets/app-valorant.png) | ![Custom Game window selector](web/assets/app-custom.png) |
+<div align="center">
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.0 — Your screen. Your rules. Obsidian Edition" width="100%" />
+
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0"><img src="https://img.shields.io/badge/Release-v1.5.0-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Release v1.5.0" /></a> <img src="https://img.shields.io/badge/Platform-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/UI-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="UI VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="MIT License" /></a></p>
+
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0"><strong>Download v1.5.0</strong></a> · <a href="https://pt-viewscale.vercel.app/">Official Website</a> · <a href="#quick-start">Quick Start</a> · <a href="CHANGELOG.md">Changelog</a></p>
+</div>
 
 ---
 
-## Features
+<p align="center">
+  <strong>PT ViewScale</strong> — Open-source Windows x64 utility for borderless viewport scaling, real-window pinning, temporary display control, manual cursor confinement, and read-only Win32 window diagnostics.
+</p>
 
-| Mode | What it does | Safety & Recovery |
-|---|---|---|
-| **Play Together** | Applies a centered borderless ultrawide viewport without touching desktop resolution (`64:9`, `16:3`, `32:9`, custom `Width × Height`, live preview). Includes **Frame Hold** (opt-in, default OFF) to hold and resume the windowed game frame with a single hotkey (default `` ` ``). | Snapshots original window style, rect, and placement; `--viewport-watchdog` and independent `--frame-hold-watchdog` automatically restore on exit, focus change, or crash. |
-| **Valorant** | Multi-monitor scan, `CDS_TEST`-verified `4:3` / `5:4` / `16:10` modes at highest `Hz`, temporary switch (no registry writes), and built-in **NVIDIA / AMD / Intel** GPU scaling guide. | 15-second confirm countdown with auto-revert, `--display-watchdog` crash rollback, and optional auto-restore on game exit. |
-| **Custom Game** | Lists running windows with automatic Admin/UIPI detection. Supports **Borderless Viewport** or **Display Resolution + Hz** with optional auto-restore on exit. | Strict 3-tab mutual exclusion (one active session at a time) and global emergency restore (`Ctrl+Alt+R`). |
+<details>
+<summary>Table of Contents</summary>
 
-### New in v1.5.0 — The Precision Update
+- [Product Overview](#product-overview)
+- [Application Screenshots](#application-screenshots)
+- [Core Features](#core-features)
+- [What's New in v1.5.0](#whats-new-in-v150)
+- [Feature Compatibility Matrix](#feature-compatibility-matrix)
+- [Download & Installation](#download--installation)
+- [Quick Start](#quick-start)
+- [Keyboard Shortcuts](#keyboard-shortcuts)
+- [Safety, Privacy & Recovery](#safety-privacy--recovery)
+- [Known Limitations](#known-limitations)
+- [Official Website & Interactive Demos](#official-website--interactive-demos)
+- [Build from Source](#build-from-source)
+- [Contributing & Issue Reporting](#contributing--issue-reporting)
+- [License](#license)
 
-*More precision. More control.*
+</details>
 
-- **Focus Mode (Cursor Confinement):** Optional, default-OFF cursor confinement supporting **Free Cursor**, **Lock to Game** (client area), and **Lock to Monitor** with configurable hotkey (`Ctrl+Alt+F`). Supports Play Together and compatible Custom Game windows; never auto-relocks after release, respects external `ClipCursor` confinement, and pairs with an independent `--cursor-watchdog` crash-recovery process plus Emergency Restore (`Ctrl+Alt+R`).
-- **Game Window Inspector:** Read-only Win32 window inspection window from the header showing window identity (HWND/PID/process/class), live schematic geometry preview, Display & DPI, cursor clip state, and per-feature eligibility diagnostics (`Wide View`, `Mini Mode`, `Frame Hold`, `Smart Snap`, `Display Mode`, `Focus Mode`). Supports Snapshot / Live Monitoring (default OFF), Pick Window, and local TXT/JSON diagnostics export with title redaction on by default.
-- **Refined Obsidian Workspace:** Adaptive `1440 × 900 DIP` startup layout with enlarged viewport schematic, unified `Frame Hold | Focus Mode | Mini Mode` card row, full Focus Mode controls in Custom Game, dedicated Focus Mode section in **Settings → Shortcuts**, and full VI/EN localization.
-- **Known Limitations:** Focus Mode does not support Valorant or Exclusive Fullscreen in this release; physical multi-monitor hardware remains unverified; Inspector does not infer FPS or internal render resolution from window geometry.
+---
 
-### New in v1.4.1 — Smart Snap Enhancement
+## Product Overview
 
-*Your window. Right where you want it.*
+**PT ViewScale** (`v1.5.0 — The Precision Update`, *Obsidian Edition*) is a free, open-source, portable Windows x64 utility built strictly on standard Win32 APIs and .NET 10. Every viewport change, display switch, frame hold, and cursor lock is backed by snapshot restoration, an emergency restore hotkey (`Ctrl+Alt+R`), and independent crash-recovery watchdogs.
 
-- **Smart Snap (Mini Mode):** Five predefined window positions (`Top Left`, `Top Right`, `Center`, `Bottom Left`, `Bottom Right`), **Last Position** memory, and optional **Magnetic Snap** for automatic edge alignment.
-- **Live Repositioning & DPI Awareness:** Reposition the active Mini Mode window without restarting Mini Mode, with DPI-aware positioning and monitor working-area support in Vietnamese and English.
-- **Compatibility:** Preserves existing Mini Mode, Frame Hold, Wide View, Valorant, Custom Game, Emergency Restore, and independent watchdog recovery. Physical multi-monitor Smart Snap verification remains unverified.
+> PT ViewScale is an independent third-party open-source project and is not affiliated with or endorsed by HAEGIN, Play Together, Riot Games, or Valorant.
 
-### New in v1.4.0 — The Workspace Update
+---
 
-**More control. More freedom.**
+## Application Screenshots
 
-- **Mini Mode (Play Together):** Resize and pin the original game window, with direct mouse and keyboard interaction when focused. Choose Small, Medium, Large or Custom. Toggle with `Ctrl+Alt+M` (configurable) or restore from the app. Requires a supported windowed mode; restore Wide View before using Mini Mode. An independent watchdog restores the original window if PT ViewScale exits unexpectedly.
-- **Monitor Picker (Valorant):** Detect the game display automatically or choose it manually, identify displays, and select resolution and refresh rate for the selected display. Physical multi-monitor behavior has not been fully verified.
-- **Refined Obsidian workspace:** The Custom Game selector shows application icons and window details. Settings cards adapt to the window width and include bilingual shortcuts, updates and diagnostics.
+Real captures from **PT ViewScale v1.5.0 (Obsidian Edition)** on Windows x64 *(personal window titles redacted)*:
 
-### Frame Hold (introduced in v1.3.0)
+| Play Together — Wide View, Frame Hold, Focus Mode & Mini Mode | Valorant — Monitor Picker & True Stretched |
+| :---: | :---: |
+| ![Play Together Workspace v1.5.0](web/assets/app-playtogether.webp) | ![Valorant Workspace v1.5.0](web/assets/app-valorant.webp) |
+| **Custom Game — Window Selector & Focus Mode** | **Game Window Inspector — Read-Only Win32 Diagnostics** |
+| ![Custom Game Workspace v1.5.0](docs/assets/app-custom.webp) | ![Game Window Inspector v1.5.0](web/assets/app-inspector.webp) |
 
-- **One-Key Frame Hold (Play Together · Steam):** Hold and resume the game window frame with a single configurable hotkey (default `` ` `` — key below `Esc`, customizable in **Settings → Shortcuts**). Disabled by default.
-- **Windowed Mode Only:** Available exclusively when Play Together (Steam) is running in windowed mode with a standard title bar (not fullscreen or borderless). Frame Hold is a local window control and does not pause the game server.
-- **Automatic Release & Emergency Restore:** Automatically releases when switching applications (`Alt+Tab`), minimizing, or closing the game; also integrated with global **Emergency Restore** (`Ctrl+Alt+R`).
-- **Independent Recovery Watchdog:** Dedicated `--frame-hold-watchdog` process ensures clean release even if the UI terminates unexpectedly.
-- **Adaptive Startup Layout:** DPI-aware startup sizing fits the full Obsidian interface cleanly without clipping or scrolling, with backward-compatible window bounds persistence.
+---
 
-### Highlights
+## Core Features
 
-- **Personal Presets & Tray Sync:** Save up to 5 custom presets per tab (`+ Save`) and switch directly from the system tray.
-- **Rebindable Global Hotkeys:** Click the footer shortcuts (`Ctrl+Alt+Z` toggle, `Ctrl+Alt+R` emergency restore) to rebind with conflict detection.
-- **Instant Bilingual UI (`VI | EN`):** Switch Vietnamese / English live from Settings → General across all tabs, dialogs, and tray menus.
-- **Zero-Idle Footprint:** Adaptive timer pauses (`~0% CPU`) while idle in the tray; optional **Start with Windows (`--tray`)**.
-- **Built-in Update Check & Diagnostics:** On-demand GitHub Releases check and 1-click sanitized diagnostic report export.
+- **Wide View (Borderless Viewport):** Centered borderless ultrawide frame (`64:9`, `16:3`, `32:9`, or custom `Width × Height`) without modifying native desktop resolution, with a live visual and technical preview.
+- **Mini Mode:** Resize and pin the real Play Together window (`Small 480×270`, `Medium 640×360`, `Large 960×540`, or custom) with Always on Top and direct mouse/keyboard input when focused.
+- **Smart Snap:** Snap an active Mini Mode window to five screen positions (`Top Left`, `Top Right`, `Center`, `Bottom Left`, `Bottom Right`), remember **Last Position**, and align edges with **Magnetic Snap**.
+- **Frame Hold:** Opt-in, default-OFF local window frame hold for windowed Play Together (Steam) via a single hotkey (default `` ` ``), with automatic release on focus loss or minimize.
+- **Focus Mode (Cursor Confinement):** Opt-in, default-OFF Win32 `ClipCursor` confinement (`Free Cursor`, `Lock to Game`, `Lock to Monitor`) with manual activation, no auto-relock, and external clip conflict detection.
+- **Monitor Picker:** Automatically detect or manually choose the target display in Valorant, identify monitors on-screen, and list `CDS_TEST`-verified modes per display.
+- **True Stretched Display Mode:** Temporary `4:3` / `5:4` / `16:10` mode switching at highest `Hz` (no registry writes), 15-second confirm rollback, and NVIDIA / AMD / Intel GPU scaling guidance.
+- **Custom Game:** Scan running windows with app icons and Admin/UIPI detection; apply a Borderless frame or temporary Display Resolution + Hz, plus Focus Mode on compatible windows.
+- **Game Window Inspector:** Read-only Win32 diagnostics window showing Window Identity (`HWND`, `PID`, process, class), Mode, Geometry, Display & DPI, Cursor State, and per-feature eligibility.
+- **Personal Presets & Customizable Hotkeys:** Save up to 5 presets per workspace tab (synced with the system tray) and rebind all 5 global shortcuts with conflict validation.
+- **Emergency Restore & Independent Watchdogs:** Global `Ctrl+Alt+R` plus dedicated child watchdogs (`--viewport-watchdog`, `--display-watchdog`, `--frame-hold-watchdog`, `--cursor-watchdog`) for crash-safe recovery.
+- **Local Diagnostics & VI / EN Localization:** Export sanitized local TXT/JSON reports (username and title redaction) and switch Vietnamese / English live across all screens and tray menus.
+
+---
+
+## What's New in v1.5.0
+
+**v1.5.0 — The Precision Update** (*Obsidian Edition*) introduces:
+
+- **Focus Mode engine & `--cursor-watchdog`:** Manual Win32 cursor confinement (`Ctrl+Alt+F`) for Play Together and compatible Custom Game windows, with dedicated **Settings → Shortcuts** controls.
+- **Game Window Inspector:** Independent header-launched diagnostics window with aspect-accurate schematic preview, Snapshot / optional Live Monitoring (default OFF), Pick Window, and local TXT/JSON export.
+- **Refined Obsidian Workspace:** Adaptive `1440 × 900 DIP` startup layout, unified `Frame Hold | Focus Mode | Mini Mode` card row, and Custom Game Focus Mode integration.
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.5.0` → `v1.0.0`).
+
+---
+
+## Feature Compatibility Matrix
+
+Verified against `FeatureEligibilityService.cs` in **v1.5.0**:
+
+| Feature | Play Together | Valorant | Custom Game | Notes |
+|---|:---:|:---:|:---:|---|
+| **Wide View (Borderless)** | Supported | — | Supported | Windowed / borderless targets only; keeps native resolution |
+| **Mini Mode** | Supported | — | — | Play Together (Steam) windowed; restore Wide View first |
+| **Smart Snap** | Supported | — | — | Requires active Mini Mode; physical multi-monitor unverified |
+| **Frame Hold** | Supported | — | — | Play Together (Steam) windowed with title bar; OFF by default |
+| **Focus Mode** | Supported | — | Supported | OFF by default; manual lock; unsupported for Valorant in v1.5.0 |
+| **Monitor Picker** | — | Supported | — | Auto-detect or manual selection + Identify overlay |
+| **True Stretched / Display Mode** | — | Supported | Supported | Temporary `CDS_TEST` mode with 15s rollback; GPU scaling required |
+| **Personal Presets** | Supported | Supported | Supported | Up to 5 saved presets per tab |
+| **Emergency Restore & Watchdogs** | Supported | Supported | Supported | Global `Ctrl+Alt+R` + independent recovery watchdogs |
+
+> **About Game Window Inspector:** Game Window Inspector is a **read-only diagnostic tool** launched from the header — it is **not** an independent game workspace and does not modify any game window. It inspects any eligible running Win32 window across Play Together, Valorant, and Custom Game.
+
+---
+
+## Download & Installation
+
+Official v1.5.0 packages from [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0):
+
+| Package | Size | Requirement |
+|---|---:|---|
+| [`PTViewScale-v1.5.0-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale-v1.5.0-win-x64.zip) | 66.5 MiB | **Recommended**, portable self-contained (no runtime install needed) |
+| [`PTViewScale-v1.5.0-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale-v1.5.0-win-x64-net10.zip) | 0.54 MiB | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+
+*(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/SHA256SUMS.txt) are also published on the v1.5.0 release page.)*
+
+**Official links:**
+- Official Website: https://pt-viewscale.vercel.app/
+- Release v1.5.0: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0
+- Latest Release: https://github.com/biuham/PT-ViewScale/releases/latest
+
+### Verify SHA-256 Checksum
+
+Before running the executable, verify that your downloaded archive matches `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\PTViewScale-v1.5.0-win-x64.zip -Algorithm SHA256
+```
+
+Expected SHA-256 for `PTViewScale-v1.5.0-win-x64.zip`:
+
+```text
+30cd6b4e5fa9d9e149c7addb9b493c636541fcb56008318fed55578a19b9cc5f
+```
+
+You can also verify locally in your browser using the **SHA-256 Verifier** on [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). It computes hashes client-side via Web Crypto API — files are never uploaded.
+
+> **Integrity vs. Safety:** A matching SHA-256 checksum confirms the file matches the official GitHub Release artifact and was not altered in transit. It does **not** by itself prove a program is universally safe.
+>
+> **Windows SmartScreen:** Because PT ViewScale is an unsigned open-source build, Windows SmartScreen may show a warning on first launch. Always verify the download source (`github.com/biuham/PT-ViewScale/releases`) and SHA-256 checksum before deciding to run the application.
 
 ---
 
 ## Quick Start
 
-1. From [**Releases**](https://github.com/biuham/PT-ViewScale/releases/latest), download **`PTViewScale-v1.4.0-win-x64.zip`** *(recommended, portable single-file ZIP with `PTViewScale.exe`, `README.md`, and `LICENSE`)* or **`PTViewScale-v1.4.0-win-x64-net10.zip`** *(requires [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0))*.
-2. *(Optional)* Verify the download against `SHA256SUMS.txt`:
-   ```powershell
-   Get-FileHash .\PTViewScale-v1.4.0-win-x64.zip -Algorithm SHA256
-   ```
-3. Extract and run **`PTViewScale.exe`**. The recommended ZIP includes the runtime.
-   > **SmartScreen notice:** Because this open-source release is unsigned, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
-
-### Usage
-
-- **Play Together (Viewport):** Open the game in Windowed mode → pick a preset or enter custom dimensions → click **Enable wide view** (or `Ctrl+Alt+Z`).
-- **Play Together (Frame Hold):** Keep Play Together (Steam) in Windowed mode with a title bar → turn on **Frame Hold** → press `` ` `` (or your custom hotkey) to hold or resume. Press `Ctrl+Alt+R` anytime for Emergency Restore.
-- **Valorant:** Pick monitor, resolution (`4:3` / `5:4`), and highest `Hz` → click **Apply** → confirm within 15 seconds.
-- **Custom Game:** Click **Rescan**, pick a running game window, choose **Borderless** or **Resolution + Hz**, and apply.
+1. Download and extract **`PTViewScale-v1.5.0-win-x64.zip`** into any folder, then launch **`PTViewScale.exe`**.
+2. Choose your workflow:
+   - **Play Together (Wide View):** Launch Play Together in **Windowed** mode → pick a preset (`64:9`, `16:3`, `32:9`) or custom dimensions → click **Enable wide view** (`Ctrl+Alt+Z`).
+   - **Play Together (Mini Mode & Smart Snap):** Restore Wide View if active → choose a Mini Mode size → click **Enable Mini Mode** (`Ctrl+Alt+M`) → open **Position** to snap the window.
+   - **Play Together (Frame Hold):** Keep the game in Windowed mode with a title bar → enable **Frame Hold** → press `` ` `` to hold or resume.
+   - **Valorant (True Stretched):** Select your monitor, pick a `4:3` / `5:4` resolution and highest `Hz`, click **Apply**, and confirm within 15 seconds. Enable Full-screen scaling in your GPU driver using the built-in guide.
+   - **Custom Game:** Click **Rescan**, select a running game window, choose **Borderless frame** or **Display resolution + Hz**, optionally configure **Focus Mode**, and click **Apply**.
+   - **Focus Mode (Play Together / Custom Game):** Enable **Focus Mode**, choose `Lock to Game` or `Lock to Monitor`, focus the target window, and press `Ctrl+Alt+F`.
+   - **Game Window Inspector:** Click **Window Inspector** in the header to inspect window geometry, DPI, cursor state, and feature eligibility without modifying any window.
+3. Press **`Ctrl+Alt+R`** at any time for **Emergency Restore**.
 
 ---
 
-## Safety & Transparency
+## Keyboard Shortcuts
 
-- **Standard Win32 APIs only:** `EnumDisplaySettingsW`, `ChangeDisplaySettingsExW` (`flags = 0`, never `CDS_UPDATEREGISTRY`), `SetWindowPos`, `SetWindowLongPtr`, and `RegisterHotKey`.
-- **Zero game tampering:** No DLL injection, no memory read/write, no game file modification, and no anti-cheat bypass.
-- **Crash-safe recovery:** Separate watchdog child processes automatically restore your window or display if the UI exits unexpectedly.
-- **Diagnostics:** Logs live at `%LOCALAPPDATA%\PTViewScale\logs\ptviewscale.log`. Click **Export diagnostics** (app or tray) for a username-redacted report to attach to a [GitHub Issue](https://github.com/biuham/PT-ViewScale/issues).
-- **Disclaimer:** Users are responsible for complying with each game publisher's Terms of Service.
+Default global shortcuts verified against `ViewportSession.cs`:
+
+| Feature | Default Shortcut |
+|---|---|
+| **Wide View** | `Ctrl + Alt + Z` |
+| **Mini Mode** | `Ctrl + Alt + M` |
+| **Frame Hold** | `` ` `` *(Backtick)* |
+| **Focus Mode** | `Ctrl + Alt + F` |
+| **Emergency Restore** | `Ctrl + Alt + R` |
+
+All five shortcuts can be customized in **Settings → Shortcuts** with conflict validation. Each feature shortcut activates only when the target window satisfies that feature's eligibility conditions (for example, Frame Hold requires windowed Play Together with a title bar; Focus Mode requires a supported foreground window).
+
+---
+
+## Safety, Privacy & Recovery
+
+- **Standard Win32 APIs only:** Uses `EnumDisplaySettingsW`, `ChangeDisplaySettingsExW` (`flags = 0`, never `CDS_UPDATEREGISTRY`), `SetWindowPos`, `SetWindowLongPtr`, `RegisterHotKey`, `ClipCursor`, `GetClipCursor`, `GetWindowInfo`, and `DwmGetWindowAttribute`.
+- **Zero game tampering:** No DLL injection, no game memory reading/writing, no game file modification, and no anti-cheat bypass.
+- **Independent crash-recovery watchdogs:** Dedicated watchdog child processes monitor the main app and restore window geometry, display mode, Frame Hold, or cursor clip if the main process exits unexpectedly.
+- **15-second display rollback:** Temporary display mode switches automatically revert if unconfirmed within 15 seconds.
+- **Safe defaults:** **Focus Mode** and **Frame Hold** are **OFF by default**. Focus Mode requires explicit activation, never auto-relocks after release, and yields to external `ClipCursor` confinement.
+- **Read-only diagnostics & local export:** Game Window Inspector is strictly read-only. Logs (`%LOCALAPPDATA%\PTViewScale\logs\ptviewscale.log`) and exported diagnostics (TXT/JSON, with window title redaction enabled by default) stay strictly local and are never uploaded.
+- **Desktop app telemetry vs. Website analytics:** The **PT ViewScale desktop app** collects **no telemetry** and makes no background network calls (only an optional, user-triggered GitHub Releases update check). The **official website** (`pt-viewscale.vercel.app`) uses privacy-focused **Vercel Web Analytics** for aggregate page-view metrics only.
+- **Responsibility notice:** PT ViewScale does not claim to be "100% anti-cheat safe" or compatible with every game. Users are responsible for complying with each game publisher's Terms of Service.
+
+---
+
+## Known Limitations
+
+- **Windows 10:** Primary verification was performed on Windows 11 x64 (`2560 × 1600`, `150% DPI`). Windows 10 x64 compatibility is expected via standard Win32/.NET 10 APIs but has not been fully verified on Windows 10 hardware.
+- **Physical multi-monitor hardware:** Monitor Picker, Smart Snap, and Focus Mode confinement have not been fully verified on physical multi-monitor hardware in this release cycle.
+- **Valorant Focus Mode:** Focus Mode is **not supported** for Valorant in v1.5.0.
+- **Exclusive Fullscreen vs. Windowed mode:** Borderless viewport, Mini Mode, Frame Hold, and Focus Mode require compatible windowed or borderless modes; Exclusive Fullscreen windows are outside support.
+- **Frame Hold scope:** Frame Hold only holds the local game window frame — it does **not** pause the game server or network state.
+- **Viewport geometry vs. FOV:** Changing window aspect ratio or display resolution does not guarantee a specific field of view (FOV); camera projection depends on each game's engine.
+
+---
+
+## Official Website & Interactive Demos
+
+Visit **[pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/)** (*Obsidian Titanium × Obsidian Horizon*):
+
+![PT ViewScale Official Website — Obsidian Horizon](docs/assets/website-obsidian-horizon.webp)
+
+- **Obsidian Horizon Hero** with interactive **Live Viewport** geometry preview.
+- **Before / After Comparison** slider and **Game Workspace Demos** (Play Together, Valorant, Custom Game).
+- **Interface Showcase** with real v1.5.0 EN/VI desktop captures and **Window Inspector Preview**.
+- **Smart Sticky Navigation**, **Compact Download Panel**, **Client-Side SHA-256 Verifier**, and live **VI / EN** toggle.
+
+> **Important notes:** All browser demos simulate the interface and framing geometry only — they never modify your real display or windows. The Obsidian Horizon website refresh is a web presentation update and is **not** a new desktop application release beyond `v1.5.0`.
+
+<details>
+<summary>Production Website Lighthouse Snapshot (Measured 2026-12-02)</summary>
+
+Measured on `https://pt-viewscale.vercel.app/` across 3 Desktop and 3 Mobile runs at deployment time on **2026-12-02** *(point-in-time snapshot, not live telemetry)*:
+
+| Category | Desktop | Mobile |
+|---|---:|---:|
+| Performance | 99 | 97 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+</details>
 
 ---
 
 ## Build from Source
 
-Requires **Windows 11 x64** *(verified; Windows 10 x64 compatible, untested)* and **.NET 10 SDK (x64)**.
+Requires **Windows 11 x64** *(verified; Windows 10 x64 expected via standard Win32/.NET 10 APIs, not fully verified)* and **.NET 10 SDK (x64)**.
 
 ```powershell
 # Build Release
@@ -128,7 +242,7 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 ```
 
 <details>
-<summary>Automated Verification</summary>
+<summary>Automated Verification Scripts</summary>
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests/poc-readonly-smoke.ps1
@@ -139,6 +253,14 @@ powershell -ExecutionPolicy Bypass -File tests/viewport-admin-close-check.ps1
 ```
 
 </details>
+
+---
+
+## Contributing & Issue Reporting
+
+- **Bug reports & feature requests:** Open a [GitHub Issue](https://github.com/biuham/PT-ViewScale/issues) with your Windows version, display resolution/DPI, and reproduction steps.
+- **Attaching diagnostics:** Use **Export diagnostics** (Settings or system tray) or **Window Inspector → Export Report** (with **Redact window title** enabled) to attach a sanitized local report.
+- **Pull requests:** Fork the repository, create a focused branch, verify your changes, and open a PR against `main`.
 
 ---
 
