@@ -87,9 +87,22 @@ static class Localization
     internal static class Updates
     {
         internal static string CheckButton => T("Kiểm tra cập nhật", "Check for updates");
+        internal static string UpdateNowButton(string version) => T($"Cập nhật ngay (v{version})", $"Update now (v{version})");
+        internal static string UpdatingButton => T("Đang cập nhật...", "Updating...");
         internal static string Checking => T("Đang kiểm tra cập nhật...", "Checking for updates...");
         internal static string UpToDate(string version) => T($"Đã là bản mới nhất (v{version})", $"Up to date (v{version})");
         internal static string Available(string version) => T($"Có bản mới v{version} — bấm để mở trang tải", $"Update available: v{version} — click to download");
+        internal static string AvailableAuto(string version) => T($"Có bản mới v{version} — bấm Cập nhật ngay để tải & cài đè", $"Update available: v{version} — click Update now to install");
+        internal static string FetchingSums => T("Đang lấy mã xác minh SHA-256...", "Fetching SHA-256 checksums...");
+        internal static string Downloading(int pct, double receivedMb, double totalMb) =>
+            T($"Đang tải bản cập nhật... {pct}% ({receivedMb:F1} / {totalMb:F1} MB)", $"Downloading update... {pct}% ({receivedMb:F1} / {totalMb:F1} MB)");
+        internal static string DownloadingUnknown(double receivedMb) =>
+            T($"Đang tải bản cập nhật... ({receivedMb:F1} MB)", $"Downloading update... ({receivedMb:F1} MB)");
+        internal static string Verifying => T("Đang xác minh toàn vẹn SHA-256...", "Verifying SHA-256 integrity...");
+        internal static string Extracting => T("Đang giải nén gói cập nhật...", "Extracting update package...");
+        internal static string Installing => T("Đang cài đè và khởi động lại...", "Installing update and restarting...");
+        internal static string Cancelled => T("Đã hủy cập nhật (cần quyền ghi thư mục).", "Update cancelled (folder write permission required).");
+        internal static string Failed(string reason) => T($"Cập nhật thất bại: {reason}", $"Update failed: {reason}");
         internal static string ConnectionError => T("Không kiểm tra được cập nhật (lỗi kết nối).", "Unable to check for updates (connection error).");
     }
 

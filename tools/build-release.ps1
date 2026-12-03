@@ -1,6 +1,6 @@
 param(
     [string]$Dotnet = 'dotnet',
-    [string]$Version = '1.5.1'
+    [string]$Version = '1.5.2'
 )
 
 $ErrorActionPreference = 'Stop'

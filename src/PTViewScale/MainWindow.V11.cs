@@ -110,7 +110,9 @@ public partial class MainWindow
         CustomMetricTargetLabel.Text = Localization.Obsidian.CustomMetricTarget;
         CustomMetricModeLabel.Text = Localization.Obsidian.CustomMetricMode;
 
-        CheckUpdateButton.Content = Localization.Updates.CheckButton;
+        CheckUpdateButton.Content = pendingUpdate is { UpdateAvailable: true, DownloadUrl: not null, SumsUrl: not null }
+            ? Localization.Updates.UpdateNowButton(pendingUpdate.LatestVersion.TrimStart('v', 'V'))
+            : Localization.Updates.CheckButton;
         AutomationProperties.SetName(ExportDiagnosticsButton, Localization.Diagnostics.ExportButton);
 
         RenderPtProfiles();
@@ -963,12 +965,22 @@ public partial class MainWindow
 
     // --- Updates & Diagnostics ---
 
-    void CheckUpdateClick(object sender, RoutedEventArgs e) => _ = CheckForUpdatesAsync(fromTray: false);
+    void CheckUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (updateInProgress) return;
+        if (pendingUpdate is { UpdateAvailable: true, DownloadUrl: not null, SumsUrl: not null })
+            _ = InstallPendingUpdateAsync(pendingUpdate);
+        else
+            _ = CheckForUpdatesAsync(fromTray: false);
+    }
 
     async Task CheckForUpdatesAsync(bool fromTray)
     {
+        if (updateInProgress) return;
         CheckUpdateButton.IsEnabled = false;
         pendingReleaseUrl = null;
+        pendingUpdate = null;
+        CheckUpdateButton.Content = Localization.Updates.CheckButton;
         ShowUtilityStatus(Localization.Updates.Checking, isLink: false);
         var result = await UpdateService.CheckForUpdatesAsync(AppLogger.AppVersion);
         CheckUpdateButton.IsEnabled = true;
@@ -982,14 +994,93 @@ public partial class MainWindow
         if (result.UpdateAvailable)
         {
             pendingReleaseUrl = result.ReleaseUrl;
-            string msg = Localization.Updates.Available(result.LatestVersion.TrimStart('v', 'V'));
+            pendingUpdate = result;
+            ViewChangelogButton.Tag = result.ReleaseUrl;
+            string ver = result.LatestVersion.TrimStart('v', 'V');
+            bool canAutoInstall = !string.IsNullOrWhiteSpace(result.DownloadUrl) && !string.IsNullOrWhiteSpace(result.SumsUrl);
+            string msg = canAutoInstall ? Localization.Updates.AvailableAuto(ver) : Localization.Updates.Available(ver);
+            if (canAutoInstall)
+            {
+                CheckUpdateButton.Content = Localization.Updates.UpdateNowButton(ver);
+                CheckUpdateButton.Background = Brush("#14332E");
+                CheckUpdateButton.BorderBrush = Brush("#5EEAD4");
+            }
             ShowUtilityStatus(msg, isLink: true);
             if (fromTray && !IsVisible)
                 trayIcon.ShowBalloonTip(4000, "PT ViewScale", msg, Forms.ToolTipIcon.Info);
         }
         else
         {
+            CheckUpdateButton.Background = Brush("#1F2D3D");
+            CheckUpdateButton.BorderBrush = Brush("#7594B7");
             ShowUtilityStatus(Localization.Updates.UpToDate(result.CurrentVersion), isLink: false);
+        }
+    }
+
+    async Task InstallPendingUpdateAsync(UpdateCheckResult update)
+    {
+        updateInProgress = true;
+        CheckUpdateButton.IsEnabled = false;
+        CheckUpdateButton.Content = Localization.Updates.UpdatingButton;
+        ShowUtilityStatus(Localization.Updates.FetchingSums, isLink: false);
+
+        try
+        {
+            var progress = new Progress<UpdateDownloadProgress>(p =>
+            {
+                double rxMb = p.BytesReceived / (1024.0 * 1024.0);
+                if (p.TotalBytes is > 0)
+                {
+                    double totalMb = p.TotalBytes.Value / (1024.0 * 1024.0);
+                    int pct = (int)Math.Clamp(p.BytesReceived * 100L / p.TotalBytes.Value, 0, 100);
+                    ShowUtilityStatus(Localization.Updates.Downloading(pct, rxMb, totalMb), isLink: false);
+                }
+                else
+                {
+                    ShowUtilityStatus(Localization.Updates.DownloadingUnknown(rxMb), isLink: false);
+                }
+            });
+
+            string stagedExe = await UpdateService.DownloadAndStageUpdateAsync(
+                update,
+                progress,
+                stage => Dispatcher.BeginInvoke(() =>
+                {
+                    string text = stage switch
+                    {
+                        "sums" => Localization.Updates.FetchingSums,
+                        "verify" => Localization.Updates.Verifying,
+                        "extract" => Localization.Updates.Extracting,
+                        _ => UtilityStatusText.Text
+                    };
+                    ShowUtilityStatus(text, isLink: false);
+                }));
+
+            ShowUtilityStatus(Localization.Updates.Installing, isLink: false);
+            if (!UpdateService.LaunchUpdateInstaller(stagedExe))
+            {
+                ShowUtilityStatus(Localization.Updates.Cancelled, isLink: false);
+                ShowToast(Localization.Updates.Cancelled);
+                return;
+            }
+
+            // Cleanly restore active sessions, release single-instance mutex, and exit so helper overwrites & relaunches.
+            forceExit = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Auto-update failed", ex);
+            ShowUtilityStatus(Localization.Updates.Failed(ex.Message), isLink: true);
+            ShowToast(Localization.T("Cập nhật thất bại", "Update failed"));
+        }
+        finally
+        {
+            updateInProgress = false;
+            CheckUpdateButton.IsEnabled = true;
+            CheckUpdateButton.Content = pendingUpdate is { UpdateAvailable: true, DownloadUrl: not null, SumsUrl: not null }
+                ? Localization.Updates.UpdateNowButton(pendingUpdate.LatestVersion.TrimStart('v', 'V'))
+                : Localization.Updates.CheckButton;
         }
     }
 

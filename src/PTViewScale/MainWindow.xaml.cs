@@ -108,6 +108,8 @@ public partial class MainWindow : Window
     }
     int settingsSectionIndex;
     string? savedCustomProcessName, activeCustomProcessName, appliedCustomLabel, customError, customNotice, customNoticeTitle, pendingReleaseUrl;
+    UpdateCheckResult? pendingUpdate;
+    bool updateInProgress;
     nint activeCustomHwnd;
     int customProcessExitedTicks;
 
@@ -136,8 +138,11 @@ public partial class MainWindow : Window
         if (args is [FrameHoldSession.VerifyArgument, ..]) return FrameHoldSession.RunVerify(args[1..]);
         if (args is [MiniMode.MiniModeSession.WatchdogArgument]) return MiniMode.MiniModeSession.RunWatchdog();
         if (args is [FocusMode.CursorRecoveryWatchdog.WatchdogArgument]) return FocusMode.CursorRecoveryWatchdog.RunWatchdog();
+        if (args is [UpdateService.ApplyArgument, ..]) return UpdateService.RunApplyUpdate(args[1..]);
+        if (args is ["--update-self-check"]) return UpdateService.RunSelfCheck();
         if (args is ["--v14-self-check"]) return RunV14SelfCheck();
         if (args is ["--v15-self-check"]) return RunV15SelfCheck();
+        UpdateService.ScheduleCleanupIfRequested(args);
         if (args is ["--preview-confirm"])
         {
             var previewApp = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
