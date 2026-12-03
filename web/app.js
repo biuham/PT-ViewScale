@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.5.1",
-    file: "PTViewScale-v1.5.1-win-x64.zip",
-    sizeBytes: 76168827,
+    version: "v1.5.2",
+    file: "PTViewScale-v1.5.2-win-x64.zip",
+    sizeBytes: 76196094,
     date: "2026-12-03",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale-v1.5.1-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/SHA256SUMS.txt",
-    sha256: "f246bfc09e47bca3b98a5e42f09dc707b9c9cbe3b3c0b0241871089f7518e211"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/SHA256SUMS.txt",
+    sha256: "b0fd0ce2bdf618f6feee8f70eaac6727d4422d34011c5fc6259d8aac712ca74c"
   };
 
   const I18N = {
@@ -38,7 +38,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "v1.5.1 — TỐI ƯU KHỞI ĐỘNG & HIỆU NĂNG",
+      "hero.badge": "v1.5.2 — TỰ CẬP NHẬT & TỐI ƯU HIỆU NĂNG",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -212,7 +212,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "v1.5.1 — STARTUP & PERFORMANCE UPDATE",
+      "hero.badge": "v1.5.2 — AUTO-UPDATE & PERFORMANCE",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",

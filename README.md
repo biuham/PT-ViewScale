@@ -3,11 +3,11 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.1 — Your screen. Your rules. Obsidian Edition" width="100%" />
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.2 — Your screen. Your rules. Obsidian Edition" width="100%" />
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1"><img src="https://img.shields.io/badge/Release-v1.5.1-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Release v1.5.1" /></a> <img src="https://img.shields.io/badge/Platform-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/UI-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="UI VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="MIT License" /></a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2"><img src="https://img.shields.io/badge/Release-v1.5.2-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Release v1.5.2" /></a> <img src="https://img.shields.io/badge/Platform-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/UI-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="UI VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="MIT License" /></a></p>
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1"><strong>Download v1.5.1</strong></a> · <a href="https://pt-viewscale.vercel.app/">Official Website</a> · <a href="#quick-start">Quick Start</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2"><strong>Download v1.5.2</strong></a> · <a href="https://pt-viewscale.vercel.app/">Official Website</a> · <a href="#quick-start">Quick Start</a> · <a href="CHANGELOG.md">Changelog</a></p>
 </div>
 
 ---
@@ -22,7 +22,7 @@
 - [Product Overview](#product-overview)
 - [Application Screenshots](#application-screenshots)
 - [Core Features](#core-features)
-- [What's New in v1.5.1](#whats-new-in-v151)
+- [What's New in v1.5.2](#whats-new-in-v152)
 - [Feature Compatibility Matrix](#feature-compatibility-matrix)
 - [Download & Installation](#download--installation)
 - [Quick Start](#quick-start)
@@ -75,15 +75,16 @@ Real captures from **PT ViewScale v1.5.0 (Obsidian Edition)** on Windows x64 *(p
 
 ---
 
-## What's New in v1.5.1
+## What's New in v1.5.2
 
-**v1.5.1 — Startup & Idle Performance Update** (*Obsidian Edition*) builds on `v1.5.0 — The Precision Update` with:
+**v1.5.2 — One-Click Auto-Update & Performance** (*Obsidian Edition*) builds on `v1.5.0 — The Precision Update` with:
 
+- **One-click SHA-256 verified auto-update:** **Check for updates** switches to **Update now** when a newer release exists — downloads the matching package with live progress, verifies `SHA256SUMS.txt`, safely overwrites `PTViewScale.exe`, and relaunches automatically.
 - **Faster launch (~5× faster startup):** Enabled ReadyToRun (`PublishReadyToRun=true`) on the portable self-contained `win-x64` package to precompile x64 native code and cut startup CPU spikes.
 - **Lazy tab & diagnostics scanning:** Deferred GPU detection, display mode enumeration, and running-window/icon enumeration until you switch to **Valorant**, **Custom Game**, or **Settings → Diagnostics**.
 - **Lighter idle polling:** Added a Win32 `FindWindowExW("UnityWndClass")` fast path so idle Play Together detection skips OS-wide process snapshots when the game is not open.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.5.1` → `v1.0.0`).
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.5.2` → `v1.0.0`).
 
 ---
 
@@ -109,18 +110,18 @@ Verified against `FeatureEligibilityService.cs` in **v1.5.0**:
 
 ## Download & Installation
 
-Official v1.5.1 packages from [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1):
+Official v1.5.2 packages from [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2):
 
 | Package | Size | Requirement |
 |---|---:|---|
-| [`PTViewScale-v1.5.1-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale-v1.5.1-win-x64.zip) | 72.6 MiB | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
-| [`PTViewScale-v1.5.1-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale-v1.5.1-win-x64-net10.zip) | 0.54 MiB | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.5.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64.zip) | 72.7 MiB | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
+| [`PTViewScale-v1.5.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64-net10.zip) | 0.55 MiB | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-*(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/SHA256SUMS.txt) are also published on the v1.5.1 release page.)*
+*(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/SHA256SUMS.txt) are also published on the v1.5.2 release page.)*
 
 **Official links:**
 - Official Website: https://pt-viewscale.vercel.app/
-- Release v1.5.1: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1
+- Release v1.5.2: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2
 - Latest Release: https://github.com/biuham/PT-ViewScale/releases/latest
 
 ### Verify SHA-256 Checksum
@@ -128,13 +129,13 @@ Official v1.5.1 packages from [GitHub Releases](https://github.com/biuham/PT-Vie
 Before running the executable, verify that your downloaded archive matches `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\PTViewScale-v1.5.1-win-x64.zip -Algorithm SHA256
+Get-FileHash .\PTViewScale-v1.5.2-win-x64.zip -Algorithm SHA256
 ```
 
-Expected SHA-256 for `PTViewScale-v1.5.1-win-x64.zip`:
+Expected SHA-256 for `PTViewScale-v1.5.2-win-x64.zip`:
 
 ```text
-f246bfc09e47bca3b98a5e42f09dc707b9c9cbe3b3c0b0241871089f7518e211
+b0fd0ce2bdf618f6feee8f70eaac6727d4422d34011c5fc6259d8aac712ca74c
 ```
 
 You can also verify locally in your browser using the **SHA-256 Verifier** on [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). It computes hashes client-side via Web Crypto API — files are never uploaded.
@@ -147,7 +148,7 @@ You can also verify locally in your browser using the **SHA-256 Verifier** on [p
 
 ## Quick Start
 
-1. Download and extract **`PTViewScale-v1.5.1-win-x64.zip`** into any folder, then launch **`PTViewScale.exe`**.
+1. Download and extract **`PTViewScale-v1.5.2-win-x64.zip`** into any folder, then launch **`PTViewScale.exe`**.
 2. Choose your workflow:
    - **Play Together (Wide View):** Launch Play Together in **Windowed** mode → pick a preset (`64:9`, `16:3`, `32:9`) or custom dimensions → click **Enable wide view** (`Ctrl+Alt+Z`).
    - **Play Together (Mini Mode & Smart Snap):** Restore Wide View if active → choose a Mini Mode size → click **Enable Mini Mode** (`Ctrl+Alt+M`) → open **Position** to snap the window.

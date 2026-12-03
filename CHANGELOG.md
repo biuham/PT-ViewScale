@@ -4,6 +4,15 @@ All notable releases of **PT ViewScale** are documented here. For official downl
 
 ---
 
+## [v1.5.2] — One-Click Auto-Update (2026-12-03)
+
+**Obsidian Edition** · *Check, verify, overwrite, relaunch.*
+
+### Added
+- **In-app one-click auto-update & overwrite:** Clicking **Check for updates** checks GitHub Releases and, when a newer version is available, switches the button to **Update now (vX.Y.Z)**. Clicking it downloads the matching release package (`win-x64` or `win-x64-net10`) with live progress, verifies its SHA-256 checksum against `SHA256SUMS.txt`, safely backs up and overwrites the running `PTViewScale.exe` via `--apply-update` (with UAC fallback if installed in a protected folder), cleans up temporary files, and relaunches the updated build automatically.
+
+---
+
 ## [v1.5.1] — Startup & Idle Performance Update (2026-12-03)
 
 **Obsidian Edition** · *Faster launch. Lighter idle.*
