@@ -1,6 +1,6 @@
 param(
     [string]$Dotnet = 'dotnet',
-    [string]$Version = '1.5.0'
+    [string]$Version = '1.5.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -204,6 +204,9 @@ function Publish-Target([string]$OutDir, [bool]$SingleFile, [bool]$SelfContained
         '-o', $OutDir,
         '--nologo'
     )
+    if ($SelfContained) {
+        $args += @('-p:PublishReadyToRun=true')
+    }
     if (!$SelfContained) {
         $args += @('-p:ValidateExecutableReferencesMatchSelfContained=false')
     }

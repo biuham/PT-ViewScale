@@ -24,7 +24,26 @@ public partial class MainWindow
         RenderPtProfiles();
         RenderValProfiles();
         UpdateCustomModeButtons();
-        ScanCustomWindows(applySavedSelection: true);
+    }
+
+    void UpdateGpuUi()
+    {
+        ValGpuNameText.Text = Localization.GpuScaling.DetectedGpu(gpuInfo.AdapterName);
+        ValGpuGuideText.Text = gpuInfo.Vendor switch
+        {
+            GpuVendor.Nvidia => Localization.GpuScaling.NvidiaGuide,
+            GpuVendor.Amd => Localization.GpuScaling.AmdGuide,
+            GpuVendor.Intel => Localization.GpuScaling.IntelGuide,
+            _ => Localization.GpuScaling.UnknownGuide
+        };
+        OpenGpuPanelButton.Visibility = gpuInfo.CanOpenControlPanel ? Visibility.Visible : Visibility.Collapsed;
+        OpenGpuPanelButton.Content = gpuInfo.Vendor switch
+        {
+            GpuVendor.Nvidia => Localization.GpuScaling.OpenNamedPanel("NVIDIA Control Panel"),
+            GpuVendor.Amd => Localization.GpuScaling.OpenNamedPanel("AMD Software"),
+            GpuVendor.Intel => Localization.GpuScaling.OpenNamedPanel("Intel Graphics"),
+            _ => Localization.GpuScaling.OpenPanelButton
+        };
     }
 
     void ApplyLanguageV11()
@@ -54,22 +73,7 @@ public partial class MainWindow
         AutomationProperties.SetName(PtProfileNameInput, Localization.Profiles.NamePrompt);
         AutomationProperties.SetName(ValProfileNameInput, Localization.Profiles.NamePrompt);
 
-        ValGpuNameText.Text = Localization.GpuScaling.DetectedGpu(gpuInfo.AdapterName);
-        ValGpuGuideText.Text = gpuInfo.Vendor switch
-        {
-            GpuVendor.Nvidia => Localization.GpuScaling.NvidiaGuide,
-            GpuVendor.Amd => Localization.GpuScaling.AmdGuide,
-            GpuVendor.Intel => Localization.GpuScaling.IntelGuide,
-            _ => Localization.GpuScaling.UnknownGuide
-        };
-        OpenGpuPanelButton.Visibility = gpuInfo.CanOpenControlPanel ? Visibility.Visible : Visibility.Collapsed;
-        OpenGpuPanelButton.Content = gpuInfo.Vendor switch
-        {
-            GpuVendor.Nvidia => Localization.GpuScaling.OpenNamedPanel("NVIDIA Control Panel"),
-            GpuVendor.Amd => Localization.GpuScaling.OpenNamedPanel("AMD Software"),
-            GpuVendor.Intel => Localization.GpuScaling.OpenNamedPanel("Intel Graphics"),
-            _ => Localization.GpuScaling.OpenPanelButton
-        };
+        UpdateGpuUi();
 
         CustomWindowHeader.Text = customWindows.Count > 0
             ? Localization.T($"CỬA SỔ ĐANG CHẠY ({customWindows.Count})", $"RUNNING WINDOWS ({customWindows.Count})")

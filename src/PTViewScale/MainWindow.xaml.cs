@@ -203,7 +203,6 @@ public partial class MainWindow : Window
         CustomWidthInput.Text = saved.CustomWidth.ToString();
         CustomHeightInput.Text = saved.CustomHeight.ToString();
         CustomAutoRestoreOnExit.IsChecked = saved.CustomAutoRestoreOnExit ?? true;
-        gpuInfo = GpuDiagnostics.DetectPrimaryGpu();
         initializing = false;
         ApplyPresetLabels(ptMonitorW, ptMonitorH);
 
@@ -331,8 +330,29 @@ public partial class MainWindow : Window
         AppLogger.Info($"Started PT ViewScale v{AppLogger.AppVersion} (lang={Localization.CurrentLanguage}, toggle={toggleBinding.CanonicalText}, restore={restoreBinding.CanonicalText}, startInTray={startInTray})");
         if (!canRestore) AppLogger.Warn($"RegisterHotKey failed for restore shortcut {restoreBinding.CanonicalText}");
         if (!canToggle) AppLogger.Warn($"RegisterHotKey failed for toggle shortcut {toggleBinding.CanonicalText}");
-        ScanDisplay(applySavedSelection: true);
         Refresh(pollTargetWindow: !startInTray);
+    }
+
+    bool gpuDetected;
+    bool customWindowsScanned;
+
+    void EnsureDisplayAndGpuScanned()
+    {
+        if (!gpuDetected)
+        {
+            gpuDetected = true;
+            gpuInfo = GpuDiagnostics.DetectPrimaryGpu();
+            UpdateGpuUi();
+        }
+        if (lastScan == null)
+            ScanDisplay(applySavedSelection: true);
+    }
+
+    void EnsureCustomWindowsScanned()
+    {
+        if (customWindowsScanned) return;
+        customWindowsScanned = true;
+        ScanCustomWindows(applySavedSelection: true);
     }
 
     void LanguageToggleClick(object sender, RoutedEventArgs e)
@@ -401,7 +421,11 @@ public partial class MainWindow : Window
             navButtons[i].Background = active ? SegActiveBg : Brushes.Transparent;
             navButtons[i].BorderBrush = active ? SegActiveBorder : Brushes.Transparent;
         }
-        if (settingsSectionIndex == 3) RefreshDiagnosticsOverview();
+        if (settingsSectionIndex == 3)
+        {
+            EnsureDisplayAndGpuScanned();
+            RefreshDiagnosticsOverview();
+        }
         FadeIn(sections[settingsSectionIndex]);
         UtilityStatusButton.Visibility = settingsSectionIndex == 2 && !string.IsNullOrEmpty(UtilityStatusText.Text)
             ? Visibility.Visible
@@ -872,6 +896,12 @@ public partial class MainWindow : Window
     {
         if (initializing || !IsLoaded || !ReferenceEquals(e.Source, ModeTabs)) return;
         ReleaseFocusModeForTransition("ModeTransitionActive");
+        if (ModeTabs.SelectedIndex == 1) EnsureDisplayAndGpuScanned();
+        else if (ModeTabs.SelectedIndex == 2)
+        {
+            EnsureDisplayAndGpuScanned();
+            EnsureCustomWindowsScanned();
+        }
         if (ModeTabs.SelectedContent is UIElement content) FadeIn(content);
         RefreshFocusModeTarget();
         Refresh();

@@ -409,6 +409,9 @@ static class ViewportSession
         : string.Equals(mode, "borderless", StringComparison.OrdinalIgnoreCase) ? "borderless"
         : null;
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern nint FindWindowExW(nint parent, nint childAfter, string? className, string? windowName);
+
     internal static (nint Hwnd, uint Pid) FindTarget() => FindTargetWindow(TargetProcess);
 
     internal static (nint Hwnd, uint Pid) FindTargetWindow(string processName = TargetProcess, nint preferredHwnd = 0)
@@ -417,6 +420,8 @@ static class ViewportSession
         if (cleanName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             cleanName = cleanName[..^4];
         bool isDefaultPlayTogether = string.Equals(cleanName, TargetProcess, StringComparison.OrdinalIgnoreCase);
+        if (isDefaultPlayTogether && FindWindowExW(0, 0, TargetClass, null) == 0)
+            return (0, 0);
 
         var matches = new List<(nint Hwnd, uint Pid, long Area)>();
         var processes = Process.GetProcessesByName(cleanName);
