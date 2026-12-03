@@ -4,6 +4,17 @@ All notable releases of **PT ViewScale** are documented here. For official downl
 
 ---
 
+## [v1.5.1] — Startup & Idle Performance Update (2026-12-03)
+
+**Obsidian Edition** · *Faster launch. Lighter idle.*
+
+### Improved
+- **ReadyToRun (R2R) self-contained builds:** Enabled `PublishReadyToRun=true` for the portable `win-x64` package so .NET precompiles x64 native code ahead of time, reducing startup CPU spikes and cutting average launch time from ~2.5s to ~0.5s.
+- **Lazy tab & diagnostics scanning:** Deferred GPU detection, display mode enumeration, and running-window/icon enumeration off the startup path until the user switches to **Valorant**, **Custom Game**, or **Settings → Diagnostics**.
+- **Low-overhead Play Together idle detection:** Added a Win32 `FindWindowExW("UnityWndClass")` fast path in `ViewportSession.FindTargetWindow` so idle polling avoids full OS process-table snapshots when Play Together is not open.
+
+---
+
 ## [v1.5.0] — The Precision Update (2026-12-02)
 
 **Obsidian Edition** · *More precision. More control.*

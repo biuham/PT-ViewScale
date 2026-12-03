@@ -3,11 +3,11 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.0 — Your screen. Your rules. Obsidian Edition" width="100%" />
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.1 — Your screen. Your rules. Obsidian Edition" width="100%" />
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0"><img src="https://img.shields.io/badge/Phiên%20bản-v1.5.0-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.5.0" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1"><img src="https://img.shields.io/badge/Phiên%20bản-v1.5.1-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.5.1" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0"><strong>Tải v1.5.0</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1"><strong>Tải v1.5.1</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
 </div>
 
 ---
@@ -22,7 +22,7 @@
 - [Tổng quan sản phẩm](#tổng-quan-sản-phẩm)
 - [Ảnh chụp giao diện thực tế](#ảnh-chụp-giao-diện-thực-tế)
 - [Tính năng cốt lõi](#tính-năng-cốt-lõi)
-- [Có gì mới trong v1.5.0](#có-gì-mới-trong-v150)
+- [Có gì mới trong v1.5.1](#có-gì-mới-trong-v151)
 - [Ma trận tương thích](#ma-trận-tương-thích)
 - [Tải xuống & Cài đặt](#tải-xuống--cài-đặt)
 - [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
@@ -75,15 +75,15 @@
 
 ---
 
-## Có gì mới trong v1.5.0
+## Có gì mới trong v1.5.1
 
-**v1.5.0 — The Precision Update** (*Obsidian Edition*) bổ sung:
+**v1.5.1 — Bản cập nhật tối ưu khởi động & hiệu năng** (*Obsidian Edition*) kế thừa `v1.5.0 — The Precision Update` và tối ưu:
 
-- **Động cơ Chế độ tập trung & `--cursor-watchdog`:** Giới hạn con trỏ Win32 thủ công (`Ctrl+Alt+F`) cho Play Together và cửa sổ Game khác tương thích, kèm mục riêng trong **Cài đặt → Phím tắt**.
-- **Phân tích cửa sổ (Game Window Inspector):** Cửa sổ chẩn đoán độc lập mở từ thanh tiêu đề với sơ đồ hình học đúng tỉ lệ, Chụp nhanh / Theo dõi trực tiếp tùy chọn (mặc định TẮT), nút Chọn cửa sổ và xuất báo cáo TXT/JSON cục bộ.
-- **Hoàn thiện không gian Obsidian:** Bố cục khởi động thích ứng `1440 × 900 DIP`, hàng thẻ `Giữ khung hình | Chế độ tập trung | Chế độ thu nhỏ` thẳng hàng và tích hợp Chế độ tập trung cho Game khác.
+- **Khởi động nhanh hơn ~5×:** Bật ReadyToRun (`PublishReadyToRun=true`) cho gói portable `win-x64` để biên dịch sẵn mã máy x64, giảm hẳn đột biến CPU khi mở ứng dụng.
+- **Quét lười đúng tab:** Hoãn quét GPU, chế độ màn hình và danh sách cửa sổ/icon cho tới khi bạn chuyển sang tab **Valorant**, **Game khác** hoặc **Cài đặt → Chẩn đoán**.
+- **Nhẹ CPU khi chạy nền:** Bổ sung lối tắt Win32 `FindWindowExW("UnityWndClass")` để không quét toàn bộ tiến trình hệ thống khi Play Together chưa mở.
 
-Xem toàn bộ lịch sử phiên bản (`v1.5.0` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
+Xem toàn bộ lịch sử phiên bản (`v1.5.1` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -109,18 +109,18 @@ Xem toàn bộ lịch sử phiên bản (`v1.5.0` → `v1.0.0`) tại [CHANGELOG
 
 ## Tải xuống & Cài đặt
 
-Các gói chính thức v1.5.0 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0):
+Các gói chính thức v1.5.1 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1):
 
 | Gói tải xuống | Dung lượng | Yêu cầu |
 |---|---:|---|
-| [`PTViewScale-v1.5.0-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale-v1.5.0-win-x64.zip) | 66.5 MiB | **Khuyên dùng**, bản portable đầy đủ (không cần cài runtime) |
-| [`PTViewScale-v1.5.0-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale-v1.5.0-win-x64-net10.zip) | 0.54 MiB | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.5.1-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale-v1.5.1-win-x64.zip) | 72.6 MiB | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
+| [`PTViewScale-v1.5.1-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale-v1.5.1-win-x64-net10.zip) | 0.54 MiB | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-*(Trang phát hành v1.5.0 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.0/SHA256SUMS.txt).)*
+*(Trang phát hành v1.5.1 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.1/SHA256SUMS.txt).)*
 
 **Liên kết chính thức:**
 - Website chính thức: https://pt-viewscale.vercel.app/
-- Bản phát hành v1.5.0: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.0
+- Bản phát hành v1.5.1: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.1
 - Bản phát hành mới nhất: https://github.com/biuham/PT-ViewScale/releases/latest
 
 ### Kiểm tra mã băm SHA-256
@@ -128,13 +128,13 @@ Các gói chính thức v1.5.0 trên [GitHub Releases](https://github.com/biuham
 Trước khi chạy tệp thực thi, hãy kiểm tra tệp ZIP đã tải có khớp với mã băm trong `SHA256SUMS.txt` hay không:
 
 ```powershell
-Get-FileHash .\PTViewScale-v1.5.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\PTViewScale-v1.5.1-win-x64.zip -Algorithm SHA256
 ```
 
-Mã SHA-256 chính thức của `PTViewScale-v1.5.0-win-x64.zip`:
+Mã SHA-256 chính thức của `PTViewScale-v1.5.1-win-x64.zip`:
 
 ```text
-30cd6b4e5fa9d9e149c7addb9b493c636541fcb56008318fed55578a19b9cc5f
+f246bfc09e47bca3b98a5e42f09dc707b9c9cbe3b3c0b0241871089f7518e211
 ```
 
 Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công cụ **Xác minh SHA-256** tại [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). Công cụ tính toán hoàn toàn phía máy khách qua Web Crypto API — tệp không bao giờ được tải lên máy chủ.
@@ -147,7 +147,7 @@ Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công
 
 ## Hướng dẫn nhanh
 
-1. Tải và giải nén **`PTViewScale-v1.5.0-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
+1. Tải và giải nén **`PTViewScale-v1.5.1-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
 2. Chọn quy trình sử dụng phù hợp:
    - **Play Together (Mở rộng góc nhìn):** Mở game ở chế độ **Cửa sổ (Windowed)** → chọn tỉ lệ (`64:9`, `16:3`, `32:9`) hoặc kích thước tùy chỉnh → bấm **Bật góc nhìn rộng** (`Ctrl+Alt+Z`).
    - **Play Together (Mini Mode & Smart Snap):** Khôi phục góc nhìn rộng nếu đang bật → chọn kích thước Mini Mode → bấm **Bật Mini Mode** (`Ctrl+Alt+M`) → mở **Vị trí** để căn góc.
