@@ -4,6 +4,15 @@ All notable releases of **PT ViewScale** are documented here. For official downl
 
 ---
 
+## [v1.6.1] — Performance & UX Improvements (2026-12-10)
+
+**Obsidian Edition** · *Cleaner launch. Smoother experience.*
+
+### Improved
+- **Performance & UX improvements:** Expanded default startup window height (`924 DIP`) with adaptive `WorkArea` clamping and one-time layout migration so the full Play Together workspace fits cleanly on launch without vertical scrolling.
+
+---
+
 ## [v1.6.0] — Ambient Dimmer & Quick Command Switcher (2026-12-10)
 
 **Obsidian Edition** · *Focus deeper. Switch faster.*

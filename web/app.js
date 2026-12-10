@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.6.0",
-    file: "PTViewScale-v1.6.0-win-x64.zip",
-    sizeBytes: 76286843,
+    version: "v1.6.1",
+    file: "PTViewScale-v1.6.1-win-x64.zip",
+    sizeBytes: 76289526,
     date: "2026-12-10",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/PTViewScale-v1.6.0-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/SHA256SUMS.txt",
-    sha256: "da3e0e47337f9972660a0ee9c2e05bdb26992355eafe0114a5ed13781be78570"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/SHA256SUMS.txt",
+    sha256: "3552bf143011cf5dbc3d68eeff1577af306090877b78df17edc5b821bf732ba6"
   };
 
   const I18N = {
@@ -38,7 +38,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "v1.6.0 — AMBIENT DIMMER & LỆNH NHANH",
+      "hero.badge": "v1.6.1 — CẢI THIỆN HIỆU NĂNG & TRẢI NGHIỆM",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -85,10 +85,10 @@
       "showcase.inspector": "Kiểm tra cửa sổ",
       "showcase.inspectorSummary": "Game Window Inspector: Hình học cửa sổ · Màn hình &amp; DPI · Trạng thái con trỏ · Điều kiện tính năng · Xuất chẩn đoán TXT/JSON cục bộ có ẩn thông tin riêng tư.",
       "showcase.hint": "Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab",
-      "showcase.altPlaytogether": "PT ViewScale v1.6.0 — Tab Play Together với khung hình, Ambient Dimmer, Frame Hold, Mini Mode và Focus Mode",
-      "showcase.altValorant": "PT ViewScale v1.6.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
-      "showcase.altCustom": "PT ViewScale v1.6.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước",
-      "showcase.altInspector": "PT ViewScale v1.6.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng",
+      "showcase.altPlaytogether": "PT ViewScale v1.6.1 — Tab Play Together với khung hình, Ambient Dimmer, Frame Hold, Mini Mode và Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.6.1 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
+      "showcase.altCustom": "PT ViewScale v1.6.1 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước",
+      "showcase.altInspector": "PT ViewScale v1.6.1 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.frameHold": "Giữ khung hình",
       "hotkeys.focusMode": "Focus Mode",
@@ -218,7 +218,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "v1.6.0 — AMBIENT DIMMER & QUICK COMMAND",
+      "hero.badge": "v1.6.1 — PERFORMANCE & UX IMPROVEMENTS",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",
@@ -265,10 +265,10 @@
       "showcase.inspector": "Window Inspector",
       "showcase.inspectorSummary": "Game Window Inspector: Window Geometry · Display &amp; DPI · Cursor Status · Feature Eligibility · Local TXT/JSON diagnostics export with privacy redaction.",
       "showcase.hint": "Click center preview to zoom · Press ← → to switch tabs",
-      "showcase.altPlaytogether": "PT ViewScale v1.6.0 — Play Together viewport, Ambient Dimmer, Frame Hold, Mini Mode and Focus Mode",
-      "showcase.altValorant": "PT ViewScale v1.6.0 — Valorant Monitor Picker and target display mode",
-      "showcase.altCustom": "PT ViewScale v1.6.0 — Custom Game window selector, Focus Mode and preview",
-      "showcase.altInspector": "PT ViewScale v1.6.0 — Game Window Inspector showing window geometry, DPI, cursor status and feature eligibility",
+      "showcase.altPlaytogether": "PT ViewScale v1.6.1 — Play Together viewport, Ambient Dimmer, Frame Hold, Mini Mode and Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.6.1 — Valorant Monitor Picker and target display mode",
+      "showcase.altCustom": "PT ViewScale v1.6.1 — Custom Game window selector, Focus Mode and preview",
+      "showcase.altInspector": "PT ViewScale v1.6.1 — Game Window Inspector showing window geometry, DPI, cursor status and feature eligibility",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.frameHold": "Frame Hold",
       "hotkeys.focusMode": "Focus Mode",
@@ -428,11 +428,11 @@
     const suffix = lang === "vi" ? "-vi" : "";
     const dict = I18N[lang];
     document.querySelectorAll("source[data-shot]").forEach((source) => {
-      source.setAttribute("srcset", `./assets/app-${source.dataset.shot}${suffix}.webp?v=1.6.0`);
+      source.setAttribute("srcset", `./assets/app-${source.dataset.shot}${suffix}.webp?v=1.6.1`);
     });
     document.querySelectorAll("img[data-shot]").forEach((img) => {
       const shot = img.dataset.shot;
-      img.setAttribute("src", `./assets/app-${shot}${suffix}.png?v=1.6.0`);
+      img.setAttribute("src", `./assets/app-${shot}${suffix}.png?v=1.6.1`);
       if (SHOT_ALT_KEYS[shot] && dict[SHOT_ALT_KEYS[shot]]) {
         img.setAttribute("alt", dict[SHOT_ALT_KEYS[shot]]);
       }
