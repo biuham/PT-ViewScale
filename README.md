@@ -40,7 +40,7 @@
 
 ## Product Overview
 
-**PT ViewScale** (`v1.5.0 — The Precision Update`, *Obsidian Edition*) is a free, open-source, portable Windows x64 utility built strictly on standard Win32 APIs and .NET 10. Every viewport change, display switch, frame hold, and cursor lock is backed by snapshot restoration, an emergency restore hotkey (`Ctrl+Alt+R`), and independent crash-recovery watchdogs.
+**PT ViewScale** (`v1.6.0 — Ambient Dimmer & Quick Command Switcher`, *Obsidian Edition*) is a free, open-source, portable Windows x64 utility built strictly on standard Win32 APIs and .NET 10. Every viewport change, display switch, frame hold, cursor lock, and ambient backdrop is backed by snapshot restoration, an emergency restore hotkey (`Ctrl+Alt+R`), and independent crash-recovery watchdogs.
 
 > PT ViewScale is an independent third-party open-source project and is not affiliated with or endorsed by HAEGIN, Play Together, Riot Games, or Valorant.
 
@@ -48,13 +48,13 @@
 
 ## Application Screenshots
 
-Real captures from **PT ViewScale v1.5.0 (Obsidian Edition)** on Windows x64 *(personal window titles redacted)*:
+Real captures from **PT ViewScale v1.6.0 (Obsidian Edition)** on Windows x64 *(personal window titles redacted)*:
 
-| Play Together — Wide View, Frame Hold, Focus Mode & Mini Mode | Valorant — Monitor Picker & True Stretched |
+| Play Together — Wide View, Ambient Dimmer, Frame Hold, Focus & Mini Mode | Valorant — Monitor Picker & True Stretched |
 | :---: | :---: |
-| ![Play Together Workspace v1.5.0](web/assets/app-playtogether.webp) | ![Valorant Workspace v1.5.0](web/assets/app-valorant.webp) |
+| ![Play Together Workspace v1.6.0](web/assets/app-playtogether.webp) | ![Valorant Workspace v1.6.0](web/assets/app-valorant.webp) |
 | **Custom Game — Window Selector & Focus Mode** | **Game Window Inspector — Read-Only Win32 Diagnostics** |
-| ![Custom Game Workspace v1.5.0](docs/assets/app-custom.webp) | ![Game Window Inspector v1.5.0](web/assets/app-inspector.webp) |
+| ![Custom Game Workspace v1.6.0](docs/assets/app-custom.webp) | ![Game Window Inspector v1.6.0](web/assets/app-inspector.webp) |
 
 ---
 
@@ -69,7 +69,9 @@ Real captures from **PT ViewScale v1.5.0 (Obsidian Edition)** on Windows x64 *(p
 - **True Stretched Display Mode:** Temporary `4:3` / `5:4` / `16:10` mode switching at highest `Hz` (no registry writes), 15-second confirm rollback, and NVIDIA / AMD / Intel GPU scaling guidance.
 - **Custom Game:** Scan running windows with app icons and Admin/UIPI detection; apply a Borderless frame or temporary Display Resolution + Hz, plus Focus Mode on compatible windows.
 - **Game Window Inspector:** Read-only Win32 diagnostics window showing Window Identity (`HWND`, `PID`, process, class), Mode, Geometry, Display & DPI, Cursor State, and per-feature eligibility.
-- **Personal Presets & Customizable Hotkeys:** Save up to 5 presets per workspace tab (synced with the system tray) and rebind all 5 global shortcuts with conflict validation.
+- **Ambient Dimmer (Focus Backdrop):** Optional, default-OFF dark Obsidian backdrop (`#090C10`, `10%–95%` opacity, click-through) placed immediately behind the game window during Wide View or Custom Borderless via Win32 `SetWindowPos`, automatically hidden on minimize, Mini Mode, Restore, or exit.
+- **Quick Command Switcher (`Ctrl+Alt+Space`):** Spotlight-style floating Obsidian command palette with diacritic-insensitive search and `1–9` instant run for Wide View/saved presets, Mini Mode/Smart Snap, Focus Mode, Ambient Dimmer, Inspector, and Emergency Restore.
+- **Personal Presets & Customizable Hotkeys:** Save up to 5 presets per workspace tab (synced with the system tray) and rebind all 6 global shortcuts with conflict validation.
 - **Emergency Restore & Independent Watchdogs:** Global `Ctrl+Alt+R` plus dedicated child watchdogs (`--viewport-watchdog`, `--display-watchdog`, `--frame-hold-watchdog`, `--cursor-watchdog`) for crash-safe recovery.
 - **Local Diagnostics & VI / EN Localization:** Export sanitized local TXT/JSON reports (username and title redaction) and switch Vietnamese / English live across all screens and tray menus.
 
@@ -89,15 +91,17 @@ See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.6.0` → 
 
 ## Feature Compatibility Matrix
 
-Verified against `FeatureEligibilityService.cs` in **v1.5.0**:
+Verified against `FeatureEligibilityService.cs` in **v1.6.0**:
 
 | Feature | Play Together | Valorant | Custom Game | Notes |
 |---|:---:|:---:|:---:|---|
 | **Wide View (Borderless)** | Supported | — | Supported | Windowed / borderless targets only; keeps native resolution |
+| **Ambient Dimmer** | Supported | — | Supported | OFF by default; active during Wide View or Custom Borderless; auto-hides on minimize/Mini Mode/restore |
+| **Quick Command Switcher** | Supported | Supported | Supported | Global `Ctrl+Alt+Space` palette; auto-releases Focus Mode `ClipCursor` before opening |
 | **Mini Mode** | Supported | — | — | Play Together (Steam) windowed; restore Wide View first |
 | **Smart Snap** | Supported | — | — | Requires active Mini Mode; physical multi-monitor unverified |
 | **Frame Hold** | Supported | — | — | Play Together (Steam) windowed with title bar; OFF by default |
-| **Focus Mode** | Supported | — | Supported | OFF by default; manual lock; unsupported for Valorant in v1.5.0 |
+| **Focus Mode** | Supported | — | Supported | OFF by default; manual lock; unsupported for Valorant in v1.6.0 |
 | **Monitor Picker** | — | Supported | — | Auto-detect or manual selection + Identify overlay |
 | **True Stretched / Display Mode** | — | Supported | Supported | Temporary `CDS_TEST` mode with 15s rollback; GPU scaling required |
 | **Personal Presets** | Supported | Supported | Supported | Up to 5 saved presets per tab |
@@ -170,9 +174,10 @@ Default global shortcuts verified against `ViewportSession.cs`:
 | **Mini Mode** | `Ctrl + Alt + M` |
 | **Frame Hold** | `` ` `` *(Backtick)* |
 | **Focus Mode** | `Ctrl + Alt + F` |
+| **Quick Command Switcher** | `Ctrl + Alt + Space` |
 | **Emergency Restore** | `Ctrl + Alt + R` |
 
-All five shortcuts can be customized in **Settings → Shortcuts** with conflict validation. Each feature shortcut activates only when the target window satisfies that feature's eligibility conditions (for example, Frame Hold requires windowed Play Together with a title bar; Focus Mode requires a supported foreground window).
+All six shortcuts can be customized in **Settings → Shortcuts** with conflict validation. Each feature shortcut activates only when the target window satisfies that feature's eligibility conditions (for example, Frame Hold requires windowed Play Together with a title bar; Focus Mode requires a supported foreground window).
 
 ---
 
@@ -192,8 +197,8 @@ All five shortcuts can be customized in **Settings → Shortcuts** with conflict
 ## Known Limitations
 
 - **Windows 10:** Primary verification was performed on Windows 11 x64 (`2560 × 1600`, `150% DPI`). Windows 10 x64 compatibility is expected via standard Win32/.NET 10 APIs but has not been fully verified on Windows 10 hardware.
-- **Physical multi-monitor hardware:** Monitor Picker, Smart Snap, and Focus Mode confinement have not been fully verified on physical multi-monitor hardware in this release cycle.
-- **Valorant Focus Mode:** Focus Mode is **not supported** for Valorant in v1.5.0.
+- **Physical multi-monitor hardware:** Monitor Picker, Smart Snap, Focus Mode confinement, and Ambient Dimmer have not been fully verified on physical multi-monitor hardware in this release cycle.
+- **Valorant Focus Mode:** Focus Mode is **not supported** for Valorant in v1.6.0.
 - **Exclusive Fullscreen vs. Windowed mode:** Borderless viewport, Mini Mode, Frame Hold, and Focus Mode require compatible windowed or borderless modes; Exclusive Fullscreen windows are outside support.
 - **Frame Hold scope:** Frame Hold only holds the local game window frame — it does **not** pause the game server or network state.
 - **Viewport geometry vs. FOV:** Changing window aspect ratio or display resolution does not guarantee a specific field of view (FOV); camera projection depends on each game's engine.
@@ -208,10 +213,10 @@ Visit **[pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/)** (*Obsidian
 
 - **Obsidian Horizon Hero** with interactive **Live Viewport** geometry preview.
 - **Before / After Comparison** slider and **Game Workspace Demos** (Play Together, Valorant, Custom Game).
-- **Interface Showcase** with real v1.5.0 EN/VI desktop captures and **Window Inspector Preview**.
+- **Interface Showcase** with real v1.6.0 EN/VI desktop captures and **Window Inspector Preview**.
 - **Smart Sticky Navigation**, **Compact Download Panel**, **Client-Side SHA-256 Verifier**, and live **VI / EN** toggle.
 
-> **Important notes:** All browser demos simulate the interface and framing geometry only — they never modify your real display or windows. The Obsidian Horizon website refresh is a web presentation update and is **not** a new desktop application release beyond `v1.5.0`.
+> **Important notes:** All browser demos simulate the interface and framing geometry only — they never modify your real display or windows.
 
 <details>
 <summary>Production Website Lighthouse Snapshot (Measured 2026-12-02)</summary>

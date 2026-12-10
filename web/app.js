@@ -85,13 +85,14 @@
       "showcase.inspector": "Kiểm tra cửa sổ",
       "showcase.inspectorSummary": "Game Window Inspector: Hình học cửa sổ · Màn hình &amp; DPI · Trạng thái con trỏ · Điều kiện tính năng · Xuất chẩn đoán TXT/JSON cục bộ có ẩn thông tin riêng tư.",
       "showcase.hint": "Bấm ảnh giữa để phóng to · Dùng phím ← → để chuyển tab",
-      "showcase.altPlaytogether": "PT ViewScale v1.5.0 — Tab Play Together với khung hình, Frame Hold, Mini Mode và Focus Mode",
-      "showcase.altValorant": "PT ViewScale v1.5.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
-      "showcase.altCustom": "PT ViewScale v1.5.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước",
-      "showcase.altInspector": "PT ViewScale v1.5.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng",
+      "showcase.altPlaytogether": "PT ViewScale v1.6.0 — Tab Play Together với khung hình, Ambient Dimmer, Frame Hold, Mini Mode và Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.6.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu",
+      "showcase.altCustom": "PT ViewScale v1.6.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước",
+      "showcase.altInspector": "PT ViewScale v1.6.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng",
       "hotkeys.toggle": "Bật/Tắt nhanh",
       "hotkeys.frameHold": "Giữ khung hình",
       "hotkeys.focusMode": "Focus Mode",
+      "hotkeys.quickCommand": "Lệnh nhanh",
       "hotkeys.restore": "Khôi phục gốc",
       "spec.ultra": "Siêu rộng không viền",
       "spec.stretch": "Kéo giãn thực",
@@ -119,7 +120,7 @@
       "qs.s2Title": "Mở game của bạn",
       "qs.s2Desc": "Mở Play Together, Valorant hoặc game khác rồi chạy <code>PTViewScale.exe</code>.",
       "qs.s3Title": "Chọn chế độ phù hợp",
-      "qs.s3Desc": "Chọn tỷ lệ khung hình, Mini Mode, Frame Hold, Focus Mode hoặc màn hình mục tiêu.",
+      "qs.s3Desc": "Chọn tỷ lệ khung hình, Ambient Dimmer, Mini Mode, Frame Hold, Focus Mode, Lệnh nhanh (Ctrl+Alt+Space) hoặc màn hình mục tiêu.",
       "qs.hotkeysTitle": "Phím tắt mặc định",
       "qs.hotkeysNote": "Đây là các phím tắt mặc định và có thể tùy chỉnh trong Cài đặt.",
       "compat.title": "Tương thích &amp; Khôi phục",
@@ -183,6 +184,11 @@
       "faq.aInspMem": "<strong>Không.</strong> Inspector chỉ đọc thông tin cửa sổ, màn hình và DPI qua Windows API công khai — không đọc bộ nhớ, không inject DLL và không sửa tệp game.",
       "faq.qInspUpload": "Báo cáo chẩn đoán có tự động tải lên mạng không?",
       "faq.aInspUpload": "<strong>Không.</strong> Tệp TXT/JSON chỉ được lưu cục bộ khi bạn bấm xuất, và tự động ẩn bớt thông tin nhạy cảm trước khi lưu.",
+      "faq.groupV16": "AMBIENT DIMMER &amp; LỆNH NHANH",
+      "faq.qDimmer": "Ambient Dimmer hoạt động như thế nào?",
+      "faq.aDimmer": "Ambient Dimmer (mặc định <strong>tắt</strong>) phủ lớp nền tối Obsidian ngay phía sau cửa sổ game khi bật Wide View hoặc Custom Borderless, hỗ trợ chỉnh độ mờ (<code>10%–95%</code>) và xuyên chuột, tự ẩn khi bạn thu nhỏ game, bật Mini Mode hoặc khôi phục.",
+      "faq.qQuickCmd": "Lệnh nhanh (Ctrl+Alt+Space) dùng để làm gì?",
+      "faq.aQuickCmd": "Mở thanh tìm kiếm nổi kiểu Spotlight ở bất kỳ đâu để đổi nhanh preset Wide View, preset đã lưu, Mini Mode/Smart Snap, Ambient Dimmer, Focus Mode hoặc Khôi phục khẩn cấp bằng phím <code>1–9</code> hoặc gõ tiếng Việt không dấu; tự động nhả khóa chuột Focus Mode trước khi mở.",
       "faq.q1": "Tại sao Windows SmartScreen hiện cảnh báo?",
       "faq.a1": "Ứng dụng mã nguồn mở chưa có chứng chỉ ký số thương mại. Chỉ tiếp tục (<strong>More info</strong> → <strong>Run anyway</strong>) nếu bạn tải trực tiếp từ GitHub Releases chính thức, đã đối chiếu SHA-256 khớp với <code>SHA256SUMS.txt</code> và tin tưởng mã nguồn.",
       "faq.q2": "Cơ chế hoạt động với Anti-cheat?",
@@ -259,13 +265,14 @@
       "showcase.inspector": "Window Inspector",
       "showcase.inspectorSummary": "Game Window Inspector: Window Geometry · Display &amp; DPI · Cursor Status · Feature Eligibility · Local TXT/JSON diagnostics export with privacy redaction.",
       "showcase.hint": "Click center preview to zoom · Press ← → to switch tabs",
-      "showcase.altPlaytogether": "PT ViewScale v1.5.0 — Play Together viewport, Frame Hold, Mini Mode and Focus Mode",
-      "showcase.altValorant": "PT ViewScale v1.5.0 — Valorant Monitor Picker and target display mode",
-      "showcase.altCustom": "PT ViewScale v1.5.0 — Custom Game window selector, Focus Mode and preview",
-      "showcase.altInspector": "PT ViewScale v1.5.0 — Game Window Inspector showing window geometry, DPI, cursor status and feature eligibility",
+      "showcase.altPlaytogether": "PT ViewScale v1.6.0 — Play Together viewport, Ambient Dimmer, Frame Hold, Mini Mode and Focus Mode",
+      "showcase.altValorant": "PT ViewScale v1.6.0 — Valorant Monitor Picker and target display mode",
+      "showcase.altCustom": "PT ViewScale v1.6.0 — Custom Game window selector, Focus Mode and preview",
+      "showcase.altInspector": "PT ViewScale v1.6.0 — Game Window Inspector showing window geometry, DPI, cursor status and feature eligibility",
       "hotkeys.toggle": "Quick toggle",
       "hotkeys.frameHold": "Frame Hold",
       "hotkeys.focusMode": "Focus Mode",
+      "hotkeys.quickCommand": "Quick Command",
       "hotkeys.restore": "Instant restore",
       "spec.ultra": "Ultrawide Borderless",
       "spec.stretch": "True Stretched",
@@ -293,7 +300,7 @@
       "qs.s2Title": "Open your game",
       "qs.s2Desc": "Launch Play Together, Valorant, or another game, then run <code>PTViewScale.exe</code>.",
       "qs.s3Title": "Choose your mode",
-      "qs.s3Desc": "Pick an aspect ratio, Mini Mode, Frame Hold, Focus Mode, or your target display.",
+      "qs.s3Desc": "Pick an aspect ratio, Ambient Dimmer, Mini Mode, Frame Hold, Focus Mode, Quick Command (Ctrl+Alt+Space), or your target display.",
       "qs.hotkeysTitle": "Default hotkeys",
       "qs.hotkeysNote": "These are default hotkeys and can be customized in Settings.",
       "compat.title": "Compatibility &amp; Recovery",
@@ -357,6 +364,11 @@
       "faq.aInspMem": "<strong>No.</strong> Inspector only queries public Windows window, display, and DPI APIs — no memory reading, no DLL injection, and no game file edits.",
       "faq.qInspUpload": "Are diagnostics uploaded automatically?",
       "faq.aInspUpload": "<strong>No.</strong> TXT/JSON reports are saved locally only when you export them, with automatic privacy redaction applied before writing.",
+      "faq.groupV16": "AMBIENT DIMMER &amp; QUICK COMMAND",
+      "faq.qDimmer": "How does Ambient Dimmer work?",
+      "faq.aDimmer": "Ambient Dimmer (<strong>off by default</strong>) places a dark Obsidian backdrop immediately behind your game window during Wide View or Custom Borderless, with adjustable opacity (<code>10%–95%</code>) and click-through, and hides automatically on minimize, Mini Mode, or restore.",
+      "faq.qQuickCmd": "What is Quick Command Switcher (Ctrl+Alt+Space)?",
+      "faq.aQuickCmd": "A Spotlight-style floating palette accessible anywhere to switch Wide View or saved presets, Mini Mode/Smart Snap, Ambient Dimmer, Focus Mode, or Emergency Restore via <code>1–9</code> keys or fuzzy search; automatically releases Focus Mode cursor confinement before opening.",
       "faq.q1": "Why does Windows SmartScreen warn on launch?",
       "faq.a1": "This open-source build has no commercial code-signing certificate. Only proceed (<strong>More info</strong> → <strong>Run anyway</strong>) if you downloaded directly from official GitHub Releases, verified the SHA-256 against <code>SHA256SUMS.txt</code>, and trust the source code.",
       "faq.q2": "How does it behave with Anti-cheat?",
@@ -416,11 +428,11 @@
     const suffix = lang === "vi" ? "-vi" : "";
     const dict = I18N[lang];
     document.querySelectorAll("source[data-shot]").forEach((source) => {
-      source.setAttribute("srcset", `./assets/app-${source.dataset.shot}${suffix}.webp`);
+      source.setAttribute("srcset", `./assets/app-${source.dataset.shot}${suffix}.webp?v=1.6.0`);
     });
     document.querySelectorAll("img[data-shot]").forEach((img) => {
       const shot = img.dataset.shot;
-      img.setAttribute("src", `./assets/app-${shot}${suffix}.png`);
+      img.setAttribute("src", `./assets/app-${shot}${suffix}.png?v=1.6.0`);
       if (SHOT_ALT_KEYS[shot] && dict[SHOT_ALT_KEYS[shot]]) {
         img.setAttribute("alt", dict[SHOT_ALT_KEYS[shot]]);
       }

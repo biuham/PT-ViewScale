@@ -40,7 +40,7 @@
 
 ## Tổng quan sản phẩm
 
-**PT ViewScale** (`v1.5.0 — The Precision Update`, *Obsidian Edition*) là tiện ích mã nguồn mở, miễn phí, chạy portable trên Windows x64, được xây dựng hoàn toàn trên Win32 API chuẩn và .NET 10. Mọi thao tác khung hình, độ phân giải, giữ khung hình và khóa con trỏ đều có cơ chế lưu trạng thái gốc, phím khôi phục khẩn cấp (`Ctrl+Alt+R`) và tiến trình giám sát phục hồi độc lập.
+**PT ViewScale** (`v1.6.0 — Ambient Dimmer & Lệnh nhanh`, *Obsidian Edition*) là tiện ích mã nguồn mở, miễn phí, chạy portable trên Windows x64, được xây dựng hoàn toàn trên Win32 API chuẩn và .NET 10. Mọi thao tác khung hình, độ phân giải, giữ khung hình, khóa con trỏ và lớp nền tối đều có cơ chế lưu trạng thái gốc, phím khôi phục khẩn cấp (`Ctrl+Alt+R`) và tiến trình giám sát phục hồi độc lập.
 
 > PT ViewScale là dự án mã nguồn mở độc lập của bên thứ ba, không liên kết và không được xác nhận bởi HAEGIN, Play Together, Riot Games hay Valorant.
 
@@ -48,13 +48,13 @@
 
 ## Ảnh chụp giao diện thực tế
 
-Ảnh chụp thực tế từ **PT ViewScale v1.5.0 (Obsidian Edition)** trên Windows x64 *(tiêu đề cửa sổ cá nhân đã được che)*:
+Ảnh chụp thực tế từ **PT ViewScale v1.6.0 (Obsidian Edition)** trên Windows x64 *(tiêu đề cửa sổ cá nhân đã được che)*:
 
-| Play Together — Mở rộng góc nhìn, Giữ khung hình, Tập trung & Thu nhỏ | Valorant — Chọn màn hình & True Stretched |
+| Play Together — Mở rộng góc nhìn, Ambient Dimmer, Giữ khung hình, Tập trung & Thu nhỏ | Valorant — Chọn màn hình & True Stretched |
 | :---: | :---: |
-| ![Giao diện Play Together v1.5.0](web/assets/app-playtogether-vi.webp) | ![Giao diện Valorant v1.5.0](web/assets/app-valorant-vi.webp) |
+| ![Giao diện Play Together v1.6.0](web/assets/app-playtogether-vi.webp) | ![Giao diện Valorant v1.6.0](web/assets/app-valorant-vi.webp) |
 | **Game khác — Chọn cửa sổ & Chế độ tập trung** | **Phân tích cửa sổ — Chẩn đoán Win32 chỉ đọc** |
-| ![Giao diện Game khác v1.5.0](docs/assets/app-custom-vi.webp) | ![Phân tích cửa sổ v1.5.0](web/assets/app-inspector-vi.webp) |
+| ![Giao diện Game khác v1.6.0](docs/assets/app-custom-vi.webp) | ![Phân tích cửa sổ v1.6.0](web/assets/app-inspector-vi.webp) |
 
 ---
 
@@ -69,7 +69,9 @@
 - **Chế độ hiển thị True Stretched:** Chuyển tạm thời độ phân giải `4:3` / `5:4` / `16:10` ở tần số quét cao nhất (không ghi registry), hoàn tác sau 15 giây nếu không xác nhận, kèm hướng dẫn kéo giãn GPU NVIDIA / AMD / Intel.
 - **Game khác (Custom Game):** Quét cửa sổ đang chạy kèm biểu tượng ứng dụng và cảnh báo Admin/UIPI; áp dụng khung không viền hoặc đổi độ phân giải + Hz tạm thời, cùng Chế độ tập trung trên cửa sổ tương thích.
 - **Phân tích cửa sổ (Game Window Inspector):** Cửa sổ chẩn đoán Win32 chỉ đọc hiển thị Định danh (`HWND`, `PID`, tiến trình, lớp cửa sổ), Chế độ, Hình học, Màn hình & DPI, Trạng thái con trỏ và mức độ tương thích từng tính năng.
-- **Cấu hình cá nhân & Tùy chỉnh phím tắt:** Lưu tối đa 5 cấu hình cho mỗi tab (đồng bộ khay hệ thống) và đổi toàn bộ 5 phím tắt toàn cục với kiểm tra trùng lặp tự động.
+- **Ambient Dimmer (Lớp nền tối tập trung):** Phủ lớp nền tối Obsidian (`#090C10`, độ mờ `10%–95%`, mặc định TẮT, xuyên chuột) ngay sau cửa sổ game khi bật Wide View hoặc Custom Borderless bằng Win32 `SetWindowPos`, tự ẩn khi thu nhỏ, bật Mini Mode, khôi phục hoặc thoát app.
+- **Lệnh nhanh — Quick Command Switcher (`Ctrl+Alt+Space`):** Thanh tìm kiếm lệnh nổi kiểu Spotlight hỗ trợ gõ tiếng Việt không dấu và phím chạy nhanh `1–9` cho mọi preset Wide View/preset đã lưu, Mini Mode/Smart Snap, Focus Mode, Ambient Dimmer, Inspector và Khôi phục khẩn cấp.
+- **Cấu hình cá nhân & Tùy chỉnh phím tắt:** Lưu tối đa 5 cấu hình cho mỗi tab (đồng bộ khay hệ thống) và đổi toàn bộ 6 phím tắt toàn cục với kiểm tra trùng lặp tự động.
 - **Khôi phục khẩn cấp & Tiến trình giám sát độc lập:** Phím toàn cục `Ctrl+Alt+R` kết hợp các tiến trình giám sát con (`--viewport-watchdog`, `--display-watchdog`, `--frame-hold-watchdog`, `--cursor-watchdog`) tự khôi phục khi ứng dụng thoát đột ngột.
 - **Chẩn đoán cục bộ & Song ngữ VI / EN:** Xuất báo cáo TXT/JSON cục bộ đã ẩn tên người dùng/tiêu đề cửa sổ và chuyển đổi trực tiếp tiếng Việt / tiếng Anh trên toàn bộ giao diện.
 
@@ -89,15 +91,17 @@ Xem toàn bộ lịch sử phiên bản (`v1.6.0` → `v1.0.0`) tại [CHANGELOG
 
 ## Ma trận tương thích
 
-Đã đối chiếu trực tiếp với `FeatureEligibilityService.cs` trong **v1.5.0**:
+Đã đối chiếu trực tiếp với `FeatureEligibilityService.cs` trong **v1.6.0**:
 
 | Tính năng | Play Together | Valorant | Game khác | Ghi chú |
 |---|:---:|:---:|:---:|---|
 | **Mở rộng góc nhìn (Wide View)** | Hỗ trợ | — | Hỗ trợ | Chỉ áp dụng cửa sổ/không viền; giữ nguyên độ phân giải màn hình |
+| **Ambient Dimmer** | Hỗ trợ | — | Hỗ trợ | Mặc định TẮT; bật khi dùng Wide View hoặc Custom Borderless; tự ẩn khi thu nhỏ/Mini Mode/khôi phục |
+| **Lệnh nhanh (Quick Command)** | Hỗ trợ | Hỗ trợ | Hỗ trợ | Phím toàn cục `Ctrl+Alt+Space`; tự nhả khóa chuột Focus Mode trước khi mở |
 | **Chế độ thu nhỏ (Mini Mode)** | Hỗ trợ | — | — | Play Together (Steam) chế độ cửa sổ; khôi phục Wide View trước |
 | **Căn vị trí thông minh (Smart Snap)** | Hỗ trợ | — | — | Yêu cầu Mini Mode đang bật; chưa kiểm chứng đầy đủ đa màn hình vật lý |
 | **Giữ khung hình (Frame Hold)** | Hỗ trợ | — | — | Play Together (Steam) cửa sổ có thanh tiêu đề; mặc định TẮT |
-| **Chế độ tập trung (Focus Mode)** | Hỗ trợ | — | Hỗ trợ | Mặc định TẮT; khóa thủ công; chưa hỗ trợ Valorant trong v1.5.0 |
+| **Chế độ tập trung (Focus Mode)** | Hỗ trợ | — | Hỗ trợ | Mặc định TẮT; khóa thủ công; chưa hỗ trợ Valorant trong v1.6.0 |
 | **Chọn màn hình (Monitor Picker)** | — | Hỗ trợ | — | Tự nhận diện hoặc chọn thủ công + hiển thị số màn hình |
 | **True Stretched / Đổi độ phân giải** | — | Hỗ trợ | Hỗ trợ | Chế độ tạm thời `CDS_TEST`, hoàn tác 15s; cần bật kéo giãn driver GPU |
 | **Cấu hình cá nhân** | Hỗ trợ | Hỗ trợ | Hỗ trợ | Lưu tối đa 5 cấu hình cho mỗi tab |
@@ -170,9 +174,10 @@ Bảng phím tắt mặc định đã xác minh trong `ViewportSession.cs`:
 | **Chế độ thu nhỏ (Mini Mode)** | `Ctrl + Alt + M` |
 | **Giữ khung hình (Frame Hold)** | `` ` `` *(Phím dưới Esc)* |
 | **Chế độ tập trung (Focus Mode)** | `Ctrl + Alt + F` |
+| **Lệnh nhanh (Quick Command Switcher)** | `Ctrl + Alt + Space` |
 | **Khôi phục khẩn cấp (Emergency Restore)** | `Ctrl + Alt + R` |
 
-Cả 5 phím tắt đều có thể tùy chỉnh trong **Cài đặt → Phím tắt** với kiểm tra trùng phím. Mỗi phím tắt chỉ kích hoạt khi cửa sổ mục tiêu đáp ứng đủ điều kiện của tính năng đó (ví dụ: Giữ khung hình yêu cầu Play Together chế độ cửa sổ có thanh tiêu đề; Chế độ tập trung yêu cầu cửa sổ được hỗ trợ đang ở tiền cảnh).
+Cả 6 phím tắt đều có thể tùy chỉnh trong **Cài đặt → Phím tắt** với kiểm tra trùng phím. Mỗi phím tắt chỉ kích hoạt khi cửa sổ mục tiêu đáp ứng đủ điều kiện của tính năng đó (ví dụ: Giữ khung hình yêu cầu Play Together chế độ cửa sổ có thanh tiêu đề; Chế độ tập trung yêu cầu cửa sổ được hỗ trợ đang ở tiền cảnh).
 
 ---
 
@@ -192,8 +197,8 @@ Cả 5 phím tắt đều có thể tùy chỉnh trong **Cài đặt → Phím t
 ## Giới hạn đã biết
 
 - **Windows 10:** Kiểm thử chính được thực hiện trên Windows 11 x64 (`2560 × 1600`, `150% DPI`). Windows 10 x64 dự kiến tương thích nhờ dùng Win32/.NET 10 chuẩn nhưng chưa được kiểm chứng đầy đủ trên phần cứng Windows 10.
-- **Phần cứng nhiều màn hình vật lý:** Chọn màn hình, Smart Snap và Chế độ tập trung chưa được kiểm chứng đầy đủ trên hệ thống nhiều màn hình vật lý trong chu kỳ phát hành này.
-- **Chế độ tập trung trên Valorant:** Không hỗ trợ Valorant trong phiên bản v1.5.0.
+- **Phần cứng nhiều màn hình vật lý:** Chọn màn hình, Smart Snap, Chế độ tập trung và Ambient Dimmer chưa được kiểm chứng đầy đủ trên hệ thống nhiều màn hình vật lý trong chu kỳ phát hành này.
+- **Chế độ tập trung trên Valorant:** Không hỗ trợ Valorant trong phiên bản v1.6.0.
 - **Toàn màn hình độc quyền (Exclusive Fullscreen) và Chế độ cửa sổ:** Mở rộng góc nhìn, Mini Mode, Giữ khung hình và Chế độ tập trung chỉ hoạt động với chế độ cửa sổ hoặc không viền tương thích; không áp dụng cho Exclusive Fullscreen.
 - **Phạm vi Giữ khung hình:** Chỉ giữ khung hiển thị cục bộ của cửa sổ game, **không** tạm dừng máy chủ game hay kết nối mạng.
 - **Hình học khung hình và góc nhìn (FOV):** Thay đổi tỉ lệ cửa sổ hoặc độ phân giải không đảm bảo một mức FOV cụ thể; cách chiếu camera phụ thuộc hoàn toàn vào engine của từng trò chơi.
@@ -208,10 +213,10 @@ Truy cập **[pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/)** (*Obs
 
 - **Hero Obsidian Horizon** tích hợp **Xem trước khung hình trực tiếp (Live Viewport)**.
 - **So sánh Trước / Sau** và **Demo không gian làm việc** (Play Together, Valorant, Game khác).
-- **Trưng bày giao diện** với ảnh chụp v1.5.0 thật (VI/EN) và **Xem trước Phân tích cửa sổ**.
+- **Trưng bày giao diện** với ảnh chụp v1.6.0 thật (VI/EN) và **Xem trước Phân tích cửa sổ**.
 - **Thanh điều hướng dính thông minh**, **Khung tải xuống gọn gàng**, **Xác minh SHA-256 phía máy khách** và chuyển đổi **VI / EN** tức thì.
 
-> **Lưu ý quan trọng:** Mọi bản demo trên website chỉ mô phỏng giao diện và hình học khung hình trên trình duyệt — không làm thay đổi màn hình hay cửa sổ thật trên máy bạn. Đợt nâng cấp website Obsidian Horizon là bản cập nhật trang giới thiệu, **không phải** phiên bản ứng dụng desktop mới ngoài `v1.5.0`.
+> **Lưu ý quan trọng:** Mọi bản demo trên website chỉ mô phỏng giao diện và hình học khung hình trên trình duyệt — không làm thay đổi màn hình hay cửa sổ thật trên máy bạn.
 
 <details>
 <summary>Kết quả Lighthouse Website Production (Đo ngày 02/12/2026)</summary>

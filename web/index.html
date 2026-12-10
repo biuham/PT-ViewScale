@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PT ViewScale v1.6.0 — Obsidian Edition | Your screen. Your rules.</title>
-  <meta name="description" content="The Precision Update: Focus Mode cursor confinement, Game Window Inspector diagnostics, Mini Mode, Frame Hold, and Monitor Picker. Free and open source for Windows x64." />
+  <meta name="description" content="PT ViewScale v1.6.0: Ambient Dimmer, Quick Command Switcher (Ctrl+Alt+Space), Focus Mode, Game Window Inspector, Mini Mode, Frame Hold, and Monitor Picker. Free and open source for Windows x64." />
   <meta property="og:title" content="PT ViewScale v1.6.0 — Obsidian Edition" />
-  <meta property="og:description" content="More control. More freedom. Confine your cursor with Focus Mode, inspect game windows, resize and pin Play Together, and choose your Valorant display." />
+  <meta property="og:description" content="More control. More freedom. Ambient Dimmer, Quick Command Switcher, Focus Mode, Game Window Inspector, Mini Mode, and Valorant display control." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pt-viewscale.vercel.app/" />
   <meta property="og:image" content="https://pt-viewscale.vercel.app/assets/og-image.png?v=1.5.0" />
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="PT ViewScale v1.6.0 — Obsidian Edition" />
-  <meta name="twitter:description" content="More control. More freedom. The Precision Update adds Focus Mode, Game Window Inspector, Mini Mode, and Monitor Picker." />
+  <meta name="twitter:description" content="More control. More freedom. v1.6.0 adds Ambient Dimmer, Quick Command Switcher, Focus Mode, Game Window Inspector, Mini Mode, and Monitor Picker." />
   <meta name="twitter:image" content="https://pt-viewscale.vercel.app/assets/og-image.png?v=1.5.0" />
   <meta name="theme-color" content="#0C0E12" />
   <link rel="canonical" href="https://pt-viewscale.vercel.app/" />
@@ -726,26 +726,26 @@
       <div class="fanned-stage" id="fanned-stage">
         <button type="button" class="fan-card is-focused" data-fan="0" aria-label="Xem tab Play Together" data-i18n-aria="aria.focusPt">
           <picture>
-            <source srcset="./assets/app-playtogether-vi.webp" type="image/webp" data-shot="playtogether" />
-            <img src="./assets/app-playtogether-vi.png" data-shot="playtogether" alt="PT ViewScale v1.5.0 — Tab Play Together với khung hình, Frame Hold, Mini Mode và Focus Mode" width="2160" height="1350" decoding="async" />
+            <source srcset="./assets/app-playtogether-vi.webp?v=1.6.0" type="image/webp" data-shot="playtogether" />
+            <img src="./assets/app-playtogether-vi.png?v=1.6.0" data-shot="playtogether" alt="PT ViewScale v1.6.0 — Tab Play Together với khung hình, Ambient Dimmer, Frame Hold, Mini Mode và Focus Mode" width="2081" height="1292" decoding="async" />
           </picture>
         </button>
         <button type="button" class="fan-card is-next" data-fan="1" aria-label="Xem tab Valorant" data-i18n-aria="aria.focusVal">
           <picture>
-            <source srcset="./assets/app-valorant-vi.webp" type="image/webp" data-shot="valorant" />
-            <img src="./assets/app-valorant-vi.png" data-shot="valorant" alt="PT ViewScale v1.5.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu" width="2160" height="1350" decoding="async" />
+            <source srcset="./assets/app-valorant-vi.webp?v=1.6.0" type="image/webp" data-shot="valorant" />
+            <img src="./assets/app-valorant-vi.png?v=1.6.0" data-shot="valorant" alt="PT ViewScale v1.6.0 — Tab Valorant với Chọn màn hình và chế độ hiển thị mục tiêu" width="2081" height="1292" decoding="async" />
           </picture>
         </button>
         <button type="button" class="fan-card" data-fan="2" aria-label="Xem tab Game khác" data-i18n-aria="aria.focusCustom">
           <picture>
-            <source srcset="./assets/app-custom-vi.webp" type="image/webp" data-shot="custom" />
-            <img src="./assets/app-custom-vi.png" data-shot="custom" alt="PT ViewScale v1.5.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước" width="2160" height="1350" decoding="async" />
+            <source srcset="./assets/app-custom-vi.webp?v=1.6.0" type="image/webp" data-shot="custom" />
+            <img src="./assets/app-custom-vi.png?v=1.6.0" data-shot="custom" alt="PT ViewScale v1.6.0 — Tab Game khác với danh sách chọn cửa sổ, Focus Mode và xem trước" width="2081" height="1292" decoding="async" />
           </picture>
         </button>
         <button type="button" class="fan-card is-prev" data-fan="3" aria-label="Xem cửa sổ Game Window Inspector" data-i18n-aria="aria.focusInspector">
           <picture>
-            <source srcset="./assets/app-inspector-vi.webp" type="image/webp" data-shot="inspector" />
-            <img src="./assets/app-inspector-vi.png" data-shot="inspector" alt="PT ViewScale v1.5.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng" width="1650" height="1140" decoding="async" />
+            <source srcset="./assets/app-inspector-vi.webp?v=1.6.0" type="image/webp" data-shot="inspector" />
+            <img src="./assets/app-inspector-vi.png?v=1.6.0" data-shot="inspector" alt="PT ViewScale v1.6.0 — Game Window Inspector hiển thị hình học cửa sổ, DPI, trạng thái con trỏ và điều kiện tính năng" width="1650" height="1140" decoding="async" />
           </picture>
         </button>
       </div>
@@ -762,6 +762,8 @@
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> <em>Mini Mode</em></span>
           <span class="sep" aria-hidden="true">·</span>
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> <em data-i18n="hotkeys.focusMode">Focus Mode</em></span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> <em data-i18n="hotkeys.quickCommand">Lệnh nhanh</em></span>
           <span class="sep" aria-hidden="true">·</span>
           <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> <em data-i18n="hotkeys.restore">Khôi phục gốc</em></span>
         </div>
@@ -940,7 +942,7 @@
                     <span class="qs-step-num mono">03</span>
                     <strong class="qs-step-title" data-i18n="qs.s3Title">Chọn chế độ phù hợp</strong>
                   </div>
-                  <p class="qs-step-desc" data-i18n="qs.s3Desc">Chọn tỷ lệ khung hình, Mini Mode, Frame Hold, Focus Mode hoặc màn hình mục tiêu.</p>
+                  <p class="qs-step-desc" data-i18n="qs.s3Desc">Chọn tỷ lệ khung hình, Ambient Dimmer, Mini Mode, Frame Hold, Focus Mode, Lệnh nhanh (Ctrl+Alt+Space) hoặc màn hình mục tiêu.</p>
                 </div>
               </li>
             </ol>
@@ -963,6 +965,10 @@
                 <div class="qs-hotkey-item">
                   <span data-i18n="hotkeys.focusMode">Focus Mode</span>
                   <span class="qs-hotkey-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></span>
+                </div>
+                <div class="qs-hotkey-item">
+                  <span data-i18n="hotkeys.quickCommand">Lệnh nhanh</span>
+                  <span class="qs-hotkey-keys"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd></span>
                 </div>
                 <div class="qs-hotkey-item">
                   <span data-i18n="hotkeys.restore">Khôi phục gốc</span>
@@ -1103,6 +1109,20 @@
                   <details>
                     <summary data-i18n="faq.qInspUpload">Báo cáo chẩn đoán có tự động tải lên mạng không?</summary>
                     <p data-i18n="faq.aInspUpload"><strong>Không.</strong> Tệp TXT/JSON chỉ được lưu cục bộ khi bạn bấm xuất, và tự động ẩn bớt thông tin nhạy cảm trước khi lưu.</p>
+                  </details>
+                </div>
+              </div>
+
+              <div class="faq-group">
+                <p class="faq-group-label mono" data-i18n="faq.groupV16">AMBIENT DIMMER &amp; LỆNH NHANH</p>
+                <div class="faq-list">
+                  <details>
+                    <summary data-i18n="faq.qDimmer">Ambient Dimmer hoạt động như thế nào?</summary>
+                    <p data-i18n="faq.aDimmer">Ambient Dimmer (mặc định <strong>tắt</strong>) phủ lớp nền tối Obsidian ngay phía sau cửa sổ game khi bật Wide View hoặc Custom Borderless, hỗ trợ chỉnh độ mờ (<code>10%–95%</code>) và xuyên chuột, tự ẩn khi bạn thu nhỏ game, bật Mini Mode hoặc khôi phục.</p>
+                  </details>
+                  <details>
+                    <summary data-i18n="faq.qQuickCmd">Lệnh nhanh (Ctrl+Alt+Space) dùng để làm gì?</summary>
+                    <p data-i18n="faq.aQuickCmd">Mở thanh tìm kiếm nổi kiểu Spotlight ở bất kỳ đâu để đổi nhanh preset Wide View, preset đã lưu, Mini Mode/Smart Snap, Ambient Dimmer, Focus Mode hoặc Khôi phục khẩn cấp bằng phím <code>1–9</code> hoặc gõ tiếng Việt không dấu; tự động nhả khóa chuột Focus Mode trước khi mở.</p>
                   </details>
                 </div>
               </div>
