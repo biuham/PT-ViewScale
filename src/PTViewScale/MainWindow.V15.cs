@@ -111,7 +111,8 @@ public partial class MainWindow
         SettingsFocusModeKeyHint.Text = Localization.T(
             "Bật hoặc giải phóng giới hạn con trỏ chuột (mặc định Ctrl+Alt+F).",
             "Toggle or release cursor confinement (default Ctrl+Alt+F).");
-        ResetFocusModeHotkeyButton.Content = ResetFocusModeHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to default");
+        ResetFocusModeHotkeyButton.Content = "↺";
+        ResetFocusModeHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to default");
 
         SettingsDiagInspectorTitle.Text = Localization.T("Mở Phân tích cửa sổ", "Open Window Inspector");
         SettingsDiagInspectorHint.Text = Localization.T(

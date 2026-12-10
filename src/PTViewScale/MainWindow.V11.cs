@@ -63,7 +63,8 @@ public partial class MainWindow
         FrameHoldResumeHint.Text = Localization.T("Bấm phím tắt lần nữa để tiếp tục.", "Press the hotkey again to resume.");
         SettingsFrameHoldEnableLabel.Text = Localization.T("Bật giữ khung hình", "Enable Frame Hold");
         SettingsFrameHoldKeyLabel.Text = Localization.T("Phím tắt giữ khung hình", "Frame Hold Hotkey");
-        ResetFrameHoldHotkeyButton.Content = Localization.T("Đặt lại mặc định", "Reset to Default");
+        ResetFrameHoldHotkeyButton.Content = "↺";
+        ResetFrameHoldHotkeyButton.ToolTip = Localization.T("Đặt lại mặc định", "Reset to Default");
         RefreshFrameHoldStatus();
 
         PtSaveProfileText.Text = Localization.T("Lưu preset", "Save preset");
