@@ -799,7 +799,7 @@ public partial class MainWindow
 
     void RefreshCustomGame()
     {
-        bool showConfirm = displayChild != null && !displayConfirmed && activeSessionOwner == ActiveSessionOwner.CustomDisplay;
+        bool showConfirm = displayChild != null && !displayConfirmed && !displayConfirmDialogOpen && activeSessionOwner == ActiveSessionOwner.CustomDisplay;
         CustomConfirmBanner.Visibility = showConfirm ? Visibility.Visible : Visibility.Collapsed;
         if (showConfirm && displayConfirmDeadline != null)
         {

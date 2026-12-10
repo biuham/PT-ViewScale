@@ -20,6 +20,7 @@
   <ItemGroup>
     <EmbeddedResource Include="app.ico" />
     <Resource Include="logo.png" />
+    <Resource Include="Assets\play-together-logo.png" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>

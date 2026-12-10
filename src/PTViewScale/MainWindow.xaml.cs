@@ -70,7 +70,7 @@ public partial class MainWindow : Window
     Process? viewportChild, displayChild;
     ActiveSessionOwner activeSessionOwner = ActiveSessionOwner.None;
     bool canToggle, canRestore, viewportBusy, displayBusy, viewportRestorePending, displayRestorePending;
-    bool displayConfirmed, valorantSeenRunning, closeAfterRestore, forceExit, allowClose, initializing = true, updatingCombos, trayRevealRequested;
+    bool displayConfirmed, displayConfirmDialogOpen, valorantSeenRunning, closeAfterRestore, forceExit, allowClose, initializing = true, updatingCombos, trayRevealRequested;
     string? viewportError, displayError, displayNotice, displayNoticeTitle, appliedPtLabel, appliedValLabel, appliedValCompactLabel;
     string? savedValDeviceName, activeValDeviceName, hotkeyValidationWarning;
     int savedValWidth, savedValHeight, savedValHz, origValWidth, origValHeight, origValHz, tickCounter, valorantExitedTicks;
@@ -904,6 +904,7 @@ public partial class MainWindow : Window
 
     void HandleRestoreAll()
     {
+        displayConfirmDialogOpen = false;
         HideBackdrop("emergency_restore");
         EmergencyReleaseFocusMode();
         frameHoldSession.EmergencyRestore();
@@ -1769,7 +1770,18 @@ public partial class MainWindow : Window
             string modeTag = isCustom ? "Display Mode" : "True Stretched";
             string summary = $"{origValWidth}×{origValHeight} @ {origValHz} Hz  →  {appliedValLabel} | {modeTag}";
             int remSecs = Math.Max(1, 15 - (int)Math.Ceiling(displayConfirmDeadline?.Elapsed.TotalSeconds ?? 0));
-            bool keep = UI.ObsidianConfirmDialog.Confirm(this, summary, !Localization.IsEnglish, remSecs);
+            bool keep;
+            displayConfirmDialogOpen = true;
+            ValConfirmBanner.Visibility = Visibility.Collapsed;
+            CustomConfirmBanner.Visibility = Visibility.Collapsed;
+            try
+            {
+                keep = UI.ObsidianConfirmDialog.Confirm(this, summary, !Localization.IsEnglish, remSecs);
+            }
+            finally
+            {
+                displayConfirmDialogOpen = false;
+            }
             if (keep && displayChild != null && !displayConfirmed)
                 await ConfirmDisplayMode();
             else if (!keep && displayChild != null && !displayConfirmed)
@@ -2382,7 +2394,7 @@ public partial class MainWindow : Window
     {
         bool valActive = displayChild != null && activeSessionOwner == ActiveSessionOwner.Valorant;
         bool otherActive = viewportChild != null || viewportBusy || (displayChild != null && !valActive);
-        bool showConfirm = valActive && !displayConfirmed;
+        bool showConfirm = valActive && !displayConfirmed && !displayConfirmDialogOpen;
         ValConfirmBanner.Visibility = showConfirm ? Visibility.Visible : Visibility.Collapsed;
         if (showConfirm && displayConfirmDeadline != null)
         {
@@ -2762,6 +2774,7 @@ public partial class MainWindow : Window
         displayChild = null;
         RefreshFrameHoldConflict();
         displayConfirmed = false;
+        displayConfirmDialogOpen = false;
         displayConfirmDeadline = null;
         activeValDeviceName = null;
         appliedValLabel = null;
