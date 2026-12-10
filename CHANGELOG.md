@@ -4,6 +4,21 @@ All notable releases of **PT ViewScale** are documented here. For official downl
 
 ---
 
+## [v1.6.0] — Ambient Dimmer & Quick Command Switcher (2026-12-10)
+
+**Obsidian Edition** · *Focus deeper. Switch faster.*
+
+### Added
+- **Ambient Dimmer (Focus Backdrop):** Optional, default-OFF Obsidian dark backdrop (`#090C10`, opacity `10%–95%`, default `80%`, click-through enabled by default) placed immediately behind the active game window via Win32 `SetWindowPos` (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT`) during **Wide View** or **Custom Borderless**. Automatically hides on game minimize/close, Mini Mode transition, Restore / Emergency Restore (`Ctrl+Alt+R`), or app exit.
+- **Quick Command Switcher (`Ctrl+Alt+Space`):** Spotlight-style floating Obsidian command palette accessible via customizable global hotkey (`Ctrl+Alt+Space`), header button, or tray menu. Features Vietnamese diacritic-insensitive fuzzy search, `1–9` instant run, saved presets, Mini Mode & Smart Snap, Focus Mode, Ambient Dimmer presets (`60% / 80% / 95%`), Game Window Inspector, and Emergency Restore. Automatically releases Focus Mode `ClipCursor` before opening and restores focus to the previous foreground window on close.
+
+### Improved
+- **Upgraded 3-Tab Icons & Card Headers:** Embedded the official Play Together logo as a WPF resource for both the tab badge and card header (matching Valorant's symmetry) and upgraded the **Custom Game** tab + card header to a crisp filled Gamepad emblem.
+- **Single Display Mode Confirmation Dialog:** Hidden the redundant background confirmation banner while the `Confirm Display Mode` modal dialog is open.
+- **Obsidian Control Consistency:** Custom dark `ObsidianSlider` and `DarkCheckBox` styling for Ambient Dimmer, unified 6-row Shortcuts settings layout, and fixed localized hotkey reset button labels.
+
+---
+
 ## [v1.5.2] — One-Click Auto-Update (2026-12-03)
 
 **Obsidian Edition** · *Check, verify, overwrite, relaunch.*

@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.5.2",
-    file: "PTViewScale-v1.5.2-win-x64.zip",
-    sizeBytes: 76196094,
-    date: "2026-12-03",
+    version: "v1.6.0",
+    file: "PTViewScale-v1.6.0-win-x64.zip",
+    sizeBytes: 76286843,
+    date: "2026-12-10",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/SHA256SUMS.txt",
-    sha256: "b0fd0ce2bdf618f6feee8f70eaac6727d4422d34011c5fc6259d8aac712ca74c"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/PTViewScale-v1.6.0-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/SHA256SUMS.txt",
+    sha256: "da3e0e47337f9972660a0ee9c2e05bdb26992355eafe0114a5ed13781be78570"
   };
 
   const I18N = {
@@ -38,7 +38,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "v1.5.2 — TỰ CẬP NHẬT & TỐI ƯU HIỆU NĂNG",
+      "hero.badge": "v1.6.0 — AMBIENT DIMMER & LỆNH NHANH",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -212,7 +212,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "v1.5.2 — AUTO-UPDATE & PERFORMANCE",
+      "hero.badge": "v1.6.0 — AMBIENT DIMMER & QUICK COMMAND",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",

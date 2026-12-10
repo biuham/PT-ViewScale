@@ -3,11 +3,11 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.5.2 — Your screen. Your rules. Obsidian Edition" width="100%" />
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.6.0 — Your screen. Your rules. Obsidian Edition" width="100%" />
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2"><img src="https://img.shields.io/badge/Phiên%20bản-v1.5.2-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.5.2" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.0"><img src="https://img.shields.io/badge/Phiên%20bản-v1.6.0-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.6.0" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2"><strong>Tải v1.5.2</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.0"><strong>Tải v1.6.0</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
 </div>
 
 ---
@@ -22,7 +22,7 @@
 - [Tổng quan sản phẩm](#tổng-quan-sản-phẩm)
 - [Ảnh chụp giao diện thực tế](#ảnh-chụp-giao-diện-thực-tế)
 - [Tính năng cốt lõi](#tính-năng-cốt-lõi)
-- [Có gì mới trong v1.5.2](#có-gì-mới-trong-v152)
+- [Có gì mới trong v1.6.0](#có-gì-mới-trong-v160)
 - [Ma trận tương thích](#ma-trận-tương-thích)
 - [Tải xuống & Cài đặt](#tải-xuống--cài-đặt)
 - [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
@@ -75,16 +75,15 @@
 
 ---
 
-## Có gì mới trong v1.5.2
+## Có gì mới trong v1.6.0
 
-**v1.5.2 — Tự cập nhật một chạm & tối ưu hiệu năng** (*Obsidian Edition*) kế thừa `v1.5.0 — The Precision Update` và bổ sung:
+**v1.6.0 — Ambient Dimmer & Lệnh nhanh** (*Obsidian Edition*) kế thừa `v1.5.2` và bổ sung:
 
-- **Tự cập nhật & cài đè một chạm có xác minh SHA-256:** Bấm **Kiểm tra cập nhật**, khi có bản mới nút chuyển sang **Cập nhật ngay** — tự tải gói phù hợp kèm tiến độ trực tiếp, xác minh `SHA256SUMS.txt`, cài đè an toàn `PTViewScale.exe` và tự mở lại ứng dụng.
-- **Khởi động nhanh hơn ~5×:** Bật ReadyToRun (`PublishReadyToRun=true`) cho gói portable `win-x64` để biên dịch sẵn mã máy x64, giảm hẳn đột biến CPU khi mở ứng dụng.
-- **Quét lười đúng tab:** Hoãn quét GPU, chế độ màn hình và danh sách cửa sổ/icon cho tới khi bạn chuyển sang tab **Valorant**, **Game khác** hoặc **Cài đặt → Chẩn đoán**.
-- **Nhẹ CPU khi chạy nền:** Bổ sung lối tắt Win32 `FindWindowExW("UnityWndClass")` để không quét toàn bộ tiến trình hệ thống khi Play Together chưa mở.
+- **Ambient Dimmer (Lớp nền tối tập trung):** Phủ lớp nền tối Obsidian (`#090C10`, độ mờ `10%–95%`, mặc định tắt, hỗ trợ xuyên chuột) ngay sau cửa sổ game khi bật Wide View hoặc Custom Borderless bằng Win32 `SetWindowPos`, tự ẩn khi thu nhỏ game, bật Mini Mode, khôi phục hoặc thoát app.
+- **Lệnh nhanh — Quick Command Switcher (`Ctrl+Alt+Space`):** Thanh lệnh nổi kiểu Spotlight tìm kiếm tiếng Việt không dấu, chạy nhanh bằng phím `1–9`, chuyển preset Wide View & preset đã lưu, Mini Mode/Smart Snap, Focus Mode, Ambient Dimmer, Inspector và Khôi phục khẩn cấp; tự nhả chuột Focus Mode trước khi mở.
+- **Đồng bộ bộ icon 3 tab & hộp thoại xác nhận gọn gàng:** Nhúng logo gốc Play Together cho cả tab & header card giống Valorant, nâng cấp icon Game khác thành biểu tượng tay cầm đặc, đồng bộ control Obsidian tối và bỏ banner hoàn tác thừa phía sau popup xác nhận Display Mode.
 
-Xem toàn bộ lịch sử phiên bản (`v1.5.2` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
+Xem toàn bộ lịch sử phiên bản (`v1.6.0` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -110,18 +109,18 @@ Xem toàn bộ lịch sử phiên bản (`v1.5.2` → `v1.0.0`) tại [CHANGELOG
 
 ## Tải xuống & Cài đặt
 
-Các gói chính thức v1.5.2 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2):
+Các gói chính thức v1.6.0 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.0):
 
 | Gói tải xuống | Dung lượng | Yêu cầu |
 |---|---:|---|
-| [`PTViewScale-v1.5.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64.zip) | 72.7 MiB | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
-| [`PTViewScale-v1.5.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale-v1.5.2-win-x64-net10.zip) | 0.55 MiB | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.6.0-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/PTViewScale-v1.6.0-win-x64.zip) | 72.75 MiB | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
+| [`PTViewScale-v1.6.0-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/PTViewScale-v1.6.0-win-x64-net10.zip) | 0.57 MiB | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-*(Trang phát hành v1.5.2 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.5.2/SHA256SUMS.txt).)*
+*(Trang phát hành v1.6.0 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.0/SHA256SUMS.txt).)*
 
 **Liên kết chính thức:**
 - Website chính thức: https://pt-viewscale.vercel.app/
-- Bản phát hành v1.5.2: https://github.com/biuham/PT-ViewScale/releases/tag/v1.5.2
+- Bản phát hành v1.6.0: https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.0
 - Bản phát hành mới nhất: https://github.com/biuham/PT-ViewScale/releases/latest
 
 ### Kiểm tra mã băm SHA-256
@@ -129,13 +128,13 @@ Các gói chính thức v1.5.2 trên [GitHub Releases](https://github.com/biuham
 Trước khi chạy tệp thực thi, hãy kiểm tra tệp ZIP đã tải có khớp với mã băm trong `SHA256SUMS.txt` hay không:
 
 ```powershell
-Get-FileHash .\PTViewScale-v1.5.2-win-x64.zip -Algorithm SHA256
+Get-FileHash .\PTViewScale-v1.6.0-win-x64.zip -Algorithm SHA256
 ```
 
-Mã SHA-256 chính thức của `PTViewScale-v1.5.2-win-x64.zip`:
+Mã SHA-256 chính thức của `PTViewScale-v1.6.0-win-x64.zip`:
 
 ```text
-b0fd0ce2bdf618f6feee8f70eaac6727d4422d34011c5fc6259d8aac712ca74c
+da3e0e47337f9972660a0ee9c2e05bdb26992355eafe0114a5ed13781be78570
 ```
 
 Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công cụ **Xác minh SHA-256** tại [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). Công cụ tính toán hoàn toàn phía máy khách qua Web Crypto API — tệp không bao giờ được tải lên máy chủ.
@@ -148,7 +147,7 @@ Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công
 
 ## Hướng dẫn nhanh
 
-1. Tải và giải nén **`PTViewScale-v1.5.2-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
+1. Tải và giải nén **`PTViewScale-v1.6.0-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
 2. Chọn quy trình sử dụng phù hợp:
    - **Play Together (Mở rộng góc nhìn):** Mở game ở chế độ **Cửa sổ (Windowed)** → chọn tỉ lệ (`64:9`, `16:3`, `32:9`) hoặc kích thước tùy chỉnh → bấm **Bật góc nhìn rộng** (`Ctrl+Alt+Z`).
    - **Play Together (Mini Mode & Smart Snap):** Khôi phục góc nhìn rộng nếu đang bật → chọn kích thước Mini Mode → bấm **Bật Mini Mode** (`Ctrl+Alt+M`) → mở **Vị trí** để căn góc.
