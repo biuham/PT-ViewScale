@@ -484,6 +484,19 @@ public partial class MainWindow
                 return 1;
             }
 
+            var hiDpiWork = new Rect(0, 0, 1706.67, 1018.67);
+            var hiDpiBounds = UI.WindowPlacementHelper.ComputeStartupBounds(hiDpiWork, null);
+            var laptopWork = new Rect(0, 0, 1536, 825.6);
+            var laptopBounds = UI.WindowPlacementHelper.ComputeStartupBounds(laptopWork, null);
+            if (hiDpiBounds.Height != UI.WindowPlacementHelper.PreferredHeight
+                || hiDpiBounds.Top + hiDpiBounds.Height > hiDpiWork.Bottom
+                || laptopBounds.Height > laptopWork.Height * 0.94 + 0.01
+                || laptopBounds.Top + laptopBounds.Height > laptopWork.Bottom)
+            {
+                Console.Error.WriteLine($"V16_SELF_CHECK_FAIL startup_bounds: hiDpi={hiDpiBounds}, laptop={laptopBounds}");
+                return 1;
+            }
+
             Console.WriteLine($"V16_SELF_CHECK_OK ({bdMsg}; {qcMsg})");
             return 0;
         }

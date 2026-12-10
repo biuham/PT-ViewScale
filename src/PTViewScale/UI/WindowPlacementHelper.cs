@@ -9,11 +9,11 @@ namespace PTViewScale.UI;
 
 public static class WindowPlacementHelper
 {
-    internal const int CurrentLayoutVersion = 3;
+    internal const int CurrentLayoutVersion = 4;
     internal const double PreferredWidth = 1440;
-    internal const double PreferredHeight = 900;
+    internal const double PreferredHeight = 924;
     internal const double UpgradeMinWidth = 1360;
-    internal const double UpgradeMinHeight = 860;
+    internal const double UpgradeMinHeight = 924;
 
     internal record Placement(double Left, double Top, double Width, double Height, int LayoutVersion = 0);
 
@@ -102,7 +102,9 @@ public static class WindowPlacementHelper
         if (hasValidPos && IsReasonablyOnWorkArea(workDip, saved!.Left, saved.Top, width, height))
         {
             left = Math.Clamp(saved.Left, workDip.Left, workDip.Left + (workW - width));
-            top = Math.Clamp(saved.Top, workDip.Top, workDip.Top + (workH - height));
+            top = !restoreUserSize && saved.Top + height > workDip.Bottom
+                ? workDip.Top + (workH - height) / 2
+                : Math.Clamp(saved.Top, workDip.Top, workDip.Top + (workH - height));
         }
         else
         {

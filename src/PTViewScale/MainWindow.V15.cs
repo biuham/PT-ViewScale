@@ -642,14 +642,17 @@ public partial class MainWindow
             var initial = UI.WindowPlacementHelper.ComputeStartupBounds(workArea, null);
             var upgradedBounds = UI.WindowPlacementHelper.ComputeStartupBounds(workArea,
                 new UI.WindowPlacementHelper.Placement(-1500, 300, 1200, 700, 2));
+            var v3UpgradedBounds = UI.WindowPlacementHelper.ComputeStartupBounds(workArea,
+                new UI.WindowPlacementHelper.Placement(-1500, 80, 1399, 867, 3));
             var resizedBounds = UI.WindowPlacementHelper.ComputeStartupBounds(workArea,
-                new UI.WindowPlacementHelper.Placement(-1500, 10, 880, 640, 3));
+                new UI.WindowPlacementHelper.Placement(-1500, 10, 880, 640, UI.WindowPlacementHelper.CurrentLayoutVersion));
             var smallBounds = UI.WindowPlacementHelper.ComputeStartupBounds(new Rect(0, 24, 800, 600), null);
-            Assert(initial is { Width: 1440, Height: 900, Left: -1680, Top: 30 }
-                && upgradedBounds is { Width: 1360, Height: 860, Left: -1500, Top: 140 }
+            Assert(initial is { Width: 1440, Height: 924, Left: -1680, Top: 18 }
+                && upgradedBounds is { Width: 1360, Height: 924, Left: -1500, Top: 18 }
+                && v3UpgradedBounds is { Width: 1399, Height: 924, Left: -1500, Top: 18 }
                 && resizedBounds is { Width: 880, Height: 640 }
                 && smallBounds is { Width: 800, Height: 600, Left: 0, Top: 24 },
-                "Startup bounds: center defaults, migrate once, preserve v3 resize, fit small work area");
+                "Startup bounds: center defaults, migrate v2/v3 once, preserve v4 resize, fit small work area");
 
             // WI-01 & WI-02: Real native inspection on desktop/shell or invalid HWND + geometry/DPI
             var realInspector = new WindowInspectionService();
