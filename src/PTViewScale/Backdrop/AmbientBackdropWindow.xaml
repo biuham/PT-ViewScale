@@ -1,0 +1,19 @@
+<Window x:Class="PTViewScale.Backdrop.AmbientBackdropWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Focusable="False"
+        Topmost="False"
+        WindowStartupLocation="Manual"
+        Left="-32000"
+        Top="-32000"
+        Width="1"
+        Height="1"
+        Title="PT ViewScale Ambient Backdrop">
+  <Border x:Name="BackdropSurface" Background="#090C10" />
+</Window>
