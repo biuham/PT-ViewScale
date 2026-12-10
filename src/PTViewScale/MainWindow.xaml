@@ -794,6 +794,17 @@
                             </Border>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="QuickCommandButton" Style="{StaticResource SecondaryOutlineButton}"
+                            MinHeight="28" Padding="9,4" Margin="0,0,8,0" VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="QuickCommandButton"
+                            Click="OpenQuickCommandClick">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="M 3,4 L 7,8 L 3,12 M 8.5,12 L 13,12"
+                                  Stroke="#65D4BC" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Fill="Transparent" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" />
+                            <TextBlock x:Name="QuickCommandButtonText" Text="Lệnh nhanh" FontSize="12" FontWeight="SemiBold" Foreground="#E6ECF4" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="WindowInspectorButton" Style="{StaticResource SecondaryOutlineButton}"
                             MinHeight="28" Padding="9,4" Margin="0,0,8,0" VerticalAlignment="Center"
                             AutomationProperties.AutomationId="WindowInspectorButton"
@@ -1111,6 +1122,56 @@
                                         </StackPanel>
                                     </Border>
                                 </Grid>
+                                <!-- Ambient Dimmer (Focus Backdrop) Strip -->
+                                <Border x:Name="AmbientBackdropBar" Style="{StaticResource CardPanel}" Padding="12,8" Margin="0,0,0,10"
+                                        AutomationProperties.AutomationId="AmbientBackdropBar">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="28" Height="28" CornerRadius="14"
+                                                Background="#16212E" BorderBrush="#2D3C4E" BorderThickness="1"
+                                                VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <Path Data="M 9.5,2.5 A 5.5,5.5 0 1 0 13.5,10.5 A 4.2,4.2 0 1 1 9.5,2.5 Z"
+                                                  Stroke="#A8C5E5" StrokeThickness="1.25" StrokeLineJoin="Round"
+                                                  Fill="Transparent" Width="13" Height="13" Stretch="Uniform"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="BackdropBarTitle" Text="Ambient Dimmer" FontSize="13" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center" />
+                                                <Border x:Name="BackdropStatusPill" Background="#121821" BorderBrush="#2A3442" BorderThickness="1"
+                                                        CornerRadius="10" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="BackdropStatusText" Text="Đang tắt" FontSize="10" FontWeight="SemiBold" Foreground="#949CAD" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock x:Name="BackdropBarSubtitle" Text="Phủ lớp nền tối Obsidian ngay sau cửa sổ game khi bật Wide View hoặc Custom Borderless."
+                                                       FontSize="11" Foreground="#949CAD" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                                            <TextBlock x:Name="BackdropOpacityLabel" Text="Độ mờ" FontSize="11.5" Foreground="#949CAD" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <Slider x:Name="BackdropOpacitySlider" Width="110" Minimum="10" Maximum="95" Value="80"
+                                                    SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="5"
+                                                    VerticalAlignment="Center" ValueChanged="BackdropOpacityChanged"
+                                                    AutomationProperties.AutomationId="BackdropOpacitySlider" />
+                                            <TextBlock x:Name="BackdropOpacityValueText" Text="80%" FontFamily="Consolas" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="#A8C5E5" Width="34" TextAlignment="Right" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                        <CheckBox x:Name="BackdropClickThroughCheck" Grid.Column="3" Content="Xuyên chuột" IsChecked="True"
+                                                  Foreground="#C7D0DC" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,14,0"
+                                                  Checked="BackdropOptionsChanged" Unchecked="BackdropOptionsChanged"
+                                                  AutomationProperties.AutomationId="BackdropClickThroughCheck" />
+                                        <CheckBox x:Name="BackdropEnabledToggle" Grid.Column="4" VerticalAlignment="Center"
+                                                  Style="{StaticResource ObsidianToggleSwitch}"
+                                                  Checked="BackdropOptionsChanged" Unchecked="BackdropOptionsChanged"
+                                                  AutomationProperties.AutomationId="BackdropEnabledToggle"
+                                                  AutomationProperties.LabeledBy="{Binding ElementName=BackdropBarTitle}" />
+                                    </Grid>
+                                </Border>
                                 <Grid x:Name="PtUtilityRow">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="28*" />
@@ -2705,6 +2766,30 @@
                                                             MinWidth="30" MinHeight="28" Padding="7,2" Margin="6,0,0,0" FontSize="12"
                                                             Content="↺" ToolTip="Đặt lại mặc định"
                                                             AutomationProperties.AutomationId="ResetFocusModeHotkey" Click="ResetFocusModeHotkeyClick" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <Border BorderBrush="#1F2733" BorderThickness="0,1,0,0" Padding="18,14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="SettingsQuickCommandKeyLabel" Text="Phím tắt Lệnh nhanh" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                                                    <TextBlock x:Name="SettingsQuickCommandKeyHint" Text="Mở thanh lệnh nổi chuyển nhanh chế độ &amp; preset (mặc định Ctrl+Alt+Space)." Foreground="#949CAD" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Button x:Name="EditQuickCommandHotkeyButton" Style="{StaticResource HotkeyButton}"
+                                                            Click="EditQuickCommandHotkeyClick" LostKeyboardFocus="HotkeyButtonLostFocus"
+                                                            AutomationProperties.AutomationId="EditQuickCommandHotkey"
+                                                            AutomationProperties.LabeledBy="{Binding ElementName=SettingsQuickCommandKeyLabel}">
+                                                        <StackPanel x:Name="QuickCommandHotkeyContent" Orientation="Horizontal" VerticalAlignment="Center" />
+                                                    </Button>
+                                                    <Button x:Name="ResetQuickCommandHotkeyButton" Style="{StaticResource SecondaryOutlineButton}"
+                                                            MinWidth="30" MinHeight="28" Padding="7,2" Margin="6,0,0,0" FontSize="12"
+                                                            Content="↺" ToolTip="Đặt lại mặc định"
+                                                            AutomationProperties.AutomationId="ResetQuickCommandHotkey" Click="ResetQuickCommandHotkeyClick" />
                                                 </StackPanel>
                                             </Grid>
                                         </Border>

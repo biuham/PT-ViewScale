@@ -24,7 +24,7 @@ namespace PTViewScale;
 public partial class MainWindow : Window
 {
     const int ToggleHotkey = 1, RestoreHotkey = 2;
-    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniMode, FocusMode }
+    enum HotkeyTarget { None, Toggle, Restore, FrameHold, MiniMode, FocusMode, QuickCommand }
     enum DisplayNoticeKind { None, AutoRevertTimeout, AutoRestoreOnExit }
     enum ActiveSessionOwner { None, PlayTogether, Valorant, CustomBorderless, CustomDisplay }
 
@@ -142,6 +142,7 @@ public partial class MainWindow : Window
         if (args is ["--update-self-check"]) return UpdateService.RunSelfCheck();
         if (args is ["--v14-self-check"]) return RunV14SelfCheck();
         if (args is ["--v15-self-check"]) return RunV15SelfCheck();
+        if (args is ["--v16-self-check"]) return RunV16SelfCheck();
         UpdateService.ScheduleCleanupIfRequested(args);
         if (args is ["--preview-confirm"])
         {
@@ -262,6 +263,7 @@ public partial class MainWindow : Window
         InitializeV11();
         InitializeV14(saved);
         InitializeV15(saved);
+        InitializeV16(saved);
         ApplyLanguage(refreshDisplayCombos: false);
         timer.Tick += (_, _) => OnTimerTick();
     }
@@ -332,6 +334,7 @@ public partial class MainWindow : Window
         canToggle = Native.RegisterHotKey(hwnd, ToggleHotkey, toggleBinding.RegisterModifiers, toggleBinding.VirtualKey);
         RegisterMiniModeHotkeyOnInit();
         RegisterFocusModeHotkeyOnInit();
+        RegisterQuickCommandHotkeyOnInit();
         AppLogger.Info($"Started PT ViewScale v{AppLogger.AppVersion} (lang={Localization.CurrentLanguage}, toggle={toggleBinding.CanonicalText}, restore={restoreBinding.CanonicalText}, startInTray={startInTray})");
         if (!canRestore) AppLogger.Warn($"RegisterHotKey failed for restore shortcut {restoreBinding.CanonicalText}");
         if (!canToggle) AppLogger.Warn($"RegisterHotKey failed for toggle shortcut {toggleBinding.CanonicalText}");
@@ -637,6 +640,7 @@ public partial class MainWindow : Window
             "Giữ và tiếp tục khung hình khi game ở chế độ cửa sổ.",
             "Hold and resume the frame while the game is in windowed mode.");
         ApplyLanguageV15();
+        ApplyLanguageV16();
 
         if (refreshDisplayCombos)
         {
@@ -783,12 +787,19 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (recordingHotkey == HotkeyTarget.QuickCommand)
+        {
+            SaveQuickCommandHotkey(candidate);
+            return;
+        }
+
         var other = recordingHotkey == HotkeyTarget.Toggle ? restoreBinding : toggleBinding;
-        if (candidate == other || candidate == frameHoldBinding || candidate == miniModeBinding || candidate == focusModeBinding)
+        if (candidate == other || candidate == frameHoldBinding || candidate == miniModeBinding || candidate == focusModeBinding || candidate == quickCommandBinding)
         {
             string otherName = candidate == frameHoldBinding ? SettingsFrameHoldKeyLabel.Text
                 : candidate == miniModeBinding ? SettingsMiniModeKeyLabel.Text
                 : candidate == focusModeBinding ? SettingsFocusModeKeyLabel.Text
+                : candidate == quickCommandBinding ? SettingsQuickCommandKeyLabel.Text
                 : recordingHotkey == HotkeyTarget.Toggle ? FooterRestoreLabel.Text : FooterToggleLabel.Text;
             ShowHotkeyConflict(candidate, otherName);
             return;
@@ -839,7 +850,7 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(HandleDisplayTopologyChanged);
             return 0;
         }
-        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniModeHotkey && wParam != FocusModeHotkey) return 0;
+        if (message != Native.WmHotkey || wParam != ToggleHotkey && wParam != RestoreHotkey && wParam != MiniModeHotkey && wParam != FocusModeHotkey && wParam != QuickCommandHotkey) return 0;
         handled = true;
         if (recordingHotkey != HotkeyTarget.None)
         {
@@ -855,6 +866,12 @@ public partial class MainWindow : Window
                 else ShowHotkeyConflict(focusModeBinding, SettingsFocusModeKeyLabel.Text);
                 return 0;
             }
+            if (wParam == QuickCommandHotkey)
+            {
+                if (recordingHotkey == HotkeyTarget.QuickCommand) CancelHotkeyRecording();
+                else ShowHotkeyConflict(quickCommandBinding, SettingsQuickCommandKeyLabel.Text);
+                return 0;
+            }
             bool isRestore = wParam == RestoreHotkey;
             if (isRestore) HandleRestoreAll();
             if (recordingHotkey == (isRestore ? HotkeyTarget.Restore : HotkeyTarget.Toggle))
@@ -867,6 +884,7 @@ public partial class MainWindow : Window
         if (wParam == RestoreHotkey) HandleRestoreAll();
         else if (wParam == MiniModeHotkey) HandleMiniModeToggle();
         else if (wParam == FocusModeHotkey) HandleFocusModeHotkey();
+        else if (wParam == QuickCommandHotkey) OpenQuickCommandPalette();
         else HandleToggleAction();
         return 0;
     }
@@ -886,6 +904,7 @@ public partial class MainWindow : Window
 
     void HandleRestoreAll()
     {
+        HideBackdrop("emergency_restore");
         EmergencyReleaseFocusMode();
         frameHoldSession.EmergencyRestore();
         if (miniModeSession?.IsActive == true)
@@ -981,7 +1000,11 @@ public partial class MainWindow : Window
             FocusModeConfinement: focusConfinementMode.ToString(),
             InspectorLiveMonitoring: inspectorLiveMonitoringPref,
             InspectorWindowWidth: savedInspectorWidth,
-            InspectorWindowHeight: savedInspectorHeight));
+            InspectorWindowHeight: savedInspectorHeight,
+            BackdropEnabled: backdropEnabled,
+            BackdropOpacity: backdropOpacity,
+            BackdropClickThrough: backdropClickThrough,
+            QuickCommandHotkey: quickCommandBinding.CanonicalText));
     }
 
     void TrayOptionChanged(object sender, RoutedEventArgs e)
@@ -1556,6 +1579,7 @@ public partial class MainWindow : Window
                     appliedPtLabel = pendingLabel;
                     AppLogger.Info($"Play Together wide view applied: {pendingLabel}");
                 }
+                SyncBackdropForActiveViewport();
             }
             else if (!reply.Active && reply.Error == null)
             {
@@ -2507,6 +2531,8 @@ public partial class MainWindow : Window
             recordingHotkey == HotkeyTarget.MiniMode, canMiniModeHotkey, SettingsMiniModeKeyLabel.Text);
         RenderHotkeyButton(EditFocusModeHotkeyButton, FocusModeHotkeyContent, focusModeBinding,
             recordingHotkey == HotkeyTarget.FocusMode, canFocusModeHotkey, SettingsFocusModeKeyLabel.Text);
+        RenderHotkeyButton(EditQuickCommandHotkeyButton, QuickCommandHotkeyContent, quickCommandBinding,
+            recordingHotkey == HotkeyTarget.QuickCommand, canQuickCommandHotkey, SettingsQuickCommandKeyLabel.Text);
         RenderFrameHoldKeycaps(FrameHoldKeycapPanel, frameHoldBinding, minKeyWidth: 22);
         RenderFrameHoldKeycaps(FrameHoldRestoreKeycaps, restoreBinding, minKeyWidth: 22);
 
@@ -2542,6 +2568,12 @@ public partial class MainWindow : Window
                 warning = Localization.T(
                     $"Phím tắt Chế độ tập trung {focusModeBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
                     $"Focus Mode shortcut {focusModeBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
+            }
+            else if (!canQuickCommandHotkey)
+            {
+                warning = Localization.T(
+                    $"Phím tắt Lệnh nhanh {quickCommandBinding.CanonicalText} đang bị ứng dụng khác dùng. Bấm vào phím tắt ở trên để đổi.",
+                    $"Quick Command shortcut {quickCommandBinding.CanonicalText} is in use by another app. Click the shortcut above to change it.");
             }
         }
 
@@ -2704,6 +2736,7 @@ public partial class MainWindow : Window
 
     void DropViewportChild()
     {
+        HideBackdrop("viewport_stopped");
         if (viewportChild == null) return;
         try { viewportChild.StandardInput.Close(); }
         catch (IOException) { }
@@ -2779,6 +2812,7 @@ public partial class MainWindow : Window
         frameHoldSession.Dispose();
         DisposeV14();
         DisposeV15();
+        DisposeV16();
         AppLogger.Info("Exiting PT ViewScale");
         base.OnClosed(e);
     }

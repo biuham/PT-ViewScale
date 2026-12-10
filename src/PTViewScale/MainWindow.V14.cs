@@ -185,6 +185,7 @@ public partial class MainWindow
     void HandleMiniModeToggle()
     {
         if (miniModeSession == null) return;
+        HideBackdrop("mini_mode_transition");
         ReleaseFocusModeForTransition("mini_mode_transition");
         miniModeErrorHint = null;
 

@@ -14,17 +14,20 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
     internal const uint ModShift = 0x0004;
     internal const uint ModNoRepeat = 0x4000;
     internal const uint VkOem3 = 0xC0;
+    internal const uint VkSpace = 0x20;
     internal const string DefaultToggleText = "Ctrl+Alt+Z";
     internal const string DefaultRestoreText = "Ctrl+Alt+R";
     internal const string DefaultFrameHoldText = "`";
     internal const string DefaultMiniModeText = "Ctrl+Alt+M";
     internal const string DefaultFocusModeText = "Ctrl+Alt+F";
+    internal const string DefaultQuickCommandText = "Ctrl+Alt+Space";
 
     internal static readonly HotkeyBinding DefaultToggle = new(ModControl | ModAlt, 'Z', DefaultToggleText);
     internal static readonly HotkeyBinding DefaultRestore = new(ModControl | ModAlt, 'R', DefaultRestoreText);
     internal static readonly HotkeyBinding DefaultFrameHold = new(0, VkOem3, DefaultFrameHoldText);
     internal static readonly HotkeyBinding DefaultMiniMode = new(ModControl | ModAlt, 'M', DefaultMiniModeText);
     internal static readonly HotkeyBinding DefaultFocusMode = new(ModControl | ModAlt, 'F', DefaultFocusModeText);
+    internal static readonly HotkeyBinding DefaultQuickCommand = new(ModControl | ModAlt, VkSpace, DefaultQuickCommandText);
 
     internal uint RegisterModifiers => Modifiers | ModNoRepeat;
 
@@ -104,6 +107,7 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
             >= Key.A and <= Key.Z => (uint)('A' + (key - Key.A)),
             >= Key.D0 and <= Key.D9 => (uint)('0' + (key - Key.D0)),
             >= Key.F1 and <= Key.F12 => (uint)(0x70 + (key - Key.F1)),
+            Key.Space when mods != 0 => VkSpace,
             Key.Oem3 when allowSingleKey => VkOem3,
             _ => 0
         };
@@ -138,6 +142,15 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
         if (DefaultFocusMode != toggle && DefaultFocusMode != restore && DefaultFocusMode != frameHold && DefaultFocusMode != miniMode)
             return DefaultFocusMode;
         return new HotkeyBinding(ModControl | ModAlt, 'K', "Ctrl+Alt+K");
+    }
+
+    internal static HotkeyBinding NormalizeQuickCommand(string? text, HotkeyBinding toggle, HotkeyBinding restore, HotkeyBinding frameHold, HotkeyBinding miniMode, HotkeyBinding focusMode)
+    {
+        if (TryParse(text, out var parsed) && parsed != toggle && parsed != restore && parsed != frameHold && parsed != miniMode && parsed != focusMode)
+            return parsed;
+        if (DefaultQuickCommand != toggle && DefaultQuickCommand != restore && DefaultQuickCommand != frameHold && DefaultQuickCommand != miniMode && DefaultQuickCommand != focusMode)
+            return DefaultQuickCommand;
+        return new HotkeyBinding(ModControl | ModAlt, 'P', "Ctrl+Alt+P");
     }
 
     internal static (HotkeyBinding Toggle, HotkeyBinding Restore) NormalizePair(string? toggleText, string? restoreText)
@@ -185,6 +198,11 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
             }
             return false;
         }
+        if (token.Equals("Space", StringComparison.OrdinalIgnoreCase))
+        {
+            vk = VkSpace;
+            return true;
+        }
         if ((token[0] == 'F' || token[0] == 'f') && int.TryParse(token[1..], out int fn) && fn is >= 1 and <= 12)
         {
             vk = (uint)(0x70 + fn - 1);
@@ -196,6 +214,7 @@ readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey, string Can
     static string FormatKey(uint vk) => vk switch
     {
         VkOem3 => DefaultFrameHoldText,
+        VkSpace => "Space",
         >= 'A' and <= 'Z' => ((char)vk).ToString(),
         >= '0' and <= '9' => ((char)vk).ToString(),
         >= 0x70 and <= 0x7B => $"F{vk - 0x70 + 1}",
@@ -273,7 +292,11 @@ static class ViewportSession
         string? FocusModeConfinement = null,
         bool InspectorLiveMonitoring = false,
         double? InspectorWindowWidth = null,
-        double? InspectorWindowHeight = null);
+        double? InspectorWindowHeight = null,
+        bool BackdropEnabled = false,
+        double BackdropOpacity = 0.80,
+        bool BackdropClickThrough = true,
+        string? QuickCommandHotkey = null);
 
     static string AppDataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTViewScale");
     internal static string SettingsPath => Path.Combine(AppDataFolder, $"settings{InstanceSuffix}.json");
@@ -335,6 +358,7 @@ static class ViewportSession
                     var frameHold = HotkeyBinding.NormalizeFrameHold(saved.FrameHoldHotkey, toggle, restore);
                     var miniMode = HotkeyBinding.NormalizeMiniMode(saved.MiniModeHotkey ?? saved.MiniViewHotkey, toggle, restore, frameHold);
                     var focusMode = HotkeyBinding.NormalizeFocusMode(saved.FocusModeHotkey, toggle, restore, frameHold, miniMode);
+                    var quickCommand = HotkeyBinding.NormalizeQuickCommand(saved.QuickCommandHotkey, toggle, restore, frameHold, miniMode, focusMode);
                     return saved with
                     {
                         Width = valid ? saved.Width : defaultWidth,
@@ -351,7 +375,9 @@ static class ViewportSession
                         MiniModeHotkey = miniMode.CanonicalText,
                         MiniViewHotkey = null,
                         FocusModeHotkey = focusMode.CanonicalText,
-                        FocusModeConfinement = string.IsNullOrWhiteSpace(saved.FocusModeConfinement) ? "LockToGame" : saved.FocusModeConfinement
+                        FocusModeConfinement = string.IsNullOrWhiteSpace(saved.FocusModeConfinement) ? "LockToGame" : saved.FocusModeConfinement,
+                        BackdropOpacity = PTViewScale.Backdrop.AmbientBackdropOptions.ClampOpacity(saved.BackdropOpacity <= 0 ? 0.80 : saved.BackdropOpacity),
+                        QuickCommandHotkey = quickCommand.CanonicalText
                     };
                 }
             }
@@ -369,7 +395,11 @@ static class ViewportSession
             FocusModeEnabled: false,
             FocusModeHotkey: HotkeyBinding.DefaultFocusModeText,
             FocusModeConfinement: "LockToGame",
-            InspectorLiveMonitoring: false);
+            InspectorLiveMonitoring: false,
+            BackdropEnabled: false,
+            BackdropOpacity: 0.80,
+            BackdropClickThrough: true,
+            QuickCommandHotkey: HotkeyBinding.DefaultQuickCommandText);
     }
 
     internal static void SaveSettings(SavedSettings settings)
