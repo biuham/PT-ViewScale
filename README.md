@@ -116,8 +116,8 @@ Official v1.6.2 packages from [GitHub Releases](https://github.com/biuham/PT-Vie
 
 | Package | Size | Requirement |
 |---|---:|---|
-| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | — | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
-| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | — | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | 76,289,580 bytes (72.76 MiB) | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
+| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | 602,601 bytes (0.57 MiB) | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
 *(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/SHA256SUMS.txt) are also published on the v1.6.2 release page.)*
 
@@ -132,6 +132,12 @@ Before running the executable, verify that your downloaded archive matches `SHA2
 
 ```powershell
 Get-FileHash .\PTViewScale-v1.6.2-win-x64.zip -Algorithm SHA256
+```
+
+Expected SHA-256 for `PTViewScale-v1.6.2-win-x64.zip`:
+
+```text
+042e3d5244bc62a3d98436bfe564ff32833eb0bae51bad33d9e1ff3602573838
 ```
 
 You can also verify locally in your browser using the **SHA-256 Verifier** on [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). It computes hashes client-side via Web Crypto API — files are never uploaded.

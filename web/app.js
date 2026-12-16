@@ -3,14 +3,14 @@
 
   const REPO = "biuham/PT-ViewScale";
   const FALLBACK_RELEASE = {
-    version: "v1.6.1",
-    file: "PTViewScale-v1.6.1-win-x64.zip",
-    sizeBytes: 76289526,
-    date: "2026-12-10",
+    version: "v1.6.2",
+    file: "PTViewScale-v1.6.2-win-x64.zip",
+    sizeBytes: 76289580,
+    date: "2026-12-16",
     downloads: 0,
-    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64.zip",
-    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/SHA256SUMS.txt",
-    sha256: "3552bf143011cf5dbc3d68eeff1577af306090877b78df17edc5b821bf732ba6"
+    downloadUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip",
+    sumsUrl: "https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/SHA256SUMS.txt",
+    sha256: "042e3d5244bc62a3d98436bfe564ff32833eb0bae51bad33d9e1ff3602573838"
   };
 
   const I18N = {
@@ -38,7 +38,7 @@
       "nav.specs": "Thông số",
       "nav.verify": "Xác minh",
       "nav.download": "Tải xuống",
-      "hero.badge": "v1.6.1 — CẢI THIỆN HIỆU NĂNG & TRẢI NGHIỆM",
+      "hero.badge": "v1.6.2 — TỐI ƯU KHI CHỜ & SỬA LỖI LỆNH NHANH",
       "hero.eyebrow": "MỞ RỘNG TẦM NHÌN",
       "hero.title1": "Màn hình của bạn.",
       "hero.title2": "Luật chơi của bạn.",
@@ -218,7 +218,7 @@
       "nav.specs": "Specs",
       "nav.verify": "Verify",
       "nav.download": "Download",
-      "hero.badge": "v1.6.1 — PERFORMANCE & UX IMPROVEMENTS",
+      "hero.badge": "v1.6.2 — IDLE PERFORMANCE & QUICK COMMAND FIX",
       "hero.eyebrow": "EXPAND YOUR VIEW",
       "hero.title1": "Your screen.",
       "hero.title2": "Your rules.",

@@ -116,8 +116,8 @@ Các gói chính thức v1.6.2 trên [GitHub Releases](https://github.com/biuham
 
 | Gói tải xuống | Dung lượng | Yêu cầu |
 |---|---:|---|
-| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | — | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
-| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | — | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | 76.289.580 byte (72,76 MiB) | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
+| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | 602.601 byte (0,57 MiB) | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
 *(Trang phát hành v1.6.2 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/SHA256SUMS.txt).)*
 
@@ -132,6 +132,12 @@ Trước khi chạy tệp thực thi, hãy kiểm tra tệp ZIP đã tải có k
 
 ```powershell
 Get-FileHash .\PTViewScale-v1.6.2-win-x64.zip -Algorithm SHA256
+```
+
+Mã SHA-256 chính thức của `PTViewScale-v1.6.2-win-x64.zip`:
+
+```text
+042e3d5244bc62a3d98436bfe564ff32833eb0bae51bad33d9e1ff3602573838
 ```
 
 Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công cụ **Xác minh SHA-256** tại [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). Công cụ tính toán hoàn toàn phía máy khách qua Web Crypto API — tệp không bao giờ được tải lên máy chủ.
