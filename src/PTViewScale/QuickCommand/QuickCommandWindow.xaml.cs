@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -159,9 +160,7 @@ public partial class QuickCommandWindow : Window
 
         if (_activeInstance != null)
         {
-            var existing = _activeInstance;
-            _activeInstance = null;
-            existing.CloseAndRestoreFocus();
+            _activeInstance.CloseAndRestoreFocus();
             return;
         }
 
@@ -196,6 +195,15 @@ public partial class QuickCommandWindow : Window
 
         _isClosing = true;
         Close();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // A native WM_CLOSE can deactivate the window before Closed is raised.
+        _isClosing = true;
+        base.OnClosing(e);
+        if (e.Cancel)
+            _isClosing = false;
     }
 
     private void OnClosed(object? sender, EventArgs e)
