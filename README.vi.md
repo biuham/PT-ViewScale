@@ -3,11 +3,11 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.6.1 — Your screen. Your rules. Obsidian Edition" width="100%" />
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.6.2 — Your screen. Your rules. Obsidian Edition" width="100%" />
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1"><img src="https://img.shields.io/badge/Phiên%20bản-v1.6.1-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.6.1" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2"><img src="https://img.shields.io/badge/Phiên%20bản-v1.6.2-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Phiên bản v1.6.2" /></a> <img src="https://img.shields.io/badge/Nền%20tảng-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/Giao%20diện-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giao diện VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/Giấy%20phép-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="Giấy phép MIT" /></a></p>
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1"><strong>Tải v1.6.1</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2"><strong>Tải v1.6.2</strong></a> · <a href="https://pt-viewscale.vercel.app/">Website chính thức</a> · <a href="#hướng-dẫn-nhanh">Hướng dẫn nhanh</a> · <a href="CHANGELOG.md">Lịch sử phiên bản</a></p>
 </div>
 
 ---
@@ -22,7 +22,7 @@
 - [Tổng quan sản phẩm](#tổng-quan-sản-phẩm)
 - [Ảnh chụp giao diện thực tế](#ảnh-chụp-giao-diện-thực-tế)
 - [Tính năng cốt lõi](#tính-năng-cốt-lõi)
-- [Có gì mới trong v1.6.1](#có-gì-mới-trong-v161)
+- [Có gì mới trong v1.6.2](#có-gì-mới-trong-v162)
 - [Ma trận tương thích](#ma-trận-tương-thích)
 - [Tải xuống & Cài đặt](#tải-xuống--cài-đặt)
 - [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
@@ -40,7 +40,7 @@
 
 ## Tổng quan sản phẩm
 
-**PT ViewScale** (`v1.6.1 — Cải thiện hiệu năng & trải nghiệm người dùng`, *Obsidian Edition*) là tiện ích mã nguồn mở, miễn phí, chạy portable trên Windows x64, được xây dựng hoàn toàn trên Win32 API chuẩn và .NET 10. Mọi thao tác khung hình, độ phân giải, giữ khung hình, khóa con trỏ và lớp nền tối đều có cơ chế lưu trạng thái gốc, phím khôi phục khẩn cấp (`Ctrl+Alt+R`) và tiến trình giám sát phục hồi độc lập.
+**PT ViewScale** (`v1.6.2 — Tối ưu khi chờ & sửa lỗi Lệnh nhanh`, *Obsidian Edition*) là tiện ích mã nguồn mở, miễn phí, chạy portable trên Windows x64, được xây dựng hoàn toàn trên Win32 API chuẩn và .NET 10. Mọi thao tác khung hình, độ phân giải, giữ khung hình, khóa con trỏ và lớp nền tối đều có cơ chế lưu trạng thái gốc, phím khôi phục khẩn cấp (`Ctrl+Alt+R`) và tiến trình giám sát phục hồi độc lập.
 
 > PT ViewScale là dự án mã nguồn mở độc lập của bên thứ ba, không liên kết và không được xác nhận bởi HAEGIN, Play Together, Riot Games hay Valorant.
 
@@ -77,19 +77,20 @@
 
 ---
 
-## Có gì mới trong v1.6.1
+## Có gì mới trong v1.6.2
 
-**v1.6.1** (*Obsidian Edition*) kế thừa `v1.6.0` và tập trung vào:
+**v1.6.2** (*Obsidian Edition*) kế thừa `v1.6.1` và tập trung vào:
 
-- **Cải thiện hiệu năng & trải nghiệm người dùng:** Tối ưu kích thước cửa sổ khởi động và bố cục hiển thị để toàn bộ không gian Play Together hiển thị trọn vẹn ngay khi mở ứng dụng mà không cần cuộn dọc.
+- **Giảm tài nguyên khi chờ:** Trong phép đo trên Windows x64 khi cửa sổ chính đang hiển thị và không thao tác, thời gian CPU trung vị giảm 34,0%, tốc độ cấp phát bộ nhớ managed giảm 81,4% và private bytes giảm 15,8% so với v1.6.1.
+- **Bảng Lệnh nhanh:** Sửa lỗi đóng lồng nhau có thể làm ứng dụng thoát đột ngột khi Windows gửi `WM_CLOSE` đến bảng lệnh.
 
-Xem toàn bộ lịch sử phiên bản (`v1.6.1` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
+Xem toàn bộ lịch sử phiên bản (`v1.6.2` → `v1.0.0`) tại [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Ma trận tương thích
 
-Đã đối chiếu trực tiếp với `FeatureEligibilityService.cs` trong **v1.6.1**:
+Đã đối chiếu trực tiếp với `FeatureEligibilityService.cs` trong **v1.6.2**:
 
 | Tính năng | Play Together | Valorant | Game khác | Ghi chú |
 |---|:---:|:---:|:---:|---|
@@ -99,7 +100,7 @@ Xem toàn bộ lịch sử phiên bản (`v1.6.1` → `v1.0.0`) tại [CHANGELOG
 | **Chế độ thu nhỏ (Mini Mode)** | Hỗ trợ | — | — | Play Together (Steam) chế độ cửa sổ; khôi phục Wide View trước |
 | **Căn vị trí thông minh (Smart Snap)** | Hỗ trợ | — | — | Yêu cầu Mini Mode đang bật; chưa kiểm chứng đầy đủ đa màn hình vật lý |
 | **Giữ khung hình (Frame Hold)** | Hỗ trợ | — | — | Play Together (Steam) cửa sổ có thanh tiêu đề; mặc định TẮT |
-| **Chế độ tập trung (Focus Mode)** | Hỗ trợ | — | Hỗ trợ | Mặc định TẮT; khóa thủ công; chưa hỗ trợ Valorant trong v1.6.1 |
+| **Chế độ tập trung (Focus Mode)** | Hỗ trợ | — | Hỗ trợ | Mặc định TẮT; khóa thủ công; chưa hỗ trợ Valorant trong v1.6.2 |
 | **Chọn màn hình (Monitor Picker)** | — | Hỗ trợ | — | Tự nhận diện hoặc chọn thủ công + hiển thị số màn hình |
 | **True Stretched / Đổi độ phân giải** | — | Hỗ trợ | Hỗ trợ | Chế độ tạm thời `CDS_TEST`, hoàn tác 15s; cần bật kéo giãn driver GPU |
 | **Cấu hình cá nhân** | Hỗ trợ | Hỗ trợ | Hỗ trợ | Lưu tối đa 5 cấu hình cho mỗi tab |
@@ -111,18 +112,18 @@ Xem toàn bộ lịch sử phiên bản (`v1.6.1` → `v1.0.0`) tại [CHANGELOG
 
 ## Tải xuống & Cài đặt
 
-Các gói chính thức v1.6.1 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1):
+Các gói chính thức v1.6.2 trên [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2):
 
 | Gói tải xuống | Dung lượng | Yêu cầu |
 |---|---:|---|
-| [`PTViewScale-v1.6.1-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64.zip) | 72.76 MiB | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
-| [`PTViewScale-v1.6.1-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64-net10.zip) | 0.57 MiB | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | — | **Khuyên dùng**, bản portable đầy đủ ReadyToRun (không cần cài runtime) |
+| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | — | Yêu cầu [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-*(Trang phát hành v1.6.1 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/SHA256SUMS.txt).)*
+*(Trang phát hành v1.6.2 cũng cung cấp tệp [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale.exe) độc lập và bảng mã kiểm tra [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/SHA256SUMS.txt).)*
 
 **Liên kết chính thức:**
 - Website chính thức: https://pt-viewscale.vercel.app/
-- Bản phát hành v1.6.1: https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1
+- Bản phát hành v1.6.2: https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2
 - Bản phát hành mới nhất: https://github.com/biuham/PT-ViewScale/releases/latest
 
 ### Kiểm tra mã băm SHA-256
@@ -130,13 +131,7 @@ Các gói chính thức v1.6.1 trên [GitHub Releases](https://github.com/biuham
 Trước khi chạy tệp thực thi, hãy kiểm tra tệp ZIP đã tải có khớp với mã băm trong `SHA256SUMS.txt` hay không:
 
 ```powershell
-Get-FileHash .\PTViewScale-v1.6.1-win-x64.zip -Algorithm SHA256
-```
-
-Mã SHA-256 chính thức của `PTViewScale-v1.6.1-win-x64.zip`:
-
-```text
-3552bf143011cf5dbc3d68eeff1577af306090877b78df17edc5b821bf732ba6
+Get-FileHash .\PTViewScale-v1.6.2-win-x64.zip -Algorithm SHA256
 ```
 
 Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công cụ **Xác minh SHA-256** tại [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). Công cụ tính toán hoàn toàn phía máy khách qua Web Crypto API — tệp không bao giờ được tải lên máy chủ.
@@ -149,7 +144,7 @@ Bạn cũng có thể kiểm tra trực tiếp trên trình duyệt bằng công
 
 ## Hướng dẫn nhanh
 
-1. Tải và giải nén **`PTViewScale-v1.6.1-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
+1. Tải và giải nén **`PTViewScale-v1.6.2-win-x64.zip`** vào một thư mục bất kỳ, sau đó mở **`PTViewScale.exe`**.
 2. Chọn quy trình sử dụng phù hợp:
    - **Play Together (Mở rộng góc nhìn):** Mở game ở chế độ **Cửa sổ (Windowed)** → chọn tỉ lệ (`64:9`, `16:3`, `32:9`) hoặc kích thước tùy chỉnh → bấm **Bật góc nhìn rộng** (`Ctrl+Alt+Z`).
    - **Play Together (Mini Mode & Smart Snap):** Khôi phục góc nhìn rộng nếu đang bật → chọn kích thước Mini Mode → bấm **Bật Mini Mode** (`Ctrl+Alt+M`) → mở **Vị trí** để căn góc.
@@ -196,7 +191,7 @@ Cả 6 phím tắt đều có thể tùy chỉnh trong **Cài đặt → Phím t
 
 - **Windows 10:** Kiểm thử chính được thực hiện trên Windows 11 x64 (`2560 × 1600`, `150% DPI`). Windows 10 x64 dự kiến tương thích nhờ dùng Win32/.NET 10 chuẩn nhưng chưa được kiểm chứng đầy đủ trên phần cứng Windows 10.
 - **Phần cứng nhiều màn hình vật lý:** Chọn màn hình, Smart Snap, Chế độ tập trung và Ambient Dimmer chưa được kiểm chứng đầy đủ trên hệ thống nhiều màn hình vật lý trong chu kỳ phát hành này.
-- **Chế độ tập trung trên Valorant:** Không hỗ trợ Valorant trong phiên bản v1.6.1.
+- **Chế độ tập trung trên Valorant:** Không hỗ trợ Valorant trong phiên bản v1.6.2.
 - **Toàn màn hình độc quyền (Exclusive Fullscreen) và Chế độ cửa sổ:** Mở rộng góc nhìn, Mini Mode, Giữ khung hình và Chế độ tập trung chỉ hoạt động với chế độ cửa sổ hoặc không viền tương thích; không áp dụng cho Exclusive Fullscreen.
 - **Phạm vi Giữ khung hình:** Chỉ giữ khung hiển thị cục bộ của cửa sổ game, **không** tạm dừng máy chủ game hay kết nối mạng.
 - **Hình học khung hình và góc nhìn (FOV):** Thay đổi tỉ lệ cửa sổ hoặc độ phân giải không đảm bảo một mức FOV cụ thể; cách chiếu camera phụ thuộc hoàn toàn vào engine của từng trò chơi.

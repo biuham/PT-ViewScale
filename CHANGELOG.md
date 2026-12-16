@@ -4,6 +4,18 @@ All notable releases of **PT ViewScale** are documented here. For official downl
 
 ---
 
+## [v1.6.2] — Idle Performance & Quick Command Fix (2026-12-16)
+
+**Obsidian Edition**
+
+### Improved
+- Reused unchanged hotkey and tray UI, avoided duplicate preset rendering at startup, and reused the Play Together window lookup within a refresh. In the Windows x64 benchmark with the main window visible and idle, median CPU time fell 34.0%, managed allocation rate 81.4%, and private bytes 15.8% versus v1.6.1.
+
+### Fixed
+- Fixed a crash in the Quick Command Switcher caused by a nested close when Windows sent `WM_CLOSE` to `QuickCommandWindow`.
+
+---
+
 ## [v1.6.1] — Performance & UX Improvements (2026-12-10)
 
 **Obsidian Edition** · *Cleaner launch. Smoother experience.*

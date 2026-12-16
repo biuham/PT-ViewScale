@@ -3,11 +3,11 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.6.1 — Your screen. Your rules. Obsidian Edition" width="100%" />
+  <img src="docs/assets/readme-banner.svg" alt="PT ViewScale v1.6.2 — Your screen. Your rules. Obsidian Edition" width="100%" />
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1"><img src="https://img.shields.io/badge/Release-v1.6.1-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Release v1.6.1" /></a> <img src="https://img.shields.io/badge/Platform-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/UI-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="UI VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="MIT License" /></a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2"><img src="https://img.shields.io/badge/Release-v1.6.2-2D5E52?style=flat-square&amp;labelColor=14171D" alt="Release v1.6.2" /></a> <img src="https://img.shields.io/badge/Platform-Windows%20x64-2B3440?style=flat-square&amp;labelColor=14171D" alt="Windows x64" /> <img src="https://img.shields.io/badge/.NET-10-2B3440?style=flat-square&amp;labelColor=14171D" alt=".NET 10" /> <img src="https://img.shields.io/badge/UI-VI%20%2F%20EN-2B3440?style=flat-square&amp;labelColor=14171D" alt="UI VI / EN" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2B3440?style=flat-square&amp;labelColor=14171D" alt="MIT License" /></a></p>
 
-  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1"><strong>Download v1.6.1</strong></a> · <a href="https://pt-viewscale.vercel.app/">Official Website</a> · <a href="#quick-start">Quick Start</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><a href="https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2"><strong>Download v1.6.2</strong></a> · <a href="https://pt-viewscale.vercel.app/">Official Website</a> · <a href="#quick-start">Quick Start</a> · <a href="CHANGELOG.md">Changelog</a></p>
 </div>
 
 ---
@@ -22,7 +22,7 @@
 - [Product Overview](#product-overview)
 - [Application Screenshots](#application-screenshots)
 - [Core Features](#core-features)
-- [What's New in v1.6.1](#whats-new-in-v161)
+- [What's New in v1.6.2](#whats-new-in-v162)
 - [Feature Compatibility Matrix](#feature-compatibility-matrix)
 - [Download & Installation](#download--installation)
 - [Quick Start](#quick-start)
@@ -40,7 +40,7 @@
 
 ## Product Overview
 
-**PT ViewScale** (`v1.6.1 — Performance & UX Improvements`, *Obsidian Edition*) is a free, open-source, portable Windows x64 utility built strictly on standard Win32 APIs and .NET 10. Every viewport change, display switch, frame hold, cursor lock, and ambient backdrop is backed by snapshot restoration, an emergency restore hotkey (`Ctrl+Alt+R`), and independent crash-recovery watchdogs.
+**PT ViewScale** (`v1.6.2 — Idle Performance & Quick Command Fix`, *Obsidian Edition*) is a free, open-source, portable Windows x64 utility built strictly on standard Win32 APIs and .NET 10. Every viewport change, display switch, frame hold, cursor lock, and ambient backdrop is backed by snapshot restoration, an emergency restore hotkey (`Ctrl+Alt+R`), and independent crash-recovery watchdogs.
 
 > PT ViewScale is an independent third-party open-source project and is not affiliated with or endorsed by HAEGIN, Play Together, Riot Games, or Valorant.
 
@@ -77,19 +77,20 @@ Real captures from **PT ViewScale v1.6.1 (Obsidian Edition)** on Windows x64 *(p
 
 ---
 
-## What's New in v1.6.1
+## What's New in v1.6.2
 
-**v1.6.1** (*Obsidian Edition*) builds on `v1.6.0` with:
+**v1.6.2** (*Obsidian Edition*) builds on `v1.6.1` with:
 
-- **Performance & UX improvements:** Refined startup window sizing and layout responsiveness so the full Play Together workspace fits cleanly on launch without vertical scrolling.
+- **Lower idle cost:** In the Windows x64 benchmark with the main window visible and idle, median CPU time fell 34.0%, managed allocation rate 81.4%, and private bytes 15.8% versus v1.6.1.
+- **Quick Command Switcher:** Fixed a nested close that could crash the app when Windows sent `WM_CLOSE` to the palette.
 
-See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.6.1` → `v1.0.0`).
+See [CHANGELOG.md](CHANGELOG.md) for the complete release history (`v1.6.2` → `v1.0.0`).
 
 ---
 
 ## Feature Compatibility Matrix
 
-Verified against `FeatureEligibilityService.cs` in **v1.6.1**:
+Verified against `FeatureEligibilityService.cs` in **v1.6.2**:
 
 | Feature | Play Together | Valorant | Custom Game | Notes |
 |---|:---:|:---:|:---:|---|
@@ -99,7 +100,7 @@ Verified against `FeatureEligibilityService.cs` in **v1.6.1**:
 | **Mini Mode** | Supported | — | — | Play Together (Steam) windowed; restore Wide View first |
 | **Smart Snap** | Supported | — | — | Requires active Mini Mode; physical multi-monitor unverified |
 | **Frame Hold** | Supported | — | — | Play Together (Steam) windowed with title bar; OFF by default |
-| **Focus Mode** | Supported | — | Supported | OFF by default; manual lock; unsupported for Valorant in v1.6.1 |
+| **Focus Mode** | Supported | — | Supported | OFF by default; manual lock; unsupported for Valorant in v1.6.2 |
 | **Monitor Picker** | — | Supported | — | Auto-detect or manual selection + Identify overlay |
 | **True Stretched / Display Mode** | — | Supported | Supported | Temporary `CDS_TEST` mode with 15s rollback; GPU scaling required |
 | **Personal Presets** | Supported | Supported | Supported | Up to 5 saved presets per tab |
@@ -111,18 +112,18 @@ Verified against `FeatureEligibilityService.cs` in **v1.6.1**:
 
 ## Download & Installation
 
-Official v1.6.1 packages from [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1):
+Official v1.6.2 packages from [GitHub Releases](https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2):
 
 | Package | Size | Requirement |
 |---|---:|---|
-| [`PTViewScale-v1.6.1-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64.zip) | 72.76 MiB | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
-| [`PTViewScale-v1.6.1-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale-v1.6.1-win-x64-net10.zip) | 0.57 MiB | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [`PTViewScale-v1.6.2-win-x64.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64.zip) | — | **Recommended**, portable self-contained ReadyToRun (no runtime install needed) |
+| [`PTViewScale-v1.6.2-win-x64-net10.zip`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale-v1.6.2-win-x64-net10.zip) | — | Requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
-*(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.1/SHA256SUMS.txt) are also published on the v1.6.1 release page.)*
+*(A standalone [`PTViewScale.exe`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/PTViewScale.exe) and [`SHA256SUMS.txt`](https://github.com/biuham/PT-ViewScale/releases/download/v1.6.2/SHA256SUMS.txt) are also published on the v1.6.2 release page.)*
 
 **Official links:**
 - Official Website: https://pt-viewscale.vercel.app/
-- Release v1.6.1: https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.1
+- Release v1.6.2: https://github.com/biuham/PT-ViewScale/releases/tag/v1.6.2
 - Latest Release: https://github.com/biuham/PT-ViewScale/releases/latest
 
 ### Verify SHA-256 Checksum
@@ -130,13 +131,7 @@ Official v1.6.1 packages from [GitHub Releases](https://github.com/biuham/PT-Vie
 Before running the executable, verify that your downloaded archive matches `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\PTViewScale-v1.6.1-win-x64.zip -Algorithm SHA256
-```
-
-Expected SHA-256 for `PTViewScale-v1.6.1-win-x64.zip`:
-
-```text
-3552bf143011cf5dbc3d68eeff1577af306090877b78df17edc5b821bf732ba6
+Get-FileHash .\PTViewScale-v1.6.2-win-x64.zip -Algorithm SHA256
 ```
 
 You can also verify locally in your browser using the **SHA-256 Verifier** on [pt-viewscale.vercel.app](https://pt-viewscale.vercel.app/#verify). It computes hashes client-side via Web Crypto API — files are never uploaded.
@@ -149,7 +144,7 @@ You can also verify locally in your browser using the **SHA-256 Verifier** on [p
 
 ## Quick Start
 
-1. Download and extract **`PTViewScale-v1.6.1-win-x64.zip`** into any folder, then launch **`PTViewScale.exe`**.
+1. Download and extract **`PTViewScale-v1.6.2-win-x64.zip`** into any folder, then launch **`PTViewScale.exe`**.
 2. Choose your workflow:
    - **Play Together (Wide View):** Launch Play Together in **Windowed** mode → pick a preset (`64:9`, `16:3`, `32:9`) or custom dimensions → click **Enable wide view** (`Ctrl+Alt+Z`).
    - **Play Together (Mini Mode & Smart Snap):** Restore Wide View if active → choose a Mini Mode size → click **Enable Mini Mode** (`Ctrl+Alt+M`) → open **Position** to snap the window.
@@ -196,7 +191,7 @@ All six shortcuts can be customized in **Settings → Shortcuts** with conflict 
 
 - **Windows 10:** Primary verification was performed on Windows 11 x64 (`2560 × 1600`, `150% DPI`). Windows 10 x64 compatibility is expected via standard Win32/.NET 10 APIs but has not been fully verified on Windows 10 hardware.
 - **Physical multi-monitor hardware:** Monitor Picker, Smart Snap, Focus Mode confinement, and Ambient Dimmer have not been fully verified on physical multi-monitor hardware in this release cycle.
-- **Valorant Focus Mode:** Focus Mode is **not supported** for Valorant in v1.6.1.
+- **Valorant Focus Mode:** Focus Mode is **not supported** for Valorant in v1.6.2.
 - **Exclusive Fullscreen vs. Windowed mode:** Borderless viewport, Mini Mode, Frame Hold, and Focus Mode require compatible windowed or borderless modes; Exclusive Fullscreen windows are outside support.
 - **Frame Hold scope:** Frame Hold only holds the local game window frame — it does **not** pause the game server or network state.
 - **Viewport geometry vs. FOV:** Changing window aspect ratio or display resolution does not guarantee a specific field of view (FOV); camera projection depends on each game's engine.
