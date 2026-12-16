@@ -19,13 +19,6 @@ public partial class MainWindow
 
     static readonly Dictionary<string, ImageSource?> ProcessIconCache = new(StringComparer.OrdinalIgnoreCase);
 
-    void InitializeV11()
-    {
-        RenderPtProfiles();
-        RenderValProfiles();
-        UpdateCustomModeButtons();
-    }
-
     void UpdateGpuUi()
     {
         ValGpuNameText.Text = Localization.GpuScaling.DetectedGpu(gpuInfo.AdapterName);
@@ -118,6 +111,7 @@ public partial class MainWindow
 
         RenderPtProfiles();
         RenderValProfiles();
+        RebuildTrayProfilesMenu();
         if (customWindows.Count == 0)
             PopulateCustomWindowCombo(applySavedSelection: false);
         ApplyLanguageV14();
@@ -445,7 +439,8 @@ public partial class MainWindow
 
     void RebuildTrayProfilesMenu()
     {
-        trayProfilesItem.DropDownItems.Clear();
+        while (trayProfilesItem.DropDownItems.Count > 0)
+            trayProfilesItem.DropDownItems[0].Dispose();
         if (ptProfiles.Count == 0 && valProfiles.Count == 0)
         {
             trayProfilesItem.DropDownItems.Add(new Forms.ToolStripMenuItem(Localization.Profiles.TrayEmpty) { Enabled = false });

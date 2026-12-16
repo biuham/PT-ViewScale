@@ -310,11 +310,14 @@ static class ViewportSession
         return (w, h);
     }
 
-    internal static (int Width, int Height) DetectMonitorSize(nint fallbackHwnd = 0)
+    internal static (int Width, int Height) DetectMonitorSize(nint fallbackHwnd = 0, nint? polledTarget = null)
     {
-        nint targetHwnd = 0;
-        try { targetHwnd = FindTarget().Hwnd; }
-        catch { }
+        nint targetHwnd = polledTarget ?? 0;
+        if (!polledTarget.HasValue)
+        {
+            try { targetHwnd = FindTarget().Hwnd; }
+            catch { }
+        }
         nint queryHwnd = targetHwnd != 0 ? targetHwnd : fallbackHwnd;
         nint monitor = Native.MonitorFromWindow(queryHwnd, queryHwnd != 0 ? 2u : 1u);
         if (monitor != 0)

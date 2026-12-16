@@ -78,6 +78,8 @@ public partial class MainWindow : Window
     HotkeyBinding toggleBinding = HotkeyBinding.DefaultToggle, restoreBinding = HotkeyBinding.DefaultRestore;
     HotkeyBinding frameHoldBinding = HotkeyBinding.DefaultFrameHold;
     bool frameHoldEnabled;
+    (HotkeyBinding Toggle, HotkeyBinding Restore)? renderedBottomHotkeys;
+    HotkeyFooterState? renderedHotkeyFooter;
     readonly FrameHoldSession frameHoldSession;
     HotkeyTarget recordingHotkey = HotkeyTarget.None;
     DisplayNoticeKind displayNoticeKind = DisplayNoticeKind.None;
@@ -260,7 +262,7 @@ public partial class MainWindow : Window
         if (showEvent != null)
             showWaitHandle = ThreadPool.RegisterWaitForSingleObject(showEvent, (_, _) => Dispatcher.BeginInvoke(ShowFromTray), null, -1, false);
 
-        InitializeV11();
+        UpdateCustomModeButtons();
         InitializeV14(saved);
         InitializeV15(saved);
         InitializeV16(saved);
@@ -2229,6 +2231,8 @@ public partial class MainWindow : Window
         BottomValActions.Visibility = tab == 1 ? Visibility.Visible : Visibility.Collapsed;
         BottomCustomActions.Visibility = tab == 2 ? Visibility.Visible : Visibility.Collapsed;
 
+        var hotkeys = (toggleBinding, restoreBinding);
+        if (renderedBottomHotkeys == hotkeys) return;
         BottomHotkeyBadges.Children.Clear();
         var keycapStyle = (Style)FindResource("Keycap");
         var keycapTextStyle = (Style)FindResource("KeycapText");
@@ -2255,6 +2259,7 @@ public partial class MainWindow : Window
             Margin = new Thickness(5, 0, 5, 0)
         });
         AddKeycaps(restoreBinding.Keycaps);
+        renderedBottomHotkeys = hotkeys;
     }
 
     void RefreshHeaderPill()
@@ -2301,6 +2306,7 @@ public partial class MainWindow : Window
         string state = StateText.Text;
         string detail = DetailText.Text;
         Brush dot = StatusDot.Fill;
+        nint? polledTarget = null;
 
         bool ptActive = viewportChild != null && activeSessionOwner == ActiveSessionOwner.PlayTogether;
         bool otherActive = displayChild != null || displayBusy || (viewportChild != null && !ptActive);
@@ -2335,6 +2341,7 @@ public partial class MainWindow : Window
             try
             {
                 nint target = ViewportSession.FindTarget().Hwnd;
+                polledTarget = target;
                 if (target != 0)
                 {
                     bool minimized = Native.IsIconic(target);
@@ -2377,7 +2384,7 @@ public partial class MainWindow : Window
 
         if (pollTargetWindow && viewportChild == null && !viewportBusy)
         {
-            var (mw, mh) = ViewportSession.DetectMonitorSize(hwnd);
+            var (mw, mh) = ViewportSession.DetectMonitorSize(hwnd, polledTarget);
             if (mw != ptMonitorW || mh != ptMonitorH)
                 ApplyPresetLabels(mw, mh);
         }
@@ -2531,8 +2538,19 @@ public partial class MainWindow : Window
         return $"{w / a}:{h / a}";
     }
 
+    readonly record struct HotkeyFooterState(
+        HotkeyBinding Toggle, HotkeyBinding Restore, HotkeyBinding FrameHold, HotkeyBinding MiniMode,
+        HotkeyBinding FocusMode, HotkeyBinding QuickCommand, HotkeyTarget Recording, bool English,
+        bool CanToggle, bool CanRestore, bool CanMiniMode, bool CanFocusMode, bool CanQuickCommand, string? Warning);
+
     void RefreshHotkeyFooter()
     {
+        var state = new HotkeyFooterState(
+            toggleBinding, restoreBinding, frameHoldBinding, miniModeBinding, focusModeBinding, quickCommandBinding,
+            recordingHotkey, Localization.IsEnglish, canToggle, canRestore, canMiniModeHotkey,
+            canFocusModeHotkey, canQuickCommandHotkey, hotkeyValidationWarning);
+        if (renderedHotkeyFooter == state) return;
+
         RenderHotkeyButton(EditToggleHotkeyButton, ToggleHotkeyContent, toggleBinding,
             recordingHotkey == HotkeyTarget.Toggle, canToggle, FooterToggleLabel.Text);
         RenderHotkeyButton(EditRestoreHotkeyButton, RestoreHotkeyContent, restoreBinding,
@@ -2599,6 +2617,7 @@ public partial class MainWindow : Window
             HotkeyWarningText.Text = "";
             HotkeyWarningBanner.Visibility = Visibility.Collapsed;
         }
+        renderedHotkeyFooter = state;
     }
 
     static void RenderFrameHoldKeycaps(StackPanel container, HotkeyBinding binding, double minKeyWidth)
@@ -2740,7 +2759,6 @@ public partial class MainWindow : Window
         }
         trayToggleItem.Text = $"{toggleAction} ({toggleBinding.CanonicalText})";
         trayRestoreItem.Text = $"{Localization.T("Khôi phục", "Restore")} ({restoreBinding.CanonicalText})";
-        RebuildTrayProfilesMenu();
     }
 
     void RefreshFrameHoldConflict() => frameHoldSession.SetViewportConflict(
